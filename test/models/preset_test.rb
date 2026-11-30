@@ -13,7 +13,7 @@ class PresetTest < ActiveSupport::TestCase
 
   test "guide promo scenes follow still → overlay → transition → … → cta" do
     media = bank_media!
-    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10, 12 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10, 12 ])
     frame1 = attach_frame!(post, position: 1, rule_number: 10)
     frame2 = attach_frame!(post, position: 2, rule_number: 12)
     preset = post.preset
@@ -56,7 +56,7 @@ class PresetTest < ActiveSupport::TestCase
     assert_match %r{\Adata:image/png;base64,}, Preset.image_data_url(media)
     assert_match %r{/rails/active_storage/}, Preset.preview_url(media)
 
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ])
     frame = attach_frame!(post, position: 1, rule_number: 10)
     assert_match %r{\Adata:image/png;base64,}, Preset.image_data_url(frame)
     assert_match %r{/rails/active_storage/}, Preset.preview_url(frame)

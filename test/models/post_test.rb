@@ -19,7 +19,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "removing a rule keeps other frames and drops only the removed one" do
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10, 12 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10, 12 ])
     keep = attach_frame!(post, position: 1, rule_number: 10)
     drop = attach_frame!(post, position: 2, rule_number: 12)
     post.renders.create!(status: :done)
@@ -32,7 +32,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "reordering rules reindexes matching frames" do
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10, 12 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10, 12 ])
     frame10 = attach_frame!(post, position: 1, rule_number: 10)
     frame12 = attach_frame!(post, position: 2, rule_number: 12)
 
@@ -43,7 +43,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "adding a rule keeps existing frames" do
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ])
     frame = attach_frame!(post, position: 1, rule_number: 10)
 
     post.update!(rules: [ 10, 12 ])
@@ -52,24 +52,13 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "changing source wipes frames and renders" do
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ], transition_type: "simple_fade")
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ])
     attach_frame!(post, position: 1, rule_number: 10)
     post.renders.create!(status: :pending)
     media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
 
     post.update!(source: media.id.to_s)
     assert_equal 0, post.frames.reload.count
-    assert_equal 0, post.renders.reload.count
-  end
-
-  test "changing transition wipes renders only" do
-    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ], transition_type: "simple_fade")
-    attach_frame!(post, position: 1, rule_number: 10)
-    post.renders.create!(status: :done)
-    assert_equal 1, post.frames.count
-
-    post.update!(transition_type: "uploaded_video")
-    assert_equal 1, post.frames.reload.count
     assert_equal 0, post.renders.reload.count
   end
 

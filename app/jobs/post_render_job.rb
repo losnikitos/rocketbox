@@ -51,8 +51,6 @@ class PostRenderJob < ApplicationJob
     # Transition scene `transition-i` sits between overlay-i and frame-i in the strip;
     # that pair is renderable indices (1 + i*2) → (2 + i*2).
     def gap_video_paths(post, renderable, dir)
-      return {} unless post.uploaded_video_transition?
-
       paths = {}
       post.scenes.select(&:transition?).each do |scene|
         next unless scene.uploaded_video?
