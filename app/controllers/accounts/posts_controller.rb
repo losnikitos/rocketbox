@@ -115,7 +115,7 @@ module Accounts
 
       def load_guide_rules
         guide = @preset.try(:guide)
-        @rules = guide ? guide.rules.where(number: @post.rules_list).index_by(&:number) : {}
+        @rules = guide ? guide.rules.includes(:chapter).where(number: @post.rules_list).index_by(&:number) : {}
       end
 
       def post_params
