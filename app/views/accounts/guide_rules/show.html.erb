@@ -33,9 +33,39 @@
         [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5
         [&_strong]:font-semibold [&_strong]:text-ink-900
         [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
-        <%= render_guide_markdown(@rule.body) %>
+        <%= render_markdown(@rule.body) %>
       </div>
     </article>
+
+    <section class="rounded-2xl border border-ink-900/10 bg-white p-6" aria-labelledby="examples-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="examples-heading" class="text-xs font-semibold uppercase tracking-wide text-ink-500">Examples</h2>
+          <p class="mt-1 text-sm text-ink-500">Before/after pairs for this rule.</p>
+        </div>
+        <%= link_to "Add example", new_studio_guide_chapter_rule_example_path(@guide, @chapter, @rule.number),
+              class: "rb-btn-ghost-on-light px-3.5 py-1.5 text-sm" %>
+      </div>
+
+      <% if @rule.examples.any? %>
+        <ul class="mt-6 space-y-6">
+          <% @rule.examples.each do |example| %>
+            <li class="rounded-xl border border-ink-900/10 p-4">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm font-medium text-ink-700">
+                  <%= example.before_label %> → <%= example.after_label %>
+                </p>
+                <%= link_to "Edit", edit_studio_guide_chapter_rule_example_path(@guide, @chapter, @rule.number, example),
+                      class: "text-sm font-medium text-ink-600 hover:text-ink-900" %>
+              </div>
+              <%= render "guides/example", example: example %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-4 text-sm text-ink-400">No examples yet.</p>
+      <% end %>
+    </section>
 
     <section class="rounded-2xl border border-dashed border-ink-900/15 bg-white p-6" aria-labelledby="prompt-heading">
       <h2 id="prompt-heading" class="text-xs font-semibold uppercase tracking-wide text-ink-500">Image prompt</h2>

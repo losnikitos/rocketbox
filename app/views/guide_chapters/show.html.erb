@@ -49,7 +49,10 @@
           <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
           <h2 id="<%= rule.fragment %>-title"><%= rule.title %></h2>
           <div class="mt-4">
-            <%= render_guide_markdown(rule.body) %>
+            <%= render_markdown(rule.body) %>
+            <% rule.examples.each do |example| %>
+              <%= render "guides/example", example: example %>
+            <% end %>
           </div>
         </section>
       <% end %>

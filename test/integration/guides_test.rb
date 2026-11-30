@@ -30,8 +30,17 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "[data-guide-access='free']", text: /free to read/i
   end
 
-  test "chapter show lists numbered rules and compare blocks" do
+  test "chapter show lists numbered rules and before/after examples" do
     chapter = guide_chapters(:visual_appeal)
+    rule = guide_rules(:facade)
+    rule.examples.destroy_all
+    rule.examples.create!(
+      before_description: "Sticker clutter",
+      after_description: "Clear facade",
+      before_image: { io: file_fixture("logo.png").open, filename: "cluttered.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "clean.png", content_type: "image/png" }
+    )
+
     get guide_chapter_path(guides(:barbershop), chapter)
 
     assert_response :success
@@ -43,3 +52,4 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "img[alt='Sticker clutter']"
   end
 end
+
