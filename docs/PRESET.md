@@ -41,7 +41,7 @@ CTA text/href stay hard-coded on the preset subclass (read-only in the panel). O
 
 **Save**, then **Render video**. When the job finishes, **Download** the MP4.
 
-The show page film strip is the main preview — every scene at once. Right-panel settings apply to the whole post.
+The show page defaults to **Debug**; **Preview** is `?view=preview` (keeps `?scene=`). Preview is the film strip — every scene at once. Debug lists each version’s frame image (lightbox group, ←/→ between versions), rule select, and that rule’s image prompt. Right-panel settings apply to the whole post.
 
 Changing **source** or **rules** destroys all `PostFrame`s and `PostRender`s (stale key frames and MP4s). Changing **transition** destroys renders only.
 

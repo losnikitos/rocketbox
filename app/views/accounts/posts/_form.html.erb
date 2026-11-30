@@ -1,5 +1,13 @@
 <%# locals: (post:, preset:, renders:) %>
-<%= form_with model: post, url: (post.persisted? ? post_path(post) : posts_path), class: "rb-surface-raised space-y-4 p-4" do |f| %>
+<% form_url = if post.persisted?
+     post_path(post, view: (params[:view] if params[:view] == "preview"))
+   else
+     posts_path
+   end %>
+<%= form_with model: post, url: form_url, class: "rb-surface-raised space-y-4 p-4" do |f| %>
+  <% if params[:view] == "preview" %>
+    <%= hidden_field_tag :view, "preview" %>
+  <% end %>
   <div class="flex items-center justify-between gap-2">
     <h2 class="text-sm font-semibold text-ink-900"><%= post.persisted? ? "Settings" : "New post" %></h2>
     <% if post.persisted? %>
