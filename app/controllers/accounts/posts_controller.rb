@@ -17,10 +17,13 @@ module Accounts
 
     def show
       respond_to do |format|
-        format.html { @renders = @post.renders.order(created_at: :desc) }
+        format.html do
+          @renders = @post.renders.order(created_at: :desc)
+          load_guide_rules if debug_view?
+        end
         format.md do
+          load_guide_rules
           @guide = @preset.try(:guide)
-          @rules = @guide ? @guide.rules.where(number: @post.rules_list).index_by(&:number) : {}
           @source = @post.source_media
         end
       end
@@ -51,9 +54,10 @@ module Accounts
       attrs = post_params
       attrs[:rules] = normalize_rules(attrs[:rules])
       if @post.update(attrs)
-        redirect_to post_path(@post)
+        redirect_to post_path(@post, view: (params[:view] if debug_view?))
       else
         @renders = @post.renders.order(created_at: :desc)
+        load_guide_rules if debug_view?
         flash.now[:alert] = @post.errors.full_messages.to_sentence
         render :show, status: :unprocessable_entity
       end
@@ -74,7 +78,7 @@ module Accounts
 
       render_row = @post.renders.create!(status: :pending)
       PostRenderJob.perform_later(render_row)
-      redirect_to post_path(@post), notice: "Rendering…"
+      redirect_to post_path(@post, view: (params[:view] if debug_view?)), notice: "Rendering…"
     end
 
     private
@@ -95,6 +99,16 @@ module Accounts
       # The action is checked here: `only:` beside `if:` on a skip would skip for every show.
       def markdown?
         action_name == "show" && request.format.md?
+      end
+
+      def debug_view?
+        params[:view] == "debug"
+      end
+      helper_method :debug_view?
+
+      def load_guide_rules
+        guide = @preset.try(:guide)
+        @rules = guide ? guide.rules.where(number: @post.rules_list).index_by(&:number) : {}
       end
 
       def post_params

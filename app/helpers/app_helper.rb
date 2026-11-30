@@ -64,7 +64,15 @@ module AppHelper
     when "accounts/guides", "accounts/guide_chapters", "accounts/guide_rules"
       [ :guides, @guide&.title || "Guides", [] ]
     when "accounts/posts"
-      [ :posts, "Posts", [] ]
+      if @post&.persisted? && action_name.in?(%w[show update])
+        q = request.query_parameters
+        [ :posts, "Posts", [
+          [ url_for(q.except("view")), "Preview", params[:view] != "debug" ],
+          [ url_for(q.except("scene").merge("view" => "debug")), "Debug", params[:view] == "debug" ]
+        ] ]
+      else
+        [ :posts, "Posts", [] ]
+      end
     when "accounts/workflows"
       [ :workflows, "Workflows", [] ]
     else
