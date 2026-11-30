@@ -2,6 +2,7 @@
 <%# data_url true embeds image bytes for Ferrum; false uses blob paths in Studio. %>
 <%
   data_url = local_assigns.fetch(:data_url, false)
+  animate = local_assigns.fetch(:animate, false)
   preset = @preset || @post.preset
 %>
 <!DOCTYPE html>
@@ -12,6 +13,6 @@
     <style><%= raw Rails.application.assets.load_path.find("tailwind.css").content(encoding: "UTF-8") %></style>
   </head>
   <body class="h-screen w-screen overflow-hidden">
-    <%= render "accounts/posts/scene", scene: @scene, preset:, data_url: %>
+    <%= render "accounts/posts/scene", scene: @scene, preset:, data_url:, animate: %>
   </body>
 </html>

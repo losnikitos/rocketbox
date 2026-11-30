@@ -3,7 +3,8 @@
 require "open3"
 
 # Renders one Studio Post to MP4: Ferrum stills/overlays/CTA + ffmpeg transitions.
-# Between consecutive shots: uploaded video when attached for that gap, else xfade.
+# Overlay scenes play scripted sticker motion (confused → idea+card); hard-cut around them
+# (fly-in/out replaces the old rule cross-fade). Between other shots: uploaded video or xfade.
 class PostRenderJob < ApplicationJob
   queue_as :default
 
@@ -31,20 +32,52 @@ class PostRenderJob < ApplicationJob
       scenes = post.scenes.select(&:renderable?)
       raise "no scenes to render" if scenes.empty?
 
-      pngs = scenes.each_with_index.map do |scene, i|
-        html = ApplicationController.render(
-          template: "accounts/posts/canvas",
-          layout: false,
-          assigns: { post: post, preset: preset, scene: scene },
-          locals: { data_url: true }
-        )
-        path = File.join(dir, format("scene-%02d.png", i))
-        File.binwrite(path, Preset.screenshot(html, size: preset.size))
-        path
+      clips = []
+      pngs = []
+      scenes.each_with_index do |scene, i|
+        clip = File.join(dir, format("clip-%02d.mp4", i))
+        if preset.animated?(scene)
+          animate_scene!(post, preset, scene, clip, dir:, index: i)
+          pngs << nil
+        else
+          html = canvas_html(post, preset, scene, animate: false)
+          png = File.join(dir, format("scene-%02d.png", i))
+          File.binwrite(png, Preset.screenshot(html, size: preset.size))
+          still_to_mp4!(png, clip, size: preset.size, duration: preset.hold_seconds(scene))
+          pngs << png
+        end
+        clips << clip
       end
 
       gap_videos = gap_video_paths(post, scenes, dir)
-      stitch!(pngs, File.join(dir, "out.mp4"), size: preset.size, dir:, gap_videos:)
+      stitch!(clips, pngs, scenes, preset, File.join(dir, "out.mp4"), size: preset.size, dir:, gap_videos:)
+    end
+
+    def canvas_html(post, preset, scene, animate:)
+      ApplicationController.render(
+        template: "accounts/posts/canvas",
+        layout: false,
+        assigns: { post: post, preset: preset, scene: scene },
+        locals: { data_url: true, animate: }
+      )
+    end
+
+    def animate_scene!(post, preset, scene, out, dir:, index:)
+      duration = preset.hold_seconds(scene)
+      html = canvas_html(post, preset, scene, animate: true)
+      frames = Preset.screenshot_timeline(html, size: preset.size, duration:, fps: FPS)
+      list = File.join(dir, format("anim-%02d.txt", index))
+      paths = frames.each_with_index.map do |png, n|
+        path = File.join(dir, format("anim-%02d-%04d.png", index, n))
+        File.binwrite(path, png)
+        path
+      end
+      File.write(list, paths.map { |p| "file '#{p}'\nduration #{1.0 / FPS}" }.join("\n") + "\nfile '#{paths.last}'\n")
+      w, h = preset.size
+      ffmpeg!("-f", "concat", "-safe", "0", "-i", list,
+        "-vf", "scale=#{w}:#{h}:force_original_aspect_ratio=increase,crop=#{w}:#{h},setsar=1,fps=#{FPS},format=yuv420p",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out)
+      out
     end
 
     # Maps renderable-gap index → temp file path for an uploaded transition video.
@@ -66,24 +99,29 @@ class PostRenderJob < ApplicationJob
       paths
     end
 
-    # Hold each still; between them insert uploaded video or an xfade clip; concat.
-    def stitch!(pngs, out, size:, dir:, gap_videos:)
-      return still_to_mp4!(pngs.first, out, size:) if pngs.one?
+    # Concat scene clips; between them insert uploaded video or PNG xfade, unless hard-cutting.
+    def stitch!(clips, pngs, scenes, preset, out, size:, dir:, gap_videos:)
+      if clips.one?
+        FileUtils.cp(clips.first, out)
+        return out
+      end
 
       parts = []
-      pngs.each_with_index do |png, i|
-        hold = File.join(dir, format("hold-%02d.mp4", i))
-        still_to_mp4!(png, hold, size:, duration: HOLD)
-        parts << hold
-        next if i == pngs.size - 1
+      clips.each_with_index do |clip, i|
+        parts << clip
+        next if i == clips.size - 1
 
-        gap = File.join(dir, format("gap-%02d.mp4", i))
         if (video = gap_videos[i])
+          gap = File.join(dir, format("gap-%02d.mp4", i))
           normalize_video!(video, gap, size:)
-        else
-          xfade_clip!(png, pngs[i + 1], gap, size:)
+          parts << gap
+        elsif preset.hard_cut_before?(scenes[i + 1]) || scenes[i].overlay?
+          next
+        elsif pngs[i] && pngs[i + 1]
+          gap = File.join(dir, format("gap-%02d.mp4", i))
+          xfade_clip!(pngs[i], pngs[i + 1], gap, size:)
+          parts << gap
         end
-        parts << gap
       end
 
       concat!(parts, out)

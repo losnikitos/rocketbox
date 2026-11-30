@@ -1,4 +1,4 @@
-<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false) %>
+<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false, animate: false) %>
 <% if scene.uploaded_video? && !data_url %>
   <%# Preview: play the uploaded transition video full-bleed. %>
   <video class="size-full object-cover" src="<%= url_for(scene.video.video) %>"
