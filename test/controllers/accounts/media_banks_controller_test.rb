@@ -12,22 +12,22 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "index groups by business and filters by tag" do
-    get media_banks_url(account: @admin.id)
+    get media_banks_url
     assert_response :success
     assert_select "section#demo-shop h2 a[href=?]", "#demo-shop", text: /Demo Shop/
     assert_select "section#demo-shop ##{dom_id(@media)}"
-    assert_select "a[href=?]", media_bank_path(@media, account: @admin.id)
-    assert_select "a[href=?]", media_banks_path(tag_id: @exterior.id, account: @admin.id), text: /#exterior/
+    assert_select "a[href=?]", media_bank_path(@media)
+    assert_select "a[href=?]", media_banks_path(tag_id: @exterior.id), text: /#exterior/
     assert_select "[popover]", count: 0
     assert_select "[data-controller=gallery-lightbox]", count: 0
 
-    get media_banks_url(tag_id: @exterior.id, account: @admin.id)
+    get media_banks_url(tag_id: @exterior.id)
     assert_response :success
-    assert_select "a[href=?]", media_bank_path(@media, account: @admin.id)
+    assert_select "a[href=?]", media_bank_path(@media)
   end
 
   test "show is a dedicated page with editable tags and delete via Del" do
-    get media_bank_url(@media, account: @admin.id)
+    get media_bank_url(@media)
     assert_response :success
     assert_select "aside form[onchange*=requestSubmit] button[aria-label=Tags]"
     assert_select "p", text: /Copy this page URL/, count: 0
@@ -38,37 +38,37 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "index hides the upload panel and keeps the header upload control" do
-    get media_banks_url(account: @admin.id)
+    get media_banks_url
     assert_response :success
-    assert_select "form.hidden[action=?]", media_banks_path(account: @admin.id)
+    assert_select "form.hidden[action=?]", media_banks_path
     assert_select "label[for=media-bank-upload]", text: /Upload/
     assert_select "p", text: /Upload images/, count: 0
   end
 
   test "upload create, update tags, and destroy" do
     assert_difference -> { LibraryMedia.bank.count }, 1 do
-      post media_banks_url(account: @admin.id), params: {
+      post media_banks_url, params: {
         files: [ fixture_file_upload("logo.png", "image/png") ]
       }
     end
     created = LibraryMedia.bank.order(:id).last
-    assert_redirected_to media_bank_path(created, account: @admin.id)
+    assert_redirected_to media_bank_path(created)
     assert_empty created.tags
 
-    patch media_bank_url(created, account: @admin.id),
+    patch media_bank_url(created),
           params: { library_media: { tag_ids: [ "", @shop.id, @exterior.id ] } }
     assert_response :no_content
     assert_equal [ @shop, @exterior ].sort_by(&:id), created.reload.tags.order(:id).to_a
 
-    patch media_bank_url(created, account: @admin.id),
+    patch media_bank_url(created),
           params: { library_media: { tag_ids: [ "" ] } }
     assert_response :no_content
     assert_empty created.reload.tags
 
     assert_difference -> { LibraryMedia.bank.count }, -1 do
-      delete media_bank_url(created, account: @admin.id)
+      delete media_bank_url(created)
     end
-    assert_redirected_to media_banks_path(account: @admin.id)
+    assert_redirected_to media_banks_path
   end
 
   test "destroy from index responds with turbo stream without redirect" do
@@ -76,7 +76,7 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
     other.file.attach(io: StringIO.new("fakejpg"), filename: "other.jpg", content_type: "image/jpeg")
 
     assert_difference -> { LibraryMedia.bank.count }, -1 do
-      delete media_bank_url(@media, account: @admin.id),
+      delete media_bank_url(@media),
              headers: { "Accept" => "text/vnd.turbo-stream.html" }
     end
     assert_response :success
@@ -90,7 +90,7 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
 
   test "destroy from index removes empty shop section via turbo stream" do
     assert_difference -> { LibraryMedia.bank.count }, -1 do
-      delete media_bank_url(@media, account: @admin.id),
+      delete media_bank_url(@media),
              headers: { "Accept" => "text/vnd.turbo-stream.html" }
     end
     assert_response :success
@@ -107,9 +107,9 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
     newer.file.attach(io: StringIO.new("fakejpg"), filename: "newer.jpg", content_type: "image/jpeg")
     # Order is created_at desc: newer, @media, older — deleting @media continues to older (next).
     assert_difference -> { LibraryMedia.bank.count }, -1 do
-      delete media_bank_url(@media, account: @admin.id), params: { continue: "1" }
+      delete media_bank_url(@media), params: { continue: "1" }
     end
-    assert_redirected_to media_bank_path(older, account: @admin.id)
+    assert_redirected_to media_bank_path(older)
   ensure
     older&.destroy
     newer&.destroy
@@ -118,15 +118,15 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   test "destroy from show with no neighbours returns to index" do
     LibraryMedia.bank.where.not(id: @media.id).find_each(&:destroy!)
     assert_difference -> { LibraryMedia.bank.count }, -1 do
-      delete media_bank_url(@media, account: @admin.id), params: { continue: "1" }
+      delete media_bank_url(@media), params: { continue: "1" }
     end
-    assert_redirected_to media_banks_path(account: @admin.id)
+    assert_redirected_to media_banks_path
   end
 
   test "studio nav points at media bank" do
-    get media_banks_url(account: @admin.id)
-    assert_select "a[href=?][aria-selected=true]", media_banks_path(account: @admin.id), text: /Media bank/
-    assert_select "a[href=?]", posts_path(account: @admin.id)
+    get media_banks_url
+    assert_select "a[href=?][aria-selected=true]", media_banks_path, text: /Media bank/
+    assert_select "a[href=?]", posts_path
   end
 
   test "non-admin is blocked" do

@@ -14,7 +14,7 @@ Sidebar → **Studio**:
 | Media bank | [`/app/media_bank`](/app/media_bank) | Tagged reference photos (`Folder.bank`); each item at `/app/media_bank/:id` |
 | Posts | [`/app/posts`](/app/posts) | CRUD, scene preview, settings, MP4 export |
 
-Open locally with an admin account (e.g. `?account=5` on prod). Example: http://localhost:3003/app/posts
+Open locally while signed in as admin. Example: http://localhost:3003/app/posts (no `?account=` — Studio uses the session).
 
 ## Studio Guides (agents)
 

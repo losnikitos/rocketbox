@@ -38,16 +38,40 @@ class ApplicationController < ActionController::Base
     end
 
     # Admins always carry the viewed business in /app URLs so links are shareable.
+    # Studio (Posts, Media bank, Guides) is global — session holds the account; no ?account=.
+    STUDIO_CONTROLLERS = %w[
+      posts media_banks guides guide_chapters guide_rules guide_rule_examples
+      post_renders post_transitions
+    ].freeze
+
     def admin_in_app?
       Current.user&.admin? && request.path.start_with?("/app")
     end
 
+    def studio?
+      STUDIO_CONTROLLERS.include?(controller_name)
+    end
+
     def default_url_options
-      admin_in_app? ? super.merge(account: Current.account.id) : super
+      return super unless admin_in_app?
+      return super if studio?
+
+      super.merge(account: Current.account.id)
     end
 
     def require_account_param
-      return unless admin_in_app? && request.get? && params[:account].to_s != Current.account.id.to_s
+      return unless admin_in_app? && request.get?
+
+      if studio?
+        return if params[:account].blank?
+
+        # Consume ?account= into the session (set_current_account), then drop it from the URL.
+        query = request.query_parameters.except("account")
+        redirect_to query.any? ? "#{request.path}?#{query.to_query}" : request.path
+        return
+      end
+
+      return if params[:account].to_s == Current.account.id.to_s
 
       redirect_to "#{request.path}?#{request.query_parameters.merge("account" => Current.account.id).to_query}"
     end

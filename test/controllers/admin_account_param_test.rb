@@ -43,4 +43,33 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "[aria-label=Company][aria-readonly=true]", text: /#{user.business_name}/
     assert_select "nav[aria-label='Primary'] a[href=?]", reviews_path
   end
+
+  test "Studio Posts Media bank and Guides omit account from the URL" do
+    admin = sign_in_as(users(:admin_user))
+    customer = users(:lazaro_nixon)
+    Post.ensure_defaults!
+    post_row = Post.find_by!(preset_slug: "guide-promo")
+
+    get posts_url
+    assert_response :success
+    assert_nil request.params[:account]
+    assert_select "nav[aria-label='Primary'] a[href=?]", posts_path
+    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path
+    assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path
+
+    get posts_url(account: customer.id)
+    assert_redirected_to posts_url
+    follow_redirect!
+    assert_response :success
+    assert_select "select#account_user_id option[selected][value=?]", customer.id.to_s
+
+    get media_banks_url(account: admin.id, tag_id: 1)
+    assert_redirected_to media_banks_url(tag_id: 1)
+
+    get studio_guides_url(account: admin.id)
+    assert_redirected_to studio_guides_url
+
+    get post_url(post_row, account: admin.id, view: "preview")
+    assert_redirected_to post_url(post_row, view: "preview")
+  end
 end
