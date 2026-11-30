@@ -5,6 +5,7 @@
 class Post < ApplicationRecord
   has_many :renders, class_name: "PostRender", dependent: :destroy, inverse_of: :post
   has_many :frames, -> { order(:position) }, class_name: "PostFrame", dependent: :destroy, inverse_of: :post
+  has_many :transitions, -> { order(:position) }, class_name: "PostTransition", dependent: :destroy, inverse_of: :post
 
   validates :preset_slug, presence: true
   validates :transition_type, inclusion: { in: Preset::TRANSITIONS.keys }
@@ -23,6 +24,13 @@ class Post < ApplicationRecord
 
   def frame_at(position) = frames.find_by(position:)
 
+  def transition_at(position) = transitions.find_by(position:)
+
+  # Ensures a PostTransition row for the given scene index (for upload UI).
+  def transition_for!(position)
+    transitions.find_or_create_by!(position: position.to_i)
+  end
+
   # Studio Media bank item chosen as v0 (`posts.source` stores its id).
   def source_media
     id = source.to_s.presence or return
@@ -30,6 +38,8 @@ class Post < ApplicationRecord
   end
 
   def transition_label = Preset.transition_label(transition_type)
+
+  def uploaded_video_transition? = transition_type == "uploaded_video"
 
   def invalidate_derived!
     frames.destroy_all

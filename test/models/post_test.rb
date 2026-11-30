@@ -43,9 +43,7 @@ class PostTest < ActiveSupport::TestCase
     post.renders.create!(status: :done)
     assert_equal 1, post.frames.count
 
-    # Only one transition is valid today — skip inclusion so the after_update path runs.
-    post.transition_type = "cut"
-    post.save!(validate: false)
+    post.update!(transition_type: "uploaded_video")
     assert_equal 1, post.frames.reload.count
     assert_equal 0, post.renders.reload.count
   end

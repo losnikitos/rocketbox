@@ -77,6 +77,7 @@ Rails.application.routes.draw do
           get :canvas
           post :render, action: :render_video
         end
+        resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
       end
       resources :post_renders, only: :show
 

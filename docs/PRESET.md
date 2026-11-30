@@ -35,7 +35,7 @@ Per post:
 - **Preset** — coded preset slug (`guide-promo`)
 - **Source image** — Media bank item id chosen from the dropdown — this is **v0**
 - **Rules** — ordered sequence picked from the guide’s rules (add / remove / reorder)
-- **Transition** — fade type used in the MP4 (and preview stand-in)
+- **Transition** — how gaps between shots are filled in the MP4: **Simple fade** (xfade) or **Uploaded video** (per-transition file; missing files fall back to xfade). In Preview, open a transition scene to upload/replace/remove its video.
 
 CTA text/href stay hard-coded on the preset subclass (read-only in the panel). Overlay copy comes from [`GuideRule`](/app/models/guide_rule.rb) rows for that guide, not from the post.
 
@@ -66,9 +66,9 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | Stage | Status | How |
 |-------|--------|-----|
 | Still + overlay + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
-| Transitions in preview | Live | CSS stand-in labeled “Simple fade” |
-| MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — hold each frame, `xfade` fade, attach to [`PostRender`](/app/models/post_render.rb) |
-| AI transitions (Kling / Runway) | Later | Extra transition types beside simple fade |
+| Transitions in preview | Live | 50/50 still stand-in, or the uploaded video when set |
+| MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — hold each frame; between shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |
+| AI transitions (Kling / Runway) | Later | Extra transition types beside simple fade / uploaded video |
 
 MP4: render from the settings panel → `GET /app/post_renders/:id`
 

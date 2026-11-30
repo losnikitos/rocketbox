@@ -66,7 +66,14 @@
 <% if post.persisted? %>
   <div class="rb-surface-raised space-y-3 p-4">
     <h2 class="text-sm font-semibold text-ink-900">Render</h2>
-    <p class="text-xs text-ink-500">Builds an MP4 with <%= post.transition_label %> transitions.</p>
+    <p class="text-xs text-ink-500">
+      <% if post.uploaded_video_transition? %>
+        Builds an MP4 with uploaded transition videos where set; other gaps use a cross-fade.
+        Open a transition scene in Preview to upload.
+      <% else %>
+        Builds an MP4 with <%= post.transition_label %> transitions.
+      <% end %>
+    </p>
     <%= button_to "Render video", render_post_path(post),
           method: :post, class: "rb-btn-primary w-full justify-center px-3.5 py-2 text-sm cursor-pointer" %>
 

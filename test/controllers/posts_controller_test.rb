@@ -73,6 +73,30 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style*='clip-path: inset(0 0 0 50%)'][style*=background-image]"
   end
 
+  test "uploaded video transition scene shows upload panel and accepts video" do
+    media = bank_media!
+    @post.update!(source: media.id.to_s, rules: [ 10 ], transition_type: "uploaded_video")
+    attach_frame!(@post, position: 1, rule_number: 10)
+
+    get post_url(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    assert_response :success
+    assert_select "h2", text: "Transition video"
+    assert_select "form[action=?]", post_transition_path(@post, 0, account: @admin.id)
+
+    video = fixture_file_upload("rendered.mp4", "video/mp4")
+    patch post_transition_url(@post, 0, account: @admin.id), params: { video:, scene: "transition-0" }
+    assert_redirected_to post_path(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    transition = @post.transition_at(0)
+    assert transition.video?
+
+    get post_url(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    assert_select "video[src]"
+
+    delete post_transition_url(@post, 0, account: @admin.id), params: { scene: "transition-0" }
+    assert_redirected_to post_path(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    assert_nil @post.reload.transition_at(0)
+  end
+
   test "update saves source and ordered rules" do
     media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
     patch post_url(@post, account: @admin.id), params: {

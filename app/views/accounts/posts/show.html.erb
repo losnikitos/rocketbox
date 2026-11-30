@@ -53,5 +53,11 @@
 <% end %>
 
 <% content_for(:aside) do %>
+  <%
+    selected = params[:scene].present? ? (@post.scenes.find { it.slug == params[:scene] }) : nil
+  %>
+  <% if preview_view? && selected&.transition? && @post.uploaded_video_transition? %>
+    <%= render "accounts/posts/transition_edit", post: @post, scene: selected %>
+  <% end %>
   <%= render "accounts/posts/form", post: @post, preset: @preset, renders: @renders %>
 <% end %>

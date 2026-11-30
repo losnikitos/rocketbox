@@ -6,17 +6,21 @@
 class Preset
   SIZE = [ 1080, 1920 ].freeze
 
-  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href) do
+  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href, :video) do
     def still? = kind == :still
     def overlay? = kind == :overlay
     def transition? = kind == :transition
     def cta? = kind == :cta
     def renderable? = still? || overlay? || cta?
+    def uploaded_video? = transition? && video&.video?
   end
 
   Overlay = Data.define(:number, :text)
 
-  TRANSITIONS = { "simple_fade" => "Simple fade" }.freeze
+  TRANSITIONS = {
+    "simple_fade" => "Simple fade",
+    "uploaded_video" => "Uploaded video"
+  }.freeze
 
   def self.all = [ GuidePromo.new ]
 
