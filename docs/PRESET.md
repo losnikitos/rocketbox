@@ -26,7 +26,9 @@ Same path plus `.md`. No auth; `account` does not matter. Example:
 curl -s "https://rocketbox.plus/app/guides/barbershop.md"
 ```
 
-Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/accounts/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), and before/after example image URLs when present. Public `/guides` never shows image prompts; this Studio `.md` does.
+Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/accounts/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), callouts, and before/after example image URLs when present. Public `/guides` never shows image prompts; this Studio `.md` does.
+
+Public cover ([`_cover.html.erb`](/app/views/guides/_cover.html.erb)) overlays the seeded `character` [`PostSticker`](/app/models/post_sticker.rb). Chapters interleave [`GuideRule`](/app/models/guide_rule.rb) and [`GuideCallout`](/app/models/guide_callout.rb) via [`GuideChapter#entries`](/app/models/guide_chapter.rb) (shared `position`). Kind `important` shows the same character sticker; CRUD in ActiveAdmin → **Guide Callouts**.
 
 ## Post settings (right panel)
 

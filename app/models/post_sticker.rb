@@ -15,6 +15,9 @@ class PostSticker < ApplicationRecord
 
   def self.seed_asset_path(filename) = Rails.root.join("db/seed_assets/post_stickers", filename)
 
+  # Shared barber-tips character (guide-promo seed); used on Post CTA and guide covers/callouts.
+  def self.character = find_by(preset_slug: Preset::GuidePromo::SLUG, slug: "character")
+
   def self.ensure_seeded!(preset_slug:, slug:, name:, position:, filename:)
     path = seed_asset_path(filename)
     raise Errno::ENOENT, path.to_s unless path.file?

@@ -24,11 +24,20 @@ Full guide (chapters, rules, image prompts, examples) for agents. Studio HTML st
 
 <%= chapter.lede.to_s.strip %>
 <% end %>
-<% if chapter.rules.empty? %>
+<% if chapter.entries.empty? %>
 
-_(No rules in this chapter.)_
+_(No rules or callouts in this chapter.)_
 <% end %>
-<% chapter.rules.each do |rule| %>
+<% chapter.entries.each do |entry| %>
+<% if entry.is_a?(GuideCallout) %>
+
+### Callout (<%= entry.kind %>)<%= entry.title.present? ? " — #{entry.title}" : "" %>
+
+- Position: <%= entry.position %>
+
+<%= entry.body.to_s.strip.presence || "_(No body.)_" %>
+<% else %>
+<% rule = entry %>
 
 ### Rule #<%= rule.number %> — <%= rule.title %>
 
@@ -63,6 +72,7 @@ Image prompt: _(empty — write one from the rule body before generating)_
 <%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>**
 - Before: <%= before_file %>
 - After: <%= after_file %>
+<% end %>
 <% end %>
 <% end %>
 <% end %>

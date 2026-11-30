@@ -1,8 +1,9 @@
 <%# locals: guide:, size: (:shelf | :hero) %>
-<%# Textbook cloth cover — teal/amber, no photo. %>
+<%# Textbook cloth cover — teal/amber, no photo. Barber tips character sticker peeks in. %>
 <% size = local_assigns.fetch(:size, :shelf) %>
 <% shelf = size == :shelf %>
 <% frame = shelf ? "aspect-2/3 w-full" : "aspect-2/3 w-full max-w-72 sm:max-w-80" %>
+<% character = PostSticker.character %>
 
 <figure class="<%= frame %> relative isolate overflow-hidden rounded-r-md rounded-l-sm bg-teal-800 text-white shadow-[4px_8px_24px_rgb(14_14_15_/_0.18)] ring-1 ring-ink-900/20">
   <span class="pointer-events-none absolute inset-y-0 left-0 z-20 w-2 bg-linear-to-r from-black/35 to-transparent" aria-hidden="true"></span>
@@ -11,7 +12,7 @@
 
   <figcaption class="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6">
     <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Rocketbox Guide</p>
-    <div>
+    <div class="<%= character&.image&.attached? ? (shelf ? "pr-[38%]" : "pr-[42%]") : nil %>">
       <p class="font-manrope <%= shelf ? "text-2xl" : "text-3xl sm:text-4xl" %> font-extrabold leading-[1.05] tracking-[-0.035em] text-balance">
         <%= guide.title %>
       </p>
@@ -20,4 +21,11 @@
       <% end %>
     </div>
   </figcaption>
+
+  <% if character&.image&.attached? %>
+    <%= image_tag character.image,
+          alt: "",
+          class: "pointer-events-none absolute bottom-0 right-0 z-30 #{shelf ? "w-[48%]" : "w-[52%]"} origin-bottom -rotate-3 translate-x-[6%] translate-y-[4%]",
+          aria: { hidden: true } %>
+  <% end %>
 </figure>

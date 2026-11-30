@@ -26,7 +26,10 @@ module Accounts
       def set_guide
         # HTML show needs examples for the extended body; Markdown dump needs blobs too.
         @guide = Guide.includes(
-          chapters: { rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } } }
+          chapters: [
+            :callouts,
+            { rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } } }
+          ]
         ).friendly.find(params[:slug])
       end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_191530) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_192206) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -110,6 +110,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_191530) do
     t.datetime "created_at"
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "guide_callouts", force: :cascade do |t|
+    t.integer "guide_chapter_id", null: false
+    t.string "kind", default: "important", null: false
+    t.string "title", default: "", null: false
+    t.text "body", default: "", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guide_chapter_id", "position"], name: "index_guide_callouts_on_guide_chapter_id_and_position"
+    t.index ["guide_chapter_id"], name: "index_guide_callouts_on_guide_chapter_id"
   end
 
   create_table "guide_chapters", force: :cascade do |t|
@@ -661,6 +673,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_191530) do
   add_foreign_key "chats", "users"
   add_foreign_key "crawls", "links"
   add_foreign_key "folders", "folders", column: "parent_id"
+  add_foreign_key "guide_callouts", "guide_chapters"
   add_foreign_key "guide_chapters", "guides"
   add_foreign_key "guide_rule_examples", "guide_rules", on_delete: :cascade
   add_foreign_key "guide_rules", "guide_chapters"
