@@ -1,6 +1,6 @@
 facade:
   guide: barbershop
-  chapter: visual_appeal
+  chapter: interior_and_exterior
   number: 10
   title: Keep the facade clear
   position: 1
@@ -9,10 +9,10 @@ facade:
 
 uniform:
   guide: barbershop
-  chapter: visual_appeal
+  chapter: staff
   number: 11
   title: Wear a neat uniform
-  position: 2
+  position: 1
   body: Everyone on the floor wears a neat black shirt and apron.
 
 photograph:

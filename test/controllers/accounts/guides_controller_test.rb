@@ -6,7 +6,7 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @admin = sign_in_as(users(:admin_user))
     @guide = guides(:barbershop)
-    @chapter = guide_chapters(:visual_appeal)
+    @chapter = guide_chapters(:interior_and_exterior)
     @rule = guide_rules(:facade)
     @rule.update!(prompt: "Clear the facade glass.")
   end
@@ -50,8 +50,8 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: @chapter.title
     assert_select "nav[aria-label='Contents']", count: 0
     assert_select "nav[aria-label='Chapters'] a[href=?][aria-label=?]",
-      studio_guide_chapter_path(guide_chapters(:marketing).guide, guide_chapters(:marketing), account: @admin.id),
-      "Next chapter: Marketing"
+      studio_guide_chapter_path(guide_chapters(:staff).guide, guide_chapters(:staff), account: @admin.id),
+      "Next chapter: Staff"
     assert_select "section##{@rule.fragment}"
     assert_select "h2", text: @rule.title
     assert_select "img[alt='Clear facade']"

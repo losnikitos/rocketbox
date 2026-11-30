@@ -6,7 +6,7 @@ class Accounts::GuideRuleExamplesControllerTest < ActionDispatch::IntegrationTes
   setup do
     @admin = sign_in_as(users(:admin_user))
     @guide = guides(:barbershop)
-    @chapter = guide_chapters(:visual_appeal)
+    @chapter = guide_chapters(:interior_and_exterior)
     @rule = guide_rules(:facade)
   end
 

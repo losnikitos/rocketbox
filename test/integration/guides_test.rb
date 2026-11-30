@@ -17,7 +17,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "guide show is a promo page with cover, contents, and start reading" do
     guide = guides(:barbershop)
-    first_chapter = guide_chapters(:visual_appeal)
+    first_chapter = guide_chapters(:interior_and_exterior)
 
     get guide_path(guide)
 
@@ -27,12 +27,12 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /practical handbook/
     assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}'][aria-label=?]", "Start reading Barbershop"
     assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Start reading/
-    assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Visual appeal/
+    assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Interior and exterior/
     assert_select "[data-guide-access='free']", text: /free to read/i
   end
 
   test "chapter show lists numbered rules and before/after examples" do
-    chapter = guide_chapters(:visual_appeal)
+    chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)
     rule.examples.destroy_all
     rule.examples.create!(
@@ -45,7 +45,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     get guide_chapter_path(guides(:barbershop), chapter)
 
     assert_response :success
-    assert_select "h1", text: "Visual appeal"
+    assert_select "h1", text: "Interior and exterior"
     assert_select "section#rule-10"
     assert_select "h2", text: "Keep the facade clear"
     assert_select "*", text: /Rule #10/
@@ -60,21 +60,22 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "chapter show offers prev/next chapter navigation" do
     guide = guides(:barbershop)
-    first = guide_chapters(:visual_appeal)
+    first = guide_chapters(:interior_and_exterior)
+    staff = guide_chapters(:staff)
     last = guide_chapters(:marketing)
 
     get guide_chapter_path(guide, first)
 
     assert_response :success
     assert_select "nav[aria-label='Chapters']"
-    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, last)}'][aria-label=?]", "Next chapter: Marketing"
+    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, staff)}'][aria-label=?]", "Next chapter: Staff"
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Previous/
-    assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Previous chapter: Visual appeal", count: 0
+    assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Previous chapter: Interior and exterior", count: 0
 
     get guide_chapter_path(guide, last)
 
     assert_response :success
-    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, first)}'][aria-label=?]", "Previous chapter: Visual appeal"
+    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, staff)}'][aria-label=?]", "Previous chapter: Staff"
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Next/
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
   end
