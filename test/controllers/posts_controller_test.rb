@@ -12,6 +12,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "index and filmstrip preview render" do
     get posts_url(account: @admin.id)
     assert_response :success
+    assert_select "ul.flex.flex-col"
     assert_select "a[href=?]", post_path(@post, account: @admin.id)
     assert_select "li .flex > span.bg-ink-100"
 
