@@ -34,10 +34,10 @@ class ReseedBarbershopGuideRules < ActiveRecord::Migration[8.1]
           },
           {
             number: 11,
-            title: "Wear a neat uniform",
+            title: "Look the part",
             position: 2,
             body: <<~MD
-              Everyone on the floor wears a neat black shirt and apron — no loud prints or weekend tees. Add a fresh neck strip under every cape; gloves for wet shaves. Clients notice how staff dress before they notice the fade.
+              The uniform is part of the brand. Black shirt, white apron on the floor — no loud prints or weekend tees while working.
 
               :::compare
               do: /guides/barbershop/uniform.jpg
