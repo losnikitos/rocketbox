@@ -8,5 +8,5 @@
 %>
 <%= tag.div class: "@container-size size-full overflow-hidden bg-ink-900/10 bg-cover bg-center bg-no-repeat",
       style: frame_style do %>
-  <%= render preset.template_for(scene), scene:, from_bg:, to_bg:, bg: %>
+  <%= render preset.template_for(scene), scene:, from_bg:, to_bg:, bg:, preset:, data_url: %>
 <% end %>

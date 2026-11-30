@@ -6,7 +6,7 @@ class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
   NAME = "Guide promo"
   GUIDE_SLUG = "barbershop"
-  CTA_TEXT = "Comment “guide”"
+  CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/guides/barbershop"
   DEFAULT_TRANSITION = "simple_fade"
 
@@ -44,7 +44,7 @@ class Preset::GuidePromo < Preset
     rules.each_with_index do |number, i|
       text = overlay_text(number).presence || "Rule ##{number}"
       scenes << Scene.new(slug: "overlay-#{number}", kind: :overlay, label: "Overlay · rule ##{number}",
-        image: current, from: nil, to: nil, text: "Applying rule ##{number}\n#{text}", href: nil)
+        image: current, from: nil, to: nil, text: "Rule ##{number}\n#{text}", href: nil)
 
       frame = post.frame_at(i + 1)
       next_ref = frame&.file&.attached? ? frame : nil

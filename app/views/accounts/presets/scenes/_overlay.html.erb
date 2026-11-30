@@ -1,7 +1,15 @@
-<%# locals: (scene:, from_bg:, to_bg:, bg: nil) %>
-<%# Image is the frame bg-cover; rule text sits in a white box over it. %>
-<div class="flex size-full flex-col items-center justify-end px-[6cqi] pb-[8cqi]">
-  <p class="whitespace-pre-line rounded-2xl bg-white px-[6cqi] py-[4cqi] text-center text-[5cqi] leading-tight font-semibold text-ink-900">
-    <%= scene.text %>
-  </p>
+<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false) %>
+<%# Image is the frame bg-cover; rule copy sits in a centered white card (IG question-sticker style). %>
+<% eyebrow, title = scene.text.to_s.split("\n", 2).map(&:presence) %>
+<div class="flex size-full flex-col items-center justify-center px-[6cqi]">
+  <div class="w-4/5 overflow-hidden rounded-3xl bg-white text-center shadow-lg">
+    <% if eyebrow %>
+      <div class="bg-black px-[5cqi] py-[3cqi]">
+        <p class="text-[4.5cqi] font-semibold tracking-wide text-white"><%= eyebrow %></p>
+      </div>
+    <% end %>
+    <% if title %>
+      <p class="px-[7cqi] py-[7cqi] font-manrope text-[5.5cqi] leading-tight font-extrabold text-balance text-ink-900"><%= title %></p>
+    <% end %>
+  </div>
 </div>

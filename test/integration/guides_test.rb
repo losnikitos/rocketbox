@@ -8,7 +8,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Guides"
-    assert_select "a[href='#{guide_path(guides(:barbershop))}'] img[src='/guides/barbershop/clean.jpg']"
+    assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Rocketbox Guide/
     assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Barbershop/
     assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Free/
     assert_select "nav[aria-label='Primary'] a[href='#{guides_path}']", text: "Guides"
@@ -23,7 +23,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Barbershop"
-    assert_select "img[src='/guides/barbershop/clean.jpg']"
+    assert_select "*", text: /Rocketbox Guide/
     assert_select "*", text: /practical handbook/
     assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Start reading/
     assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Visual appeal/
