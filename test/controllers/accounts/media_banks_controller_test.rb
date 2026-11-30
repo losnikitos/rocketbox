@@ -14,7 +14,8 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   test "index groups by business and filters by tag" do
     get media_banks_url(account: @admin.id)
     assert_response :success
-    assert_select "h2", text: /Demo Shop/
+    assert_select "section#demo-shop h2 a[href=?]", "#demo-shop", text: /Demo Shop/
+    assert_select "section#demo-shop ##{dom_id(@media)}"
     assert_select "a[href=?]", media_bank_path(@media, account: @admin.id)
     assert_select "a[href=?]", media_banks_path(tag_id: @exterior.id, account: @admin.id), text: /#exterior/
     assert_select "[popover]", count: 0
@@ -68,6 +69,34 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
       delete media_bank_url(created, account: @admin.id)
     end
     assert_redirected_to media_banks_path(account: @admin.id)
+  end
+
+  test "destroy from index responds with turbo stream without redirect" do
+    other = LibraryMedia.create!(kind: "photo", folder: folders(:bank), tags: [ @shop, @exterior ])
+    other.file.attach(io: StringIO.new("fakejpg"), filename: "other.jpg", content_type: "image/jpeg")
+
+    assert_difference -> { LibraryMedia.bank.count }, -1 do
+      delete media_bank_url(@media, account: @admin.id),
+             headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    end
+    assert_response :success
+    assert_equal Mime[:turbo_stream].to_s, response.media_type
+    assert_includes response.body, %(target="#{dom_id(@media)}")
+    assert_includes response.body, %(target="demo-shop-count")
+    assert_includes response.body, "(1)"
+  ensure
+    other&.destroy
+  end
+
+  test "destroy from index removes empty shop section via turbo stream" do
+    assert_difference -> { LibraryMedia.bank.count }, -1 do
+      delete media_bank_url(@media, account: @admin.id),
+             headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    end
+    assert_response :success
+    assert_includes response.body, %(target="#{dom_id(@media)}")
+    assert_includes response.body, %(target="demo-shop")
+    assert_not_includes response.body, "demo-shop-count"
   end
 
   test "destroy from show continues to the next neighbour" do

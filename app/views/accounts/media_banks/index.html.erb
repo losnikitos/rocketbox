@@ -34,11 +34,16 @@
 <% else %>
   <div class="space-y-8">
     <% @groups.each do |label, items| %>
-      <section>
-        <h2 class="mb-3 text-sm font-semibold text-ink-900"><%= label %> <span class="font-normal tabular-nums text-ink-400">(<%= items.size %>)</span></h2>
+      <% slug = bank_business_slug(label) %>
+      <section id="<%= slug %>">
+        <h2 class="mb-3 text-sm font-semibold text-ink-900">
+          <%= link_to "##{slug}", class: "text-ink-900 hover:underline" do %>
+            <%= label %> <span id="<%= slug %>-count" class="font-normal tabular-nums text-ink-400">(<%= items.size %>)</span>
+          <% end %>
+        </h2>
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           <% items.each do |item| %>
-            <li class="group relative min-w-0">
+            <li id="<%= dom_id(item) %>" class="group relative min-w-0">
               <% if item.file.attached? && item.file.variable? %>
                 <%= link_to media_bank_path(item),
                       class: "block w-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rocket" do %>
@@ -55,6 +60,7 @@
                   <p class="truncate text-xs text-ink-400"><%= item.tags.ordered.map { "##{it.name}" }.join(" ") %></p>
                 </div>
                 <%= button_to media_bank_path(item), method: :delete,
+                      params: { tag_id: @tag&.id }.compact,
                       form: { data: { turbo_confirm: "Delete this image?" } },
                       class: "shrink-0 text-xs text-signal-red opacity-0 hover:underline group-hover:opacity-100 focus-visible:opacity-100" do %>
                   Delete

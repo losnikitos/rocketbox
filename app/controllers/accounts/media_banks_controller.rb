@@ -56,14 +56,31 @@ module Accounts
       i = siblings.index(@media)
       neighbour = i && (siblings[i + 1] || (i.positive? ? siblings[i - 1] : nil))
 
+      label = bank_business_label(@media)
+      slug = bank_business_slug(label)
+      remaining = bank_group_remaining(@media, label:)
+
       @media.destroy!
       # Show-page delete (Del key / header) continues to the next/prev item so the URL updates.
-      path = if params[:continue].present?
-        neighbour ? media_bank_path(neighbour) : media_banks_path
-      else
-        media_banks_path
+      if params[:continue].present?
+        path = neighbour ? media_bank_path(neighbour) : media_banks_path
+        redirect_to path, notice: "Deleted."
+        return
       end
-      redirect_to path, notice: "Deleted."
+
+      # Index delete: remove the tile in place so Turbo does not navigate (and jump to top).
+      respond_to do |format|
+        format.turbo_stream do
+          streams = [ turbo_stream.remove(@media) ]
+          streams << if remaining.zero?
+            turbo_stream.remove(slug)
+          else
+            turbo_stream.update("#{slug}-count", "(#{remaining})")
+          end
+          render turbo_stream: streams
+        end
+        format.html { redirect_to media_banks_path(tag_id: params[:tag_id].presence), notice: "Deleted." }
+      end
     end
 
     private
@@ -77,5 +94,16 @@ module Accounts
         name&.tr("-", " ")&.sub(/\A\d+\s*/, "")&.titleize || "Untagged"
       end
       helper_method :bank_business_label
+
+      def bank_business_slug(label) = label.parameterize
+      helper_method :bank_business_slug
+
+      # How many bank items share this shop group on the current index filter (after this delete).
+      def bank_group_remaining(media, label:)
+        tag = Tag.find_by(id: params[:tag_id]) if params[:tag_id].present?
+        scope = LibraryMedia.bank.includes(:tags)
+        scope = scope.tagged_all([ tag.id ]) if tag
+        scope.where.not(id: media.id).count { bank_business_label(it) == label }
+      end
   end
 end
