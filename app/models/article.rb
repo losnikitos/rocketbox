@@ -10,6 +10,10 @@ class Article < ApplicationRecord
   has_one_attached :original
 
   validates :name, presence: true
+  validates :source_url, format: { with: %r{\Ahttps?://\S+\z}i, message: "must start with http:// or https://" },
+    allow_blank: true
+
+  normalizes :source_url, with: ->(url) { url&.strip.presence }
 
   scope :ordered, -> { order(:name) }
 
