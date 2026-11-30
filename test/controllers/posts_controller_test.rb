@@ -10,23 +10,23 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "index and filmstrip preview render" do
-    get posts_url(account: @admin.id)
+    get posts_url
     assert_response :success
     assert_select "ul.flex.flex-col"
-    assert_select "a[href=?]", post_path(@post, account: @admin.id)
+    assert_select "a[href=?]", post_path(@post)
     assert_select "li .flex > span.bg-ink-100"
 
-    get post_url(@post, account: @admin.id, view: "preview")
+    get post_url(@post, view: "preview")
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
     assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Preview"
-    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id), text: "Debug"
-    assert_select "form[action=?]", post_path(@post, account: @admin.id, view: "preview")
+    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post), text: "Debug"
+    assert_select "form[action=?]", post_path(@post, view: "preview")
     assert_select "input[type=hidden][name=view][value=preview]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
     assert_select "[data-controller=pick] input[type=hidden][name='post[source]']"
 
-    get canvas_post_url(@post, account: @admin.id, scene: "v0")
+    get canvas_post_url(@post, scene: "v0")
     assert_response :success
   end
 
@@ -38,11 +38,11 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     guide_rules(:facade).update!(prompt: "Clear the facade glass.")
     guide_rules(:uniform).update!(prompt: "Dress the barber in uniform.")
 
-    get post_url(@post, account: @admin.id)
+    get post_url(@post)
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
     assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Debug"
-    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id, view: "preview"), text: "Preview"
+    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
     assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
     assert_select "[data-gallery-lightbox-target=panel]", 3
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v0"
@@ -53,14 +53,14 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#debug-rule-1 option[selected]", text: /#10/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body
-    assert_select "form[action=?]", post_path(@post, account: @admin.id)
+    assert_select "form[action=?]", post_path(@post)
     assert_select "input[type=hidden][name=view]", count: 0
   end
 
   test "studio nav lists media bank and posts" do
-    get posts_url(account: @admin.id)
-    assert_select "a[href=?]", media_banks_path(account: @admin.id), text: /Media bank/
-    assert_select "a[href=?]", posts_path(account: @admin.id)
+    get posts_url
+    assert_select "a[href=?]", media_banks_path, text: /Media bank/
+    assert_select "a[href=?]", posts_path
   end
 
   test "transition canvas shows vertical 50/50 split" do
@@ -68,7 +68,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     @post.update!(source: media.id.to_s, rules: [ 10 ])
     attach_frame!(@post, position: 1, rule_number: 10)
 
-    get canvas_post_url(@post, account: @admin.id, scene: "transition-0")
+    get canvas_post_url(@post, scene: "transition-0")
     assert_response :success
     assert_select "[style*='clip-path: inset(0 50% 0 0)'][style*=background-image]"
     assert_select "[style*='clip-path: inset(0 0 0 50%)'][style*=background-image]"
@@ -79,31 +79,31 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     @post.update!(source: media.id.to_s, rules: [ 10 ], transition_type: "uploaded_video")
     attach_frame!(@post, position: 1, rule_number: 10)
 
-    get post_url(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    get post_url(@post, view: "preview", scene: "transition-0")
     assert_response :success
     assert_select "h2", text: "Transition video"
-    assert_select "form[action=?]", post_transition_path(@post, 0, account: @admin.id)
+    assert_select "form[action=?]", post_transition_path(@post, 0)
 
     video = fixture_file_upload("rendered.mp4", "video/mp4")
-    patch post_transition_url(@post, 0, account: @admin.id), params: { video:, scene: "transition-0" }
-    assert_redirected_to post_path(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    patch post_transition_url(@post, 0), params: { video:, scene: "transition-0" }
+    assert_redirected_to post_path(@post, view: "preview", scene: "transition-0")
     transition = @post.transition_at(0)
     assert transition.video?
 
-    get post_url(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    get post_url(@post, view: "preview", scene: "transition-0")
     assert_select "video[src]"
 
-    delete post_transition_url(@post, 0, account: @admin.id), params: { scene: "transition-0" }
-    assert_redirected_to post_path(@post, account: @admin.id, view: "preview", scene: "transition-0")
+    delete post_transition_url(@post, 0), params: { scene: "transition-0" }
+    assert_redirected_to post_path(@post, view: "preview", scene: "transition-0")
     assert_nil @post.reload.transition_at(0)
   end
 
   test "update saves source and ordered rules" do
     media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
-    patch post_url(@post, account: @admin.id), params: {
+    patch post_url(@post), params: {
       post: { preset_slug: "guide-promo", source: media.id.to_s, rules: [ 12, 10 ] }
     }
-    assert_redirected_to post_path(@post, account: @admin.id)
+    assert_redirected_to post_path(@post)
     @post.reload
     assert_equal [ 12, 10 ], @post.rules_list
     assert_equal media.id.to_s, @post.source
@@ -112,18 +112,18 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "create and destroy" do
     media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
     assert_difference -> { Post.count }, 1 do
-      post posts_url(account: @admin.id), params: {
+      post posts_url, params: {
         post: { preset_slug: "guide-promo", source: media.id.to_s, rules: [ 12 ] }
       }
     end
     created = Post.order(:id).last
     assert_equal media.id.to_s, created.source
-    assert_redirected_to post_path(created, account: @admin.id)
+    assert_redirected_to post_path(created)
 
     assert_difference -> { Post.count }, -1 do
-      delete post_url(created, account: @admin.id)
+      delete post_url(created)
     end
-    assert_redirected_to posts_path(account: @admin.id)
+    assert_redirected_to posts_path
   end
 
   test "render enqueues job" do
@@ -132,9 +132,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     attach_frame!(@post, position: 1, rule_number: 10)
 
     assert_enqueued_with(job: PostRenderJob) do
-      post render_post_url(@post, account: @admin.id)
+      post render_post_url(@post)
     end
-    assert_redirected_to post_path(@post, account: @admin.id)
+    assert_redirected_to post_path(@post)
     assert_equal "pending", PostRender.last.status
   end
 

@@ -7,7 +7,7 @@ module Accounts
 
     before_action :authenticate_admin!
     # Guide Markdown is public for coding agents (see docs/PRESET.md).
-    skip_before_action :authenticate, :authenticate_admin!, :require_account_param, if: :markdown?
+    skip_before_action :authenticate, :authenticate_admin!, if: :markdown?
     before_action :set_guide, only: :show
 
     def index
