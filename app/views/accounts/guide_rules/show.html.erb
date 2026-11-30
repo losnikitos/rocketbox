@@ -1,4 +1,5 @@
 <% content_for(:title, "#{@rule.label} #{@rule.title} — #{@guide.title} — Rocketbox") %>
+<% content_for(:fit, "true") %>
 
 <% content_for(:breadcrumbs) do %>
   <%= link_to studio_guides_path, class: "inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900" do %>
@@ -21,27 +22,29 @@
   <% end %>
 <% end %>
 
-<article class="rounded-2xl border border-ink-900/10 bg-white p-6">
-  <p class="font-mono text-sm text-ink-400"><%= @rule.label %></p>
-  <h2 class="mt-1 font-manrope text-2xl font-extrabold tracking-tight text-ink-900"><%= @rule.title %></h2>
+<%= render layout: "accounts/guides/editor", locals: { guide: @guide, chapter: @chapter, rule: @rule } do %>
+  <div class="space-y-4">
+    <article class="rounded-2xl border border-ink-900/10 bg-white p-6">
+      <p class="font-mono text-sm text-ink-400"><%= @rule.label %></p>
+      <h2 class="mt-1 font-manrope text-2xl font-extrabold tracking-tight text-ink-900"><%= @rule.title %></h2>
 
-  <div class="guide-body mt-6 text-[17px] font-medium leading-relaxed text-ink-600
-    [&_p]:mt-4 [&_p]:first:mt-0
-    [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5
-    [&_strong]:font-semibold [&_strong]:text-ink-900
-    [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
-    <%= render_guide_markdown(@rule.body) %>
+      <div class="guide-body mt-6 text-[17px] font-medium leading-relaxed text-ink-600
+        [&_p]:mt-4 [&_p]:first:mt-0
+        [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5
+        [&_strong]:font-semibold [&_strong]:text-ink-900
+        [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
+        <%= render_guide_markdown(@rule.body) %>
+      </div>
+    </article>
+
+    <section class="rounded-2xl border border-dashed border-ink-900/15 bg-white p-6" aria-labelledby="prompt-heading">
+      <h2 id="prompt-heading" class="text-xs font-semibold uppercase tracking-wide text-ink-500">Image prompt</h2>
+      <p class="mt-1 text-sm text-ink-500">Studio only — not shown on the public guide.</p>
+      <% if @rule.prompt.present? %>
+        <p class="mt-4 whitespace-pre-wrap font-mono text-sm leading-relaxed text-ink-800"><%= @rule.prompt %></p>
+      <% else %>
+        <p class="mt-4 text-sm text-ink-400">No prompt set.</p>
+      <% end %>
+    </section>
   </div>
-</article>
-
-<% content_for(:aside) do %>
-  <section class="rounded-2xl border border-dashed border-ink-900/15 bg-white p-6" aria-labelledby="prompt-heading">
-    <h2 id="prompt-heading" class="text-xs font-semibold uppercase tracking-wide text-ink-500">Image prompt</h2>
-    <p class="mt-1 text-sm text-ink-500">Studio only — not shown on the public guide.</p>
-    <% if @rule.prompt.present? %>
-      <p class="mt-4 whitespace-pre-wrap font-mono text-sm leading-relaxed text-ink-800"><%= @rule.prompt %></p>
-    <% else %>
-      <p class="mt-4 text-sm text-ink-400">No prompt set.</p>
-    <% end %>
-  </section>
 <% end %>
