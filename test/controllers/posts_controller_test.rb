@@ -51,6 +51,14 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#post-frame-#{@post.id}-v1[popover]"
     assert_match "Source — no rules applied", response.body
     assert_select "select#debug-rule-1 option[selected]", text: /#10/
+    facade = guide_rules(:facade)
+    uniform = guide_rules(:uniform)
+    assert_select "a[href=?][target=_blank]",
+      guide_chapter_path(facade.guide, facade.chapter, account: nil, anchor: facade.fragment),
+      text: /#10 · Keep the facade clear/
+    assert_select "a[href=?][target=_blank]",
+      guide_chapter_path(uniform.guide, uniform.chapter, account: nil, anchor: uniform.fragment),
+      text: /#11 · Look the part/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body
     assert_select "form[action=?]", post_path(@post, account: @admin.id)
