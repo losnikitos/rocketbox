@@ -17,17 +17,23 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Demo Shop/
     assert_select "a[href=?]", media_bank_path(@media, account: @admin.id)
     assert_select "a[href=?]", media_banks_path(tag_id: @exterior.id, account: @admin.id), text: /#exterior/
+    assert_select "[popover]", count: 0
+    assert_select "[data-controller=gallery-lightbox]", count: 0
 
     get media_banks_url(tag_id: @exterior.id, account: @admin.id)
     assert_response :success
     assert_select "a[href=?]", media_bank_path(@media, account: @admin.id)
   end
 
-  test "show is a dedicated page with editable tags" do
+  test "show is a dedicated page with editable tags and delete via Del" do
     get media_bank_url(@media, account: @admin.id)
     assert_response :success
     assert_select "aside form[onchange*=requestSubmit] button[aria-label=Tags]"
     assert_select "p", text: /Copy this page URL/, count: 0
+    assert_select "[data-gallery-lightbox-target=panel]", count: 0
+    assert_select "button[popovertarget]", count: 0
+    assert_select "form#media-bank-delete[data-gallery-lightbox-target=delete] input[name=continue][value='1']"
+    assert_select "button[type=submit][form=media-bank-delete]", text: /Delete/
   end
 
   test "index hides the upload panel and keeps the header upload control" do
@@ -60,6 +66,30 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
 
     assert_difference -> { LibraryMedia.bank.count }, -1 do
       delete media_bank_url(created, account: @admin.id)
+    end
+    assert_redirected_to media_banks_path(account: @admin.id)
+  end
+
+  test "destroy from show continues to the next neighbour" do
+    @media.update!(created_at: 1.day.ago)
+    older = LibraryMedia.create!(kind: "photo", folder: folders(:bank), created_at: 2.days.ago)
+    older.file.attach(io: StringIO.new("fakejpg"), filename: "older.jpg", content_type: "image/jpeg")
+    newer = LibraryMedia.create!(kind: "photo", folder: folders(:bank), created_at: 1.hour.ago)
+    newer.file.attach(io: StringIO.new("fakejpg"), filename: "newer.jpg", content_type: "image/jpeg")
+    # Order is created_at desc: newer, @media, older — deleting @media continues to older (next).
+    assert_difference -> { LibraryMedia.bank.count }, -1 do
+      delete media_bank_url(@media, account: @admin.id), params: { continue: "1" }
+    end
+    assert_redirected_to media_bank_path(older, account: @admin.id)
+  ensure
+    older&.destroy
+    newer&.destroy
+  end
+
+  test "destroy from show with no neighbours returns to index" do
+    LibraryMedia.bank.where.not(id: @media.id).find_each(&:destroy!)
+    assert_difference -> { LibraryMedia.bank.count }, -1 do
+      delete media_bank_url(@media, account: @admin.id), params: { continue: "1" }
     end
     assert_redirected_to media_banks_path(account: @admin.id)
   end
