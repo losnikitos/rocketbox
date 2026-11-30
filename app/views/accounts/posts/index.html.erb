@@ -7,7 +7,7 @@
   <% end %>
 <% end %>
 
-<ul class="flex flex-wrap gap-3">
+<ul class="flex flex-col gap-3">
   <% @posts.each do |post| %>
     <% preset = post.preset %>
     <% thumbs = post.scenes.select(&:still?).filter_map { Preset.preview_url(it.image) } %>
