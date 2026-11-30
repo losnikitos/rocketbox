@@ -15,13 +15,13 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", post_path(@post, account: @admin.id)
     assert_select "li .flex > span.bg-ink-100"
 
-    get post_url(@post, account: @admin.id)
+    get post_url(@post, account: @admin.id, view: "preview")
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
-    assert_select "nav[aria-label=Secondary] a", text: "Preview"
     assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Preview"
-    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id, view: "debug"), text: "Debug"
-    assert_select "form[action=?]", post_path(@post, account: @admin.id)
+    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id), text: "Debug"
+    assert_select "form[action=?]", post_path(@post, account: @admin.id, view: "preview")
+    assert_select "input[type=hidden][name=view][value=preview]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
     assert_select "[data-controller=pick] input[type=hidden][name='post[source]']"
 
@@ -29,7 +29,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "debug view lists versions with prompts and lightbox group" do
+  test "debug is the default show view with versions lightbox group" do
     media = bank_media!
     @post.update!(source: media.id.to_s, rules: [ 10, 11 ])
     attach_frame!(@post, position: 1, rule_number: 10)
@@ -37,10 +37,11 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     guide_rules(:facade).update!(prompt: "Clear the facade glass.")
     guide_rules(:uniform).update!(prompt: "Dress the barber in uniform.")
 
-    get post_url(@post, account: @admin.id, view: "debug", scene: "v1")
+    get post_url(@post, account: @admin.id)
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
     assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Debug"
+    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id, view: "preview"), text: "Preview"
     assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 2
     assert_select "[data-gallery-lightbox-target=panel]", 2
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v1"
@@ -48,8 +49,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#debug-rule-1 option[selected]", text: /#10/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body
-    assert_select "form[action=?]", post_path(@post, account: @admin.id, view: "debug")
-    assert_select "input[type=hidden][name=view][value=debug]"
+    assert_select "form[action=?]", post_path(@post, account: @admin.id)
+    assert_select "input[type=hidden][name=view]", count: 0
   end
 
   test "studio nav lists media bank and posts" do

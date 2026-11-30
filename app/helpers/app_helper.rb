@@ -67,8 +67,8 @@ module AppHelper
       if @post&.persisted? && action_name.in?(%w[show update])
         q = request.query_parameters
         [ :posts, "Posts", [
-          [ url_for(q.except("view")), "Preview", params[:view] != "debug" ],
-          [ url_for(q.except("scene").merge("view" => "debug")), "Debug", params[:view] == "debug" ]
+          [ url_for(q.merge("view" => "preview")), "Preview", params[:view] == "preview" ],
+          [ url_for(q.except("view", "scene")), "Debug", params[:view] != "preview" ]
         ] ]
       else
         [ :posts, "Posts", [] ]

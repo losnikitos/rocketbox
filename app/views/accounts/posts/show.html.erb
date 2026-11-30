@@ -33,7 +33,7 @@
         aria-label="Scenes">
       <% scenes.each_with_index do |scene, i| %>
         <li class="flex shrink-0 flex-col" style="width: <%= frame_w %>px">
-          <%= link_to post_path(@post, scene: scene.slug),
+          <%= link_to post_path(@post, scene: scene.slug, view: "preview"),
                 aria: { selected: params[:scene] == scene.slug, label: "#{i + 1}. #{scene.label}" },
                 class: "block overflow-hidden rounded-lg bg-white ring-2 ring-transparent aria-selected:ring-rocket focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rocket",
                 style: "width: #{frame_w}px; height: #{frame_h}px" do %>

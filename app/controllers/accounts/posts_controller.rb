@@ -54,7 +54,7 @@ module Accounts
       attrs = post_params
       attrs[:rules] = normalize_rules(attrs[:rules])
       if @post.update(attrs)
-        redirect_to post_path(@post, view: (params[:view] if debug_view?))
+        redirect_to post_path(@post, view: (params[:view] if preview_view?))
       else
         @renders = @post.renders.order(created_at: :desc)
         load_guide_rules if debug_view?
@@ -74,11 +74,11 @@ module Accounts
 
     def render_video
       source = @post.source.to_s.strip
-      return redirect_to(post_path(@post), alert: "Set a source image before rendering.") if source.blank?
+      return redirect_to(post_path(@post, view: (params[:view] if preview_view?)), alert: "Set a source image before rendering.") if source.blank?
 
       render_row = @post.renders.create!(status: :pending)
       PostRenderJob.perform_later(render_row)
-      redirect_to post_path(@post, view: (params[:view] if debug_view?)), notice: "Rendering…"
+      redirect_to post_path(@post, view: (params[:view] if preview_view?)), notice: "Rendering…"
     end
 
     private
@@ -101,8 +101,14 @@ module Accounts
         action_name == "show" && request.format.md?
       end
 
+      # Debug is the default show; Preview is `?view=preview` (keeps `?scene=`).
+      def preview_view?
+        params[:view] == "preview"
+      end
+      helper_method :preview_view?
+
       def debug_view?
-        params[:view] == "debug"
+        !preview_view?
       end
       helper_method :debug_view?
 
