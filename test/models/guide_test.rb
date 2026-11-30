@@ -33,12 +33,15 @@ class GuideTest < ActiveSupport::TestCase
   end
 
   test "chapter previous and next follow position" do
-    first = guide_chapters(:visual_appeal)
+    first = guide_chapters(:interior_and_exterior)
+    staff = guide_chapters(:staff)
     last = guide_chapters(:marketing)
 
     assert_nil first.previous_chapter
-    assert_equal last, first.next_chapter
-    assert_equal first, last.previous_chapter
+    assert_equal staff, first.next_chapter
+    assert_equal first, staff.previous_chapter
+    assert_equal last, staff.next_chapter
+    assert_equal staff, last.previous_chapter
     assert_nil last.next_chapter
   end
 end
