@@ -22,6 +22,10 @@ class GuideRuleExample < ApplicationRecord
   def before_label = before_description.presence || "Before"
   def after_label = after_description.presence || "After"
 
+  def fragment = "example-#{id}"
+  def before_fragment = "#{fragment}-before"
+  def after_fragment = "#{fragment}-after"
+
   private
 
   def assign_position

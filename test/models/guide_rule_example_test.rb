@@ -50,5 +50,8 @@ class GuideRuleExampleTest < ActiveSupport::TestCase
     assert_equal "After", first.after_label
     assert_equal "Clutter", second.before_label
     assert_equal "Clear", second.after_label
+    assert_equal "example-#{second.id}", second.fragment
+    assert_equal "example-#{second.id}-before", second.before_fragment
+    assert_equal "example-#{second.id}-after", second.after_fragment
   end
 end

@@ -50,6 +50,11 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /Rule #10/
     assert_select "img[alt='Clear facade']"
     assert_select "img[alt='Sticker clutter']"
+    example = rule.examples.ordered.first
+    assert_select "button[popovertarget='#{example.before_fragment}-lightbox']"
+    assert_select "##{example.before_fragment}-lightbox[popover]"
+    assert_select "button[popovertarget='#{example.after_fragment}-lightbox']"
+    assert_select "##{example.after_fragment}-lightbox[popover]"
   end
 end
 

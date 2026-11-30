@@ -1,28 +1,48 @@
 <%# locals: (example:) — static before/after pair; split-slider presentation can reuse the same data later. %>
-<div class="not-prose my-8 grid gap-4 sm:grid-cols-2">
-  <figure>
-    <div class="mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900">
+<%
+  chapter = example.guide_rule.chapter
+  guide = example.guide_rule.guide
+  before_lightbox = "#{example.before_fragment}-lightbox"
+  after_lightbox = "#{example.after_fragment}-lightbox"
+%>
+<div id="<%= example.fragment %>" class="not-prose my-8 grid gap-4 sm:grid-cols-2" data-controller="gallery-lightbox">
+  <figure id="<%= example.before_fragment %>" class="scroll-mt-24">
+    <%= link_to guide_chapter_path(guide, chapter, anchor: example.before_fragment),
+          class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <%= lucide_icon "x", class: "size-5 shrink-0 text-signal-red", "stroke-width": 2, "aria-hidden": true %>
       <span><%= example.before_label %></span>
-    </div>
-    <div class="relative overflow-hidden">
-      <% if example.before_image.attached? %>
+    <% end %>
+    <% if example.before_image.attached? %>
+      <button type="button" popovertarget="<%= before_lightbox %>" aria-label="View <%= example.before_label %>" class="relative block w-full cursor-zoom-in overflow-hidden">
         <%= image_tag example.before_image, alt: example.before_label, class: "aspect-3/4 w-full object-cover" %>
-      <% end %>
-      <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
-        <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
-      </svg>
-    </div>
+        <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
+          <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+        </svg>
+      </button>
+      <div id="<%= before_lightbox %>" popover data-gallery-lightbox-target="panel" class="size-full bg-black/90 p-4">
+        <button type="button" popovertarget="<%= before_lightbox %>" popovertargetaction="hide" aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">
+          <%= image_tag example.before_image, alt: example.before_label, class: "max-h-full max-w-full" %>
+        </button>
+      </div>
+    <% end %>
   </figure>
-  <figure>
-    <div class="mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900">
+  <figure id="<%= example.after_fragment %>" class="scroll-mt-24">
+    <%= link_to guide_chapter_path(guide, chapter, anchor: example.after_fragment),
+          class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-signal-green text-white">
         <%= lucide_icon "check", class: "size-3", "stroke-width": 3, "aria-hidden": true %>
       </span>
       <span><%= example.after_label %></span>
-    </div>
+    <% end %>
     <% if example.after_image.attached? %>
-      <%= image_tag example.after_image, alt: example.after_label, class: "aspect-3/4 w-full object-cover" %>
+      <button type="button" popovertarget="<%= after_lightbox %>" aria-label="View <%= example.after_label %>" class="block w-full cursor-zoom-in">
+        <%= image_tag example.after_image, alt: example.after_label, class: "aspect-3/4 w-full object-cover" %>
+      </button>
+      <div id="<%= after_lightbox %>" popover data-gallery-lightbox-target="panel" class="size-full bg-black/90 p-4">
+        <button type="button" popovertarget="<%= after_lightbox %>" popovertargetaction="hide" aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">
+          <%= image_tag example.after_image, alt: example.after_label, class: "max-h-full max-w-full" %>
+        </button>
+      </div>
     <% end %>
   </figure>
 </div>
