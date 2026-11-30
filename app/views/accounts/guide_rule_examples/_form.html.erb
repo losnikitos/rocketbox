@@ -1,0 +1,47 @@
+<%# locals: (example:) %>
+<%= form_with model: example,
+      url: example.persisted? ? studio_guide_chapter_rule_example_path(@guide, @chapter, @rule.number, example) : studio_guide_chapter_rule_examples_path(@guide, @chapter, @rule.number),
+      method: example.persisted? ? :patch : :post,
+      multipart: true,
+      class: "space-y-6" do |f| %>
+  <% if example.errors.any? %>
+    <div class="<%= tw_alert_error_classes %>">
+      <ul class="list-disc pl-5">
+        <% example.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div class="space-y-4">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-ink-500">Before</h2>
+      <%= f.label :before_description, "Description", class: tw_label_classes %>
+      <%= f.text_field :before_description, class: tw_input_classes, placeholder: "Sticker clutter" %>
+
+      <%= f.label :before_image, "Image", class: "#{tw_label_classes} mt-4" %>
+      <% if example.before_image.attached? %>
+        <%= image_tag example.before_image.variant(:thumb), alt: example.before_label, class: "mt-1 aspect-3/4 w-full max-w-48 object-cover" %>
+      <% end %>
+      <%= f.file_field :before_image, accept: "image/*", class: "mt-2 block w-full text-sm text-ink-600" %>
+    </div>
+
+    <div class="space-y-4">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-ink-500">After</h2>
+      <%= f.label :after_description, "Description", class: tw_label_classes %>
+      <%= f.text_field :after_description, class: tw_input_classes, placeholder: "Clear facade" %>
+
+      <%= f.label :after_image, "Image", class: "#{tw_label_classes} mt-4" %>
+      <% if example.after_image.attached? %>
+        <%= image_tag example.after_image.variant(:thumb), alt: example.after_label, class: "mt-1 aspect-3/4 w-full max-w-48 object-cover" %>
+      <% end %>
+      <%= f.file_field :after_image, accept: "image/*", class: "mt-2 block w-full text-sm text-ink-600" %>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= f.submit example.persisted? ? "Save example" : "Add example", class: "rb-btn-primary px-3.5 py-2 text-sm" %>
+    <%= link_to "Cancel", studio_guide_chapter_rule_path(@guide, @chapter, @rule.number), class: "rb-btn-ghost-on-light px-3.5 py-2 text-sm" %>
+  </div>
+<% end %>

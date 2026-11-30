@@ -42,7 +42,9 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?][target=_blank]", guide_chapter_path(@guide, @chapter, account: nil, anchor: @rule.fragment), text: /Open/
     assert_select "*", text: /Clear the facade glass/
     assert_select "*", text: /Studio only/
+    assert_select "a[href=?]", new_studio_guide_chapter_rule_example_path(@guide, @chapter, @rule.number, account: @admin.id), text: /Add example/
   end
+
 
   test "non-admin is blocked" do
     sign_in_as(users(:lazaro_nixon))

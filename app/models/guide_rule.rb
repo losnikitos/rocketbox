@@ -3,6 +3,7 @@
 class GuideRule < ApplicationRecord
   belongs_to :guide, inverse_of: :rules
   belongs_to :chapter, class_name: "GuideChapter", foreign_key: :guide_chapter_id, inverse_of: :rules
+  has_many :examples, -> { ordered }, class_name: "GuideRuleExample", dependent: :destroy, inverse_of: :guide_rule
 
   validates :title, :number, :position, presence: true
   validates :number, uniqueness: { scope: :guide_id }

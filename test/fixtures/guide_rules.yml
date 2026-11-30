@@ -7,13 +7,6 @@ facade:
   body: |
     One sign on the facade.
 
-    :::compare
-    do: /guides/barbershop/clean.jpg
-    dont: /guides/barbershop/cluttered.jpg
-    do_label: Clear facade
-    dont_label: Sticker clutter
-    :::
-
 uniform:
   guide: barbershop
   chapter: visual_appeal
