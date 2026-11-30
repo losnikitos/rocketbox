@@ -1,0 +1,36 @@
+<%# locals: guide:, chapter:, chapter_url: (optional → chapter path), button_class: %>
+<% previous = chapter.previous_chapter %>
+<% following = chapter.next_chapter %>
+<% chapter_url ||= ->(sibling) { guide_chapter_path(guide, sibling) } %>
+<% button_class = local_assigns.fetch(:button_class, "rb-btn-ghost") %>
+<% base_class = "#{button_class} flex-1 gap-1.5 px-3 py-2 text-sm" %>
+
+<nav aria-label="Chapters" class="mt-16 flex gap-3 border-t border-ink-900/10 pt-8">
+  <% if previous %>
+    <%= link_to chapter_url.call(previous),
+          class: "#{base_class} justify-start",
+          aria: { label: "Previous chapter: #{previous.title}" } do %>
+      <%= heroicon "chevron-left", variant: :mini, options: { class: "size-4 shrink-0", "aria-hidden": true } %>
+      <span class="min-w-0 truncate text-left"><%= previous.title %></span>
+    <% end %>
+  <% else %>
+    <span class="<%= base_class %> justify-start opacity-40 pointer-events-none" aria-disabled="true">
+      <%= heroicon "chevron-left", variant: :mini, options: { class: "size-4 shrink-0", "aria-hidden": true } %>
+      <span>Previous</span>
+    </span>
+  <% end %>
+
+  <% if following %>
+    <%= link_to chapter_url.call(following),
+          class: "#{base_class} justify-end",
+          aria: { label: "Next chapter: #{following.title}" } do %>
+      <span class="min-w-0 truncate text-right"><%= following.title %></span>
+      <%= heroicon "chevron-right", variant: :mini, options: { class: "size-4 shrink-0", "aria-hidden": true } %>
+    <% end %>
+  <% else %>
+    <span class="<%= base_class %> justify-end opacity-40 pointer-events-none" aria-disabled="true">
+      <span>Next</span>
+      <%= heroicon "chevron-right", variant: :mini, options: { class: "size-4 shrink-0", "aria-hidden": true } %>
+    </span>
+  <% end %>
+</nav>

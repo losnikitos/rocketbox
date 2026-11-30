@@ -11,4 +11,12 @@ class GuideChapter < ApplicationRecord
 
   validates :title, presence: true
   validates :position, presence: true
+
+  def previous_chapter
+    guide.chapters.reverse_each.find { |chapter| chapter.position < position }
+  end
+
+  def next_chapter
+    guide.chapters.find { |chapter| chapter.position > position }
+  end
 end

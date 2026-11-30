@@ -24,6 +24,9 @@
 
   <div class="mt-10 grid gap-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
     <%= render "guides/contents_nav", guide: @guide, chapter: @chapter %>
-    <%= render "guides/chapter_body", chapter: @chapter, guide: @guide %>
+    <div>
+      <%= render "guides/chapter_body", chapter: @chapter, guide: @guide %>
+      <%= render "guides/chapter_nav", guide: @guide, chapter: @chapter %>
+    </div>
   </div>
 </article>

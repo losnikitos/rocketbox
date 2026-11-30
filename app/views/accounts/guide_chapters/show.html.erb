@@ -39,6 +39,11 @@
             chapter: @chapter,
             guide: @guide,
             rule_href_for: ->(rule) { studio_guide_chapter_rule_path(@guide, @chapter, rule.number) } %>
+      <%= render "guides/chapter_nav",
+            guide: @guide,
+            chapter: @chapter,
+            button_class: "rb-btn-ghost-on-light",
+            chapter_url: ->(sibling) { studio_guide_chapter_path(@guide, sibling) } %>
     </div>
   </article>
 <% end %>

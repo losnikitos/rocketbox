@@ -31,4 +31,14 @@ class GuideTest < ActiveSupport::TestCase
     assert_equal "Rule #10", rule.label
     assert_equal "rule-10", rule.fragment
   end
+
+  test "chapter previous and next follow position" do
+    first = guide_chapters(:visual_appeal)
+    last = guide_chapters(:marketing)
+
+    assert_nil first.previous_chapter
+    assert_equal last, first.next_chapter
+    assert_equal first, last.previous_chapter
+    assert_nil last.next_chapter
+  end
 end
