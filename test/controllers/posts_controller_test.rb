@@ -19,8 +19,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     get post_url(@post, view: "preview")
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
-    assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Preview"
-    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post), text: "Debug"
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Debug"
     assert_select "form[action=?]", post_path(@post, view: "preview")
     assert_select "input[type=hidden][name=view][value=preview]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
@@ -41,8 +41,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     get post_url(@post)
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
-    assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Debug"
-    assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Debug"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
     assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
     assert_select "[data-gallery-lightbox-target=panel]", 3
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v0"
