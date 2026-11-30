@@ -1,9 +1,44 @@
-<%# locals: (scene:, from_bg:, to_bg:, bg: nil) %>
-<div class="flex size-full flex-col items-center justify-end bg-linear-to-t from-black/75 via-black/25 to-transparent px-[8cqi] pb-[14cqi] text-center">
-  <p class="text-[5.5cqi] leading-tight font-semibold text-white drop-shadow-[0_0.2cqi_0.8cqi_rgb(0_0_0/0.55)]">
-    <%= scene.text %>
-  </p>
-  <p class="mt-[2cqi] text-[3.2cqi] font-medium text-white/90">
-    <%= scene.href %>
-  </p>
+<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false) %>
+<%# Sticker-rich CTA: textbook brochure peeks out; white card with Comment + GUIDE sticker + pitch. %>
+<% guide = preset.try(:guide) %>
+<div class="flex size-full flex-col items-center justify-end bg-black/35 px-[6cqi] pb-[12cqi]">
+  <div class="relative w-[88%] pt-[44cqi]">
+    <% if guide %>
+      <div class="absolute right-0 top-0 z-0 w-[48%] -translate-y-[12%] rotate-3 p-[2cqi] rounded-lg bg-white shadow-[0.6cqi_1.6cqi_4cqi_rgb(14_14_15_/_0.5)]"
+           aria-hidden="true">
+        <div class="relative aspect-2/3 overflow-hidden rounded-md bg-teal-800 text-white">
+          <span class="absolute inset-0 bg-linear-to-br from-teal-800 via-teal-700 to-amber-800"></span>
+          <span class="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_0%,rgb(255_255_255/0.12),transparent_55%)]"></span>
+          <span class="pointer-events-none absolute inset-y-0 left-0 z-20 w-[1.4cqi] bg-linear-to-r from-black/40 to-transparent"></span>
+          <div class="relative z-10 flex h-full flex-col justify-between p-[4.5cqi]">
+            <p class="text-[2.1cqi] font-semibold uppercase tracking-[0.18em] text-white/70">Rocketbox Guide</p>
+            <p class="font-manrope text-[4.8cqi] leading-[1.05] font-extrabold tracking-tight text-balance"><%= guide.title %></p>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <%# Arc: up from the Comment card, then right toward the brochure. %>
+    <svg class="pointer-events-none absolute left-[20%] top-[4cqi] z-20 h-[38cqi] w-[44cqi] text-signal-yellow"
+         viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <path d="M28 112 Q 28 22, 108 34" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M92 22 L108 34 L92 46" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="relative z-10 w-[78%] rounded-3xl bg-white px-[5cqi] py-[5.5cqi] shadow-lg">
+      <p class="font-manrope text-[9cqi] leading-none font-extrabold tracking-tight text-ink-900">
+        Comment
+      </p>
+
+      <div class="mt-[2.5cqi] inline-block -rotate-6 rounded-lg bg-signal-yellow px-[5cqi] py-[2.2cqi] shadow-[0.35cqi_0.7cqi_0_rgb(14_14_15)]">
+        <p class="font-manrope text-[6.5cqi] leading-none font-extrabold tracking-wide text-ink-900">
+          GUIDE
+        </p>
+      </div>
+
+      <p class="mt-[3cqi] text-[3.6cqi] leading-snug font-medium text-ink-500 text-pretty">
+        to get the full guide to opening your barbershop
+      </p>
+    </div>
+  </div>
 </div>
