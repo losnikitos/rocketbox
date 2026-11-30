@@ -6,7 +6,6 @@
 
 - Studio: <%= post_url(@post) %>
 - Preset: `<%= @post.preset_slug %>`
-- Transition: <%= @post.transition_label %>
 - Source (v0): <%= @source ? "media bank ##{@source.id} #{source_file}" : "(none)" %>
 - Rules (order): <%= @post.rules_list.join(" → ").presence || "(none)" %>
 

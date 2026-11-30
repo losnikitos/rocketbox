@@ -119,7 +119,7 @@ module Accounts
       end
 
       def post_params
-        params.require(:post).permit(:preset_slug, :source, :transition_type, rules: [])
+        params.require(:post).permit(:preset_slug, :source, rules: [])
       end
 
       def normalize_rules(raw)

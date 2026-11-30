@@ -28,7 +28,7 @@ class PostRenderJobTest < ActiveJob::TestCase
     media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
     media.file.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "logo.png", content_type: "image/png")
 
-    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ], transition_type: "uploaded_video")
+    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])
     frame = post.frames.create!(position: 1, rule_number: 10)
     frame.file.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "frame.png", content_type: "image/png")
 

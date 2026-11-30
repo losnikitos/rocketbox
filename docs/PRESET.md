@@ -3,7 +3,7 @@
 Admin tool for **Rocketbox’s own promo** ads (not customer SMM workflows).
 
 - **Preset** — coded formula (Ruby subclass, no index/show). Base [`Preset`](/app/models/preset.rb) holds shared size (9×16), scene helpers and image resolution; each preset is a subclass (e.g. [`Preset::GuidePromo`](/app/models/preset/guide_promo.rb)) with hard-coded CTA and scene formula. Referenced by slug (`guide-promo`). Guide promo formula: before → (overlay → frame)×n → CTA; 1..n selected rules → matching scenes.
-- **Post** — DB entity. References a preset by slug; settings are source image, sequence of rules, and transition type. Generated key frames (`PostFrame`) and MP4 renders hang off the post. Previewed as a film strip of every scene, rendered to MP4. Full CRUD in Studio.
+- **Post** — DB entity. References a preset by slug; settings are source image and sequence of rules. Optional per-gap transition videos (`PostTransition`); missing ones cross-fade. Generated key frames (`PostFrame`) and MP4 renders hang off the post. Previewed as a film strip of every scene, rendered to MP4. Full CRUD in Studio.
 
 ## Where
 
@@ -35,7 +35,8 @@ Per post:
 - **Preset** — coded preset slug (`guide-promo`)
 - **Source image** — Media bank item id chosen from the dropdown — this is **v0**
 - **Rules** — ordered sequence picked from the guide’s rules (add / remove / reorder)
-- **Transition** — how gaps between shots are filled in the MP4: **Simple fade** (xfade) or **Uploaded video** (per-transition file; missing files fall back to xfade). In Preview, open a transition scene to upload/replace/remove its video.
+
+Gaps between shots use an uploaded video when one is attached for that transition scene; otherwise a cross-fade. In Preview, open a transition scene to upload/replace/remove its video.
 
 CTA text/href stay hard-coded on the preset subclass (read-only in the panel). Overlay copy comes from [`GuideRule`](/app/models/guide_rule.rb) rows for that guide, not from the post.
 
@@ -43,7 +44,7 @@ CTA text/href stay hard-coded on the preset subclass (read-only in the panel). O
 
 The show page defaults to **Debug**; **Preview** is `?view=preview` (keeps `?scene=`). Preview is the film strip — every scene at once. Debug lists **v0** (source media, no rules) then each version’s frame image in one lightbox group (←/→), with rule select and that rule’s image prompt on v1+. Right-panel settings apply to the whole post.
 
-Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Changing **transition** destroys renders only.
+Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Uploading or removing a transition video destroys renders only.
 
 ## Key frames (`PostFrame`)
 
@@ -55,9 +56,9 @@ Given a post URL, curl its Markdown first (same path + `.md`, public, no auth). 
 
 ## Guide promo defaults
 
-[`Preset::GuidePromo`](/app/models/preset/guide_promo.rb) ensures an empty Post via `Post.ensure_defaults!` (no source, no rules, simple fade, no frames). Pick a Media bank source and rules on the post; generate frames after that.
+[`Preset::GuidePromo`](/app/models/preset/guide_promo.rb) ensures an empty Post via `Post.ensure_defaults!` (no source, no rules, no frames). Pick a Media bank source and rules on the post; generate frames after that.
 
-With a source and rules but no frames yet, overlays stack on that source, then the shared CTA; fades run between those frames in the MP4 once frames exist.
+With a source and rules but no frames yet, overlays stack on that source, then the shared CTA; uploaded videos or cross-fades run between those frames in the MP4 once frames exist.
 
 Scene formula once filled in: before → (overlay → transition → frame)×n → CTA. CTA: comment “guide” → `/guides/barbershop`.
 
@@ -68,7 +69,7 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | Still + overlay + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
 | Transitions in preview | Live | 50/50 still stand-in, or the uploaded video when set |
 | MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — hold each frame; between shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |
-| AI transitions (Kling / Runway) | Later | Extra transition types beside simple fade / uploaded video |
+| AI transitions (Kling / Runway) | Later | Generated clips in place of uploads / xfade |
 
 MP4: render from the settings panel → `GET /app/post_renders/:id`
 

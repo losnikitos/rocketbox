@@ -82,9 +82,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style*='clip-path: inset(0 0 0 50%)'][style*=background-image]"
   end
 
-  test "uploaded video transition scene shows upload panel and accepts video" do
+  test "transition scene shows upload panel and accepts video" do
     media = bank_media!
-    @post.update!(source: media.id.to_s, rules: [ 10 ], transition_type: "uploaded_video")
+    @post.update!(source: media.id.to_s, rules: [ 10 ])
     attach_frame!(@post, position: 1, rule_number: 10)
 
     get post_url(@post, view: "preview", scene: "transition-0")

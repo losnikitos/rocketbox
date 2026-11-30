@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules, transition_type.
+# Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
@@ -8,7 +8,6 @@ class Preset::GuidePromo < Preset
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/guides/barbershop"
-  DEFAULT_TRANSITION = "simple_fade"
 
   def slug = SLUG
   def name = NAME
@@ -26,14 +25,13 @@ class Preset::GuidePromo < Preset
     {
       preset_slug: slug,
       source: "",
-      rules: [],
-      transition_type: DEFAULT_TRANSITION
+      rules: []
     }
   end
 
   # Scenes for a Post: source → (overlay → transition → frame)* → CTA.
   # Missing/unattached frames stay in the strip as empty (gray) stills.
-  # Transition `video` is the optional PostTransition for that gap (uploaded-video type).
+  # Transition `video` is the optional PostTransition for that gap.
   def scenes_for(post)
     rules = Array(post.rules).map(&:to_i)
     scenes = []

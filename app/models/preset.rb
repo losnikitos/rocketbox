@@ -17,11 +17,6 @@ class Preset
 
   Overlay = Data.define(:number, :text)
 
-  TRANSITIONS = {
-    "simple_fade" => "Simple fade",
-    "uploaded_video" => "Uploaded video"
-  }.freeze
-
   def self.all = [ GuidePromo.new ]
 
   def self.find(slug) = all.find { it.slug == slug } || raise(ActiveRecord::RecordNotFound)
@@ -33,8 +28,6 @@ class Preset
   def overlay_text(number)
     overlays.find { it.number == number.to_i }&.text.to_s
   end
-
-  def self.transition_label(type) = TRANSITIONS.fetch(type)
 
   def find_scene(slug, post:)
     scenes_for(post).find { it.slug == slug } || raise(ActiveRecord::RecordNotFound)

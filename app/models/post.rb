@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# Studio promo video config: references a coded Preset, holds source image + rules + transition.
+# Studio promo video config: references a coded Preset, holds source image + rules.
+# Gaps between shots use an uploaded PostTransition video when attached, else xfade.
 # Previewed scene-by-scene in Studio; rendered to MP4 via PostRender.
 class Post < ApplicationRecord
   has_many :renders, class_name: "PostRender", dependent: :destroy, inverse_of: :post
@@ -8,14 +9,11 @@ class Post < ApplicationRecord
   has_many :transitions, -> { order(:position) }, class_name: "PostTransition", dependent: :destroy, inverse_of: :post
 
   validates :preset_slug, presence: true
-  validates :transition_type, inclusion: { in: Preset::TRANSITIONS.keys }
   validate :preset_exists
 
   after_update :wipe_frames_for_new_source!, if: :saved_change_to_source?
   after_update :sync_frames_to_rules!, if: :saved_change_to_rules?
-  after_update :invalidate_renders!, if: -> {
-    saved_change_to_source? || saved_change_to_rules? || saved_change_to_transition_type?
-  }
+  after_update :invalidate_renders!, if: -> { saved_change_to_source? || saved_change_to_rules? }
 
   def preset = Preset.find(preset_slug)
 
@@ -39,10 +37,6 @@ class Post < ApplicationRecord
     id = source.to_s.presence or return
     LibraryMedia.bank.find_by(id:)
   end
-
-  def transition_label = Preset.transition_label(transition_type)
-
-  def uploaded_video_transition? = transition_type == "uploaded_video"
 
   def invalidate_renders!
     renders.destroy_all
