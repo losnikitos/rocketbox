@@ -24,12 +24,10 @@ module Accounts
     private
 
       def set_guide
-        scope = if request.format.md?
-          Guide.includes(chapters: { rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } } })
-        else
-          Guide.includes(chapters: :rules)
-        end
-        @guide = scope.friendly.find(params[:slug])
+        # HTML show needs examples for the extended body; Markdown dump needs blobs too.
+        @guide = Guide.includes(
+          chapters: { rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } } }
+        ).friendly.find(params[:slug])
       end
 
       # The action is checked here: `only:` beside `if:` on a skip would skip for every show.

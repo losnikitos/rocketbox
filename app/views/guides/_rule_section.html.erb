@@ -1,0 +1,18 @@
+<%# locals: (rule:, chapter:, guide:, rule_href: nil)
+    One rule: heading, markdown body, before/after examples.
+    rule_href — optional permalink for the heading (defaults to public chapter#fragment). %>
+<%
+  href = local_assigns.fetch(:rule_href, nil) || guide_chapter_path(guide, chapter, anchor: rule.fragment)
+%>
+<section id="<%= rule.fragment %>" aria-labelledby="<%= rule.fragment %>-title">
+  <%= link_to href, class: "block text-ink-900 no-underline hover:text-ink-900" do %>
+    <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
+    <h2 id="<%= rule.fragment %>-title"><%= rule.title %></h2>
+  <% end %>
+  <div class="mt-4 [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
+    <%= render_markdown(rule.body) %>
+  </div>
+  <% rule.examples.each do |example| %>
+    <%= render "guides/example", example: example %>
+  <% end %>
+</section>

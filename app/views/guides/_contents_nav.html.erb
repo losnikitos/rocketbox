@@ -1,0 +1,38 @@
+<%# locals: (guide:, chapter:)
+    Public chapter sidebar — chapter/rule TOC. Studio omits this. %>
+<nav class="lg:sticky lg:top-8 lg:self-start" aria-label="Contents">
+  <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Contents</p>
+  <ol class="mt-3 space-y-3">
+    <% guide.chapters.each_with_index do |ch, index| %>
+      <% current = ch.id == chapter.id %>
+      <li>
+        <details class="group" <%= "open" if current %>>
+          <summary class="flex cursor-pointer list-none items-start gap-1 [&::-webkit-details-marker]:hidden">
+            <%= link_to guide_chapter_path(guide, ch),
+                  class: "min-w-0 flex-1 text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900 aria-current:text-ink-900",
+                  aria: { current: current ? "page" : nil } do %>
+              <span class="font-mono text-xs text-ink-400"><%= format("%02d", index + 1) %></span>
+              <%= ch.title %>
+            <% end %>
+            <% if ch.rules.any? %>
+              <%= heroicon "chevron-right", variant: :mini, options: { class: "mt-0.5 size-4 shrink-0 text-ink-400 group-open:rotate-90", "aria-hidden": true } %>
+            <% end %>
+          </summary>
+          <% if ch.rules.any? %>
+            <ol class="mt-2 space-y-2 border-l border-ink-900/10 pl-3">
+              <% ch.rules.each do |rule| %>
+                <li>
+                  <%= link_to (current ? "##{rule.fragment}" : guide_chapter_path(guide, ch, anchor: rule.fragment)),
+                        class: "flex flex-col text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900" do %>
+                    <span class="font-mono text-ink-400"><%= rule.label %></span>
+                    <span><%= rule.title %></span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ol>
+          <% end %>
+        </details>
+      </li>
+    <% end %>
+  </ol>
+</nav>
