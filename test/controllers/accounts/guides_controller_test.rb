@@ -19,12 +19,26 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "guide chapter and rule have dedicated urls and show prompt" do
+    @rule.examples.destroy_all
+    @rule.examples.create!(
+      before_description: "Sticker clutter",
+      after_description: "Clear facade",
+      before_image: { io: file_fixture("logo.png").open, filename: "cluttered.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "clean.png", content_type: "image/png" }
+    )
+
     get studio_guide_url(@guide, account: @admin.id)
     assert_response :success
     assert_select "nav[aria-label='Guide outline']"
     assert_select "a[href=?][aria-selected=true]", studio_guide_path(@guide, account: @admin.id)
     assert_select "a[href=?]", studio_guide_chapter_path(@guide, @chapter, account: @admin.id)
     assert_select "a[href=?][target=_blank]", guide_path(@guide, account: nil), text: /Open/
+    # Extended body (same as public chapters) — no public Contents/TOC
+    assert_select "nav[aria-label='Contents']", count: 0
+    assert_select "section##{@rule.fragment}"
+    assert_select "h2", text: @rule.title
+    assert_select "img[alt='Sticker clutter']"
+    assert_select "img[alt='Clear facade']"
 
     get studio_guide_chapter_url(@guide, @chapter, account: @admin.id)
     assert_response :success
@@ -33,6 +47,10 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", studio_guide_chapter_rule_path(@guide, @chapter, @rule.number, account: @admin.id)
     assert_select "a[href=?][target=_blank]", guide_chapter_path(@guide, @chapter, account: nil), text: /Open/
     assert_select "h2", text: @chapter.title
+    assert_select "nav[aria-label='Contents']", count: 0
+    assert_select "section##{@rule.fragment}"
+    assert_select "h2", text: @rule.title
+    assert_select "img[alt='Clear facade']"
 
     get studio_guide_chapter_rule_url(@guide, @chapter, @rule.number, account: @admin.id)
     assert_response :success
