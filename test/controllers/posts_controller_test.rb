@@ -32,14 +32,15 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", posts_path(account: @admin.id)
   end
 
-  test "transition canvas shows simple fade" do
+  test "transition canvas shows vertical 50/50 split" do
     media = bank_media!
     @post.update!(source: media.id.to_s, rules: [ 10 ])
     attach_frame!(@post, position: 1, rule_number: 10)
 
     get canvas_post_url(@post, account: @admin.id, scene: "transition-0")
     assert_response :success
-    assert_select ".opacity-50[style*=background-image]"
+    assert_select "[style*='clip-path: inset(0 50% 0 0)'][style*=background-image]"
+    assert_select "[style*='clip-path: inset(0 0 0 50%)'][style*=background-image]"
   end
 
   test "update saves source and ordered rules" do
