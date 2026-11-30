@@ -1,0 +1,73 @@
+# Guide: <%= @guide.title %>
+
+- Studio: <%= studio_guide_url(@guide) %>
+- Slug: `<%= @guide.slug %>`
+- Access: <%= @guide.access_label %>
+- Published: <%= @guide.published? ? "yes" : "no (draft)" %>
+<% if @guide.lede.present? %>
+- Lede: <%= @guide.lede.to_s.squish %>
+<% end %>
+<% if @guide.promo.present? %>
+- Promo: <%= @guide.promo.to_s.squish %>
+<% end %>
+
+## Agent task
+
+Full guide (chapters, rules, image prompts, examples) for agents. Studio HTML still needs admin login. Curl this `.md` with no auth — same idea as posts ([docs/POST_FRAMES.md](/docs/POST_FRAMES.md), [docs/PRESET.md](/docs/PRESET.md)).
+<% @guide.chapters.each_with_index do |chapter, ci| %>
+
+## Chapter <%= ci + 1 %> — <%= chapter.title %>
+
+- Slug: `<%= chapter.slug %>`
+- Studio: <%= studio_guide_chapter_url(@guide, chapter) %>
+<% if chapter.lede.present? %>
+
+<%= chapter.lede.to_s.strip %>
+<% end %>
+<% if chapter.rules.empty? %>
+
+_(No rules in this chapter.)_
+<% end %>
+<% chapter.rules.each do |rule| %>
+
+### Rule #<%= rule.number %> — <%= rule.title %>
+
+- Studio: <%= studio_guide_chapter_rule_url(@guide, chapter, rule.number) %>
+<% if rule.body.present? %>
+
+<%= rule.body.to_s.strip %>
+<% else %>
+
+_(No body.)_
+<% end %>
+<% if rule.prompt.present? %>
+
+Image prompt:
+
+~~~text
+<%= rule.prompt %>
+~~~
+<% else %>
+
+Image prompt: _(empty — write one from the rule body before generating)_
+<% end %>
+<% if rule.examples.any? %>
+
+#### Examples
+<% rule.examples.each_with_index do |example, ei| %>
+<%
+  before_file = example.before_image.attached? ? "[#{example.before_image.filename}](#{rails_blob_url(example.before_image)})" : "missing"
+  after_file = example.after_image.attached? ? "[#{example.after_image.filename}](#{rails_blob_url(example.after_image)})" : "missing"
+%>
+
+<%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>**
+- Before: <%= before_file %>
+- After: <%= after_file %>
+<% end %>
+<% end %>
+<% end %>
+<% end %>
+<% if @guide.chapters.empty? %>
+
+_(No chapters.)_
+<% end %>

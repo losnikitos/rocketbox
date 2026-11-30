@@ -51,4 +51,34 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     get studio_guides_url
     assert_redirected_to root_path
   end
+
+  test "guide Markdown is public and lists chapters rules prompts examples" do
+    @rule.examples.create!(
+      before_description: "Sticker clutter",
+      after_description: "Clear facade",
+      before_image: { io: file_fixture("logo.png").open, filename: "before.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "after.png", content_type: "image/png" }
+    )
+    delete sign_out_url
+
+    get studio_guide_url(@guide, format: :md)
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
+    assert_includes response.body, "# Guide: #{@guide.title}"
+    assert_includes response.body, "Slug: `#{@guide.slug}`"
+    assert_includes response.body, "## Chapter 1 — #{@chapter.title}"
+    assert_includes response.body, "### Rule ##{@rule.number} — #{@rule.title}"
+    assert_includes response.body, "Clear the facade glass."
+    assert_includes response.body, "One sign on the facade."
+    assert_includes response.body, "Sticker clutter"
+    assert_includes response.body, "Clear facade"
+    assert_includes response.body, "before.png"
+    assert_includes response.body, "after.png"
+    assert_includes response.body, "docs/PRESET.md"
+    assert_match %r{/rails/active_storage/}, response.body
+
+    get studio_guide_url(@guide)
+    # authenticate_admin! (HTML still requires admin); allow_public_access? covers public GuidesController too.
+    assert_redirected_to root_path
+  end
 end
