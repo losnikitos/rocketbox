@@ -84,4 +84,4 @@ Ferrum needs Chrome/Chromium (same as Layers). ffmpeg on PATH for real MP4s (`RE
 
 ## Media bank
 
-Seed / sync: `bin/rails media_bank:seed`, `media_bank:export`, `media_bank:import`. Browse/upload at `/app/media_bank` (group by shop, filter by tag); open an item to set tags. Posts pick bank items from the source dropdown. Tags include `barbershop`, `storefront`, plus shop slugs.
+Seed / sync: `bin/rails media_bank:seed`, `media_bank:export`, `media_bank:import`. Browse/upload at `/app/media_bank` (group by shop, filter by tag; each shop heading is a `#slug` deep link); open an item to set tags. Index delete removes the tile in place (scroll stays). Posts pick bank items from the source dropdown. Tags include `barbershop`, `storefront`, plus shop slugs.
