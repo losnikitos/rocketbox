@@ -62,6 +62,18 @@ class PresetTest < ActiveSupport::TestCase
     assert_match %r{/rails/active_storage/}, Preset.preview_url(frame)
   end
 
+  test "guide promo overlay timing hard-cuts and lasts confused+card" do
+    preset = Preset.find("guide-promo")
+    post = Post.new(preset_slug: preset.slug, source: "", rules: [ 10 ])
+    overlay = preset.scenes_for(post).find(&:overlay?)
+
+    assert_equal 2.5, preset.overlay_duration
+    assert_equal 2.5, preset.hold_seconds(overlay)
+    assert preset.animated?(overlay)
+    assert preset.hard_cut_before?(overlay)
+    assert_not preset.animated?(preset.scenes_for(post).find(&:cta?))
+  end
+
   private
 
     def bank_media!

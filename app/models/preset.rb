@@ -43,15 +43,48 @@ class Preset
     data_url ? self.class.image_data_url(ref) : self.class.preview_url(ref)
   end
 
+  def stickers = PostSticker.for_preset(slug)
+
+  def sticker(key) = stickers.find_by(slug: key.to_s)
+
+  def sticker_src(key, data_url: false)
+    record = sticker(key)
+    return unless record&.image&.attached?
+
+    data_url ? self.class.attachment_data_url(record.image) : self.class.attachment_preview_url(record.image)
+  end
+
+  # Seconds to hold / play a renderable scene in the MP4.
+  def hold_seconds(scene)
+    scene.overlay? ? overlay_duration : 2.0
+  end
+
+  # Confused (0.5s) then card+idea (2s). Subclasses may override.
+  def overlay_duration = 2.5
+
+  def animated?(scene) = scene.overlay?
+
+  # Hard cut into overlays — fly-in replaces the old cross-fade on the rule card.
+  def hard_cut_before?(scene) = scene.overlay?
+
   def self.preview_url(ref)
     return unless (attachment = resolve_attachment(ref))
 
-    Rails.application.routes.url_helpers.rails_blob_path(attachment, only_path: true)
+    attachment_preview_url(attachment)
   end
 
   def self.image_data_url(ref)
-    bytes, mime = image_bytes(ref)
-    "data:#{mime};base64,#{Base64.strict_encode64(bytes)}"
+    attachment = resolve_attachment(ref) or raise Errno::ENOENT, ref.inspect
+    attachment_data_url(attachment)
+  end
+
+  def self.attachment_preview_url(attachment)
+    Rails.application.routes.url_helpers.rails_blob_path(attachment, only_path: true)
+  end
+
+  def self.attachment_data_url(attachment)
+    mime = attachment.content_type.presence || "image/png"
+    "data:#{mime};base64,#{Base64.strict_encode64(attachment.download)}"
   end
 
   def self.resolve_attachment(ref)
@@ -65,6 +98,9 @@ class Preset
   end
 
   def self.screenshot(html, size:) = Layer.screenshot(html, size:)
+
+  def self.screenshot_timeline(html, size:, duration:, fps:) =
+    Layer.screenshot_timeline(html, size:, duration:, fps:)
 
   def scenes_for(post) = raise NotImplementedError, "#{self.class}#scenes_for"
   def default_post_attrs = raise NotImplementedError, "#{self.class}#default_post_attrs"

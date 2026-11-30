@@ -1,0 +1,29 @@
+<%# locals: (callout:)
+    Chapter callout. `important` shows the Barber Tips character sticker beside the copy. %>
+<% character = callout.important? ? PostSticker.character : nil %>
+<aside id="<%= callout.fragment %>"
+       class="relative overflow-hidden rounded-2xl border border-ink-900/10 bg-teal-800/5 px-5 py-5 sm:px-6 sm:py-6"
+       aria-labelledby="<%= callout.fragment %>-title">
+  <div class="<%= character&.image&.attached? ? "sm:pr-36" : nil %>">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-800">
+      <%= callout.kind.to_s.humanize %>
+    </p>
+    <% if callout.title.present? %>
+      <h2 id="<%= callout.fragment %>-title" class="!mt-2 !text-xl !tracking-tight">
+        <%= callout.title %>
+      </h2>
+    <% else %>
+      <h2 id="<%= callout.fragment %>-title" class="sr-only"><%= callout.label %></h2>
+    <% end %>
+    <div class="mt-3 text-[16px] font-medium leading-relaxed text-ink-700 [&_a]:font-medium [&_a]:text-rocket [&_a]:underline [&_p]:mt-3 [&_p]:first:mt-0">
+      <%= render_markdown(callout.body) %>
+    </div>
+  </div>
+
+  <% if character&.image&.attached? %>
+    <%= image_tag character.image,
+          alt: "",
+          class: "pointer-events-none mx-auto mt-4 w-40 origin-bottom -rotate-3 sm:absolute sm:bottom-0 sm:right-2 sm:mt-0 sm:w-36",
+          aria: { hidden: true } %>
+  <% end %>
+</aside>

@@ -18,6 +18,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
   test "guide show is a promo page with cover, contents, and start reading" do
     guide = guides(:barbershop)
     first_chapter = guide_chapters(:visual_appeal)
+    seed_character_sticker!
 
     get guide_path(guide)
 
@@ -29,11 +30,19 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Start reading/
     assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Visual appeal/
     assert_select "[data-guide-access='free']", text: /free to read/i
+    assert_select "figure img[aria-hidden='true']"
   end
 
-  test "chapter show lists numbered rules and before/after examples" do
+  test "chapter show lists numbered rules, important callouts, and before/after examples" do
     chapter = guide_chapters(:visual_appeal)
     rule = guide_rules(:facade)
+    callout = chapter.callouts.create!(
+      kind: "important",
+      title: "Glass first",
+      body: "Walk-ins judge the glass.",
+      position: 0
+    )
+    seed_character_sticker!
     rule.examples.destroy_all
     rule.examples.create!(
       before_description: "Sticker clutter",
@@ -46,6 +55,9 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Visual appeal"
+    assert_select "aside##{callout.fragment}", text: /Important/
+    assert_select "aside##{callout.fragment}", text: /Glass first/
+    assert_select "aside##{callout.fragment} img[aria-hidden='true']"
     assert_select "section#rule-10"
     assert_select "h2", text: "Keep the facade clear"
     assert_select "*", text: /Rule #10/
@@ -78,5 +90,17 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Next/
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
   end
+
+  private
+
+    def seed_character_sticker!
+      PostSticker.ensure_seeded!(
+        preset_slug: "guide-promo",
+        slug: "character",
+        name: "Barber tips character",
+        position: 3,
+        filename: "character.png"
+      )
+    end
 end
 

@@ -63,6 +63,24 @@ class Layer
   def self.find(slug) = ALL.find { it.slug == slug } || raise(ActiveRecord::RecordNotFound)
 
   def self.screenshot(html, size:)
+    with_browser(html, size:) { |browser| capture_png(browser) }
+  end
+
+  # Scrub CSS animations to each frame time and capture PNGs (Studio Post overlay motion).
+  def self.screenshot_timeline(html, size:, duration:, fps:)
+    frames = (duration * fps).round
+    with_browser(html, size:) do |browser|
+      Array.new(frames) do |i|
+        t_ms = (i / fps.to_f) * 1000.0
+        browser.evaluate(<<~JS)
+          document.getAnimations().forEach((a) => { a.pause(); a.currentTime = #{t_ms}; });
+        JS
+        capture_png(browser)
+      end
+    end
+  end
+
+  def self.with_browser(html, size:)
     # ponytail: boots a fresh Chrome per render (~1s); keep a long-lived browser if renders become frequent.
     browser = Ferrum::Browser.new(browser_options: { "no-sandbox": nil })
     browser.set_viewport(width: size.first, height: size.last, scale_factor: 1)
@@ -71,10 +89,16 @@ class Layer
     # Web fonts only start downloading once layout needs them, after the network goes idle; reading offsetHeight
     # forces that layout. Raises rather than shoot fallback fonts if they take over 10s.
     browser.evaluate_async("document.body.offsetHeight; document.fonts.ready.then(() => arguments[0]())", 10)
-    browser.screenshot(format: "png", encoding: :binary, background_color: Ferrum::RGBA.new(0, 0, 0, 0.0))
+    yield browser
   ensure
     browser&.quit
   end
+  private_class_method :with_browser
+
+  def self.capture_png(browser)
+    browser.screenshot(format: "png", encoding: :binary, background_color: Ferrum::RGBA.new(0, 0, 0, 0.0))
+  end
+  private_class_method :capture_png
 
   def to_param = slug
 

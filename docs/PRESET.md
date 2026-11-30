@@ -26,7 +26,9 @@ Same path plus `.md`. No auth; `account` does not matter. Example:
 curl -s "https://rocketbox.plus/app/guides/barbershop.md"
 ```
 
-Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/accounts/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), and before/after example image URLs when present. Public `/guides` never shows image prompts; this Studio `.md` does.
+Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/accounts/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), callouts, and before/after example image URLs when present. Public `/guides` never shows image prompts; this Studio `.md` does.
+
+Public cover ([`_cover.html.erb`](/app/views/guides/_cover.html.erb)) overlays the seeded `character` [`PostSticker`](/app/models/post_sticker.rb). Chapters interleave [`GuideRule`](/app/models/guide_rule.rb) and [`GuideCallout`](/app/models/guide_callout.rb) via [`GuideChapter#entries`](/app/models/guide_chapter.rb) (shared `position`). Kind `important` shows the same character sticker; CRUD in ActiveAdmin → **Guide Callouts**.
 
 ## Post settings (right panel)
 
@@ -62,13 +64,26 @@ With a source and rules but no frames yet, overlays stack on that source, then t
 
 Scene formula once filled in: before → (overlay → transition → frame)×n → CTA. CTA: comment “guide” → `/guides/barbershop`.
 
+## Stickers
+
+[`PostSticker`](/app/models/post_sticker.rb) rows belong to a preset slug (CRUD in ActiveAdmin → **Post Stickers**). Seeded PNGs live under [`db/seed_assets/post_stickers/`](/db/seed_assets/post_stickers/). Guide promo uses:
+
+| Slug | When |
+|------|------|
+| `confused` | First **0.5s** of each rule overlay (fly in/out from bottom) |
+| `idea` | With the rule card for **2s** (same fly motion; card tilted ~5°) |
+| `character` | CTA / last frame beside the guide |
+
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; MP4 scrubs the CSS timeline via Ferrum.
+
 ## Rendering pipeline
 
 | Stage | Status | How |
 |-------|--------|-----|
-| Still + overlay + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
+| Still + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
+| Overlay sticker motion | Live | CSS fly-in/out; [`Layer.screenshot_timeline`](/app/models/layer.rb) scrubs frames for the MP4 |
 | Transitions in preview | Live | 50/50 still stand-in, or the uploaded video when set |
-| MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — hold each frame; between shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |
+| MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — animated overlays; hold stills/CTA; hard-cut into overlays; between other shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |
 | AI transitions (Kling / Runway) | Later | Generated clips in place of uploads / xfade |
 
 MP4: render from the settings panel → `GET /app/post_renders/:id`

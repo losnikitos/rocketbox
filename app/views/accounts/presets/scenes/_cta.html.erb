@@ -1,8 +1,16 @@
-<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false) %>
+<%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false, animate: false) %>
 <%# Sticker-rich CTA: textbook brochure peeks out; white card with Comment + GUIDE sticker + pitch. %>
-<% guide = preset.try(:guide) %>
-<div class="flex size-full flex-col items-center justify-end bg-black/35 px-[6cqi] pb-[12cqi]">
-  <div class="relative w-[88%] pt-[44cqi]">
+<%
+  guide = preset.try(:guide)
+  character = preset&.sticker_src("character", data_url:)
+%>
+<div class="relative flex size-full flex-col items-center justify-end bg-black/35 px-[6cqi] pb-[12cqi]">
+  <% if character %>
+    <img src="<%= character %>" alt=""
+         class="pointer-events-none absolute bottom-[2cqi] left-[2cqi] z-20 w-[46%] origin-bottom -rotate-3">
+  <% end %>
+
+  <div class="relative z-10 w-[88%] pt-[44cqi]">
     <% if guide %>
       <div class="absolute right-0 top-0 z-0 w-[48%] -translate-y-[12%] rotate-3 p-[2cqi] rounded-lg bg-white shadow-[0.6cqi_1.6cqi_4cqi_rgb(14_14_15_/_0.5)]"
            aria-hidden="true">

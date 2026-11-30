@@ -8,16 +8,10 @@ class PostRenderJobTest < ActiveJob::TestCase
     post = Post.find_by!(preset_slug: "guide-promo")
     render = post.renders.create!
 
-    png = File.binread(Rails.root.join("test/fixtures/files/rendered.png"))
-    Preset.singleton_class.alias_method :screenshot_original, :screenshot
-    Preset.define_singleton_method(:screenshot) { |*| png }
+    stub_screenshots!
     PostRenderJob.perform_now(render)
   ensure
-    if Preset.respond_to?(:screenshot_original)
-      Preset.singleton_class.alias_method :screenshot, :screenshot_original
-      Preset.singleton_class.remove_method :screenshot_original
-    end
-
+    unstub_screenshots!
     render.reload
     assert render.done?
     assert render.file.attached?
@@ -40,18 +34,31 @@ class PostRenderJobTest < ActiveJob::TestCase
     )
 
     render = post.renders.create!
-    png = File.binread(Rails.root.join("test/fixtures/files/rendered.png"))
-    Preset.singleton_class.alias_method :screenshot_original, :screenshot
-    Preset.define_singleton_method(:screenshot) { |*| png }
+    stub_screenshots!
     PostRenderJob.perform_now(render)
   ensure
-    if Preset.respond_to?(:screenshot_original)
-      Preset.singleton_class.alias_method :screenshot, :screenshot_original
-      Preset.singleton_class.remove_method :screenshot_original
-    end
-
+    unstub_screenshots!
     render.reload
     assert render.done?
     assert render.file.attached?
   end
+
+  private
+
+    def stub_screenshots!
+      png = File.binread(Rails.root.join("test/fixtures/files/rendered.png"))
+      Preset.singleton_class.alias_method :screenshot_original, :screenshot
+      Preset.singleton_class.alias_method :screenshot_timeline_original, :screenshot_timeline
+      Preset.define_singleton_method(:screenshot) { |*| png }
+      Preset.define_singleton_method(:screenshot_timeline) { |*| [ png ] * 3 }
+    end
+
+    def unstub_screenshots!
+      return unless Preset.respond_to?(:screenshot_original)
+
+      Preset.singleton_class.alias_method :screenshot, :screenshot_original
+      Preset.singleton_class.remove_method :screenshot_original
+      Preset.singleton_class.alias_method :screenshot_timeline, :screenshot_timeline_original
+      Preset.singleton_class.remove_method :screenshot_timeline_original
+    end
 end
