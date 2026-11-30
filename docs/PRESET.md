@@ -43,7 +43,7 @@ CTA text/href stay hard-coded on the preset subclass (read-only in the panel). O
 
 The show page defaults to **Debug**; **Preview** is `?view=preview` (keeps `?scene=`). Preview is the film strip — every scene at once. Debug lists **v0** (source media, no rules) then each version’s frame image in one lightbox group (←/→), with rule select and that rule’s image prompt on v1+. Right-panel settings apply to the whole post.
 
-Changing **source** or **rules** destroys all `PostFrame`s and `PostRender`s (stale key frames and MP4s). Changing **transition** destroys renders only.
+Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Changing **transition** destroys renders only.
 
 ## Key frames (`PostFrame`)
 

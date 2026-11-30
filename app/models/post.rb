@@ -11,8 +11,11 @@ class Post < ApplicationRecord
   validates :transition_type, inclusion: { in: Preset::TRANSITIONS.keys }
   validate :preset_exists
 
-  after_update :invalidate_derived!, if: -> { saved_change_to_source? || saved_change_to_rules? }
-  after_update :invalidate_renders!, if: :saved_change_to_transition_type?
+  after_update :wipe_frames_for_new_source!, if: :saved_change_to_source?
+  after_update :sync_frames_to_rules!, if: :saved_change_to_rules?
+  after_update :invalidate_renders!, if: -> {
+    saved_change_to_source? || saved_change_to_rules? || saved_change_to_transition_type?
+  }
 
   def preset = Preset.find(preset_slug)
 
@@ -41,11 +44,6 @@ class Post < ApplicationRecord
 
   def uploaded_video_transition? = transition_type == "uploaded_video"
 
-  def invalidate_derived!
-    frames.destroy_all
-    renders.destroy_all
-  end
-
   def invalidate_renders!
     renders.destroy_all
   end
@@ -62,5 +60,33 @@ class Post < ApplicationRecord
       Preset.find(preset_slug)
     rescue ActiveRecord::RecordNotFound
       errors.add(:preset_slug, "is not a known preset")
+    end
+
+    # Source change invalidates every generated still.
+    def wipe_frames_for_new_source!
+      frames.destroy_all
+    end
+
+    # Rules edits keep frames whose rule_number is still selected, re-index positions,
+    # and drop only frames (and orphan transition slots) for removed rules.
+    def sync_frames_to_rules!
+      list = rules_list
+      available = frames.order(:position).to_a
+      keep = []
+
+      list.each_with_index do |rule_number, i|
+        idx = available.index { |f| f.rule_number == rule_number }
+        next unless idx
+
+        keep << [ available.delete_at(idx), i + 1 ]
+      end
+
+      transaction do
+        available.each(&:destroy!)
+        # Park then re-index so unique (post_id, position) never clashes mid-reorder.
+        keep.each_with_index { |(frame, _), i| frame.update_columns(position: -(i + 1)) }
+        keep.each { |frame, position| frame.update!(position:) }
+        transitions.where("position >= ?", list.size).find_each(&:destroy!)
+      end
     end
 end
