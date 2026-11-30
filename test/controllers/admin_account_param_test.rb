@@ -55,6 +55,7 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_nil request.params[:account]
     assert_select "nav[aria-label='Primary'] a[href=?]", posts_path
     assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path
+    assert_select "nav[aria-label='Primary'] a[href=?]", articles_path
     assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path
 
     get posts_url(account: customer.id)

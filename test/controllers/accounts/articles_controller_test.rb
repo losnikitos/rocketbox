@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @admin = sign_in_as(users(:admin_user))
+    @article = articles(:fresha_pricing)
+  end
+
+  test "index lists articles under Studio" do
+    get articles_url
+    assert_response :success
+    assert_select "a[href=?]", article_path(@article), text: /Fresha pricing UK/
+    assert_select "a[href=?][aria-selected=true]", articles_path, text: /Articles/
+    assert_select "a[href=?]", articles_path(format: :md), text: /as markdown/
+  end
+
+  test "show renders summary source body and delete" do
+    get article_url(@article)
+    assert_response :success
+    assert_select "h1", text: @article.name
+    assert_select "p", text: /Independent/
+    assert_select "a[href=?]", @article.source_url
+    assert_select "a[href=?]", article_path(@article, format: :md), text: /as markdown/
+    assert_select "button", text: /Delete/
+  end
+
+  test "destroy removes the article" do
+    assert_difference -> { Article.count }, -1 do
+      delete article_url(@article)
+    end
+    assert_redirected_to articles_path
+  end
+
+  test "non-admin is blocked from HTML" do
+    sign_in_as(users(:lazaro_nixon))
+    get articles_url
+    assert_redirected_to root_path
+  end
+
+  test "index and show Markdown are public" do
+    delete sign_out_url
+
+    get articles_url(format: :md)
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
+    assert_includes response.body, "# Articles"
+    assert_includes response.body, @article.name
+    assert_includes response.body, "Slug: `#{@article.slug}`"
+    assert_includes response.body, "docs/ARTICLES.md"
+
+    get article_url(@article, format: :md)
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
+    assert_includes response.body, "# #{@article.name}"
+    assert_includes response.body, @article.source_url
+    assert_includes response.body, "£14.95"
+  end
+
+  test "studio drops ?account= on articles like media bank" do
+    get articles_url(account: @admin.id)
+    assert_redirected_to articles_url
+  end
+end

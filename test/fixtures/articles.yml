@@ -1,0 +1,10 @@
+fresha_pricing:
+  name: Fresha pricing UK
+  slug: fresha-pricing-uk
+  summary: Independent £14.95, Team £9.95 per bookable, 20% marketplace first visit.
+  body: |
+    ## Plans
+
+    - Independent: £14.95 / month
+    - Team: £9.95 per bookable team member
+  source_url: https://www.fresha.com/pricing

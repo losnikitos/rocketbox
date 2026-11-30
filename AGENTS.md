@@ -96,6 +96,9 @@ Heroicons: `heroicon "name"` — no variant or size unless needed.
 ### [PRESET.md](./docs/PRESET.md)
 Admin Studio: media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: curl `/app/guides/:slug.md` for the full handbook (chapters, rules, image prompts) without login.
 
+### [ARTICLES.md](./docs/ARTICLES.md)
+Studio articles (research markdown + attachments). Curl `/app/articles.md` and `/app/articles/:slug.md` without login.
+
 ### [POST_FRAMES.md](./docs/POST_FRAMES.md)
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.
 

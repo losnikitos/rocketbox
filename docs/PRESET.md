@@ -12,6 +12,7 @@ Sidebar → **Studio**:
 | Tool | Path | Notes |
 |------|------|--------|
 | Media bank | [`/app/media_bank`](/app/media_bank) | Tagged reference photos (`Folder.bank`); each item at `/app/media_bank/:id` |
+| Articles | [`/app/articles`](/app/articles) | Research markdown (+ attachments); agents curl `.md` — see [ARTICLES.md](./ARTICLES.md) |
 | Posts | [`/app/posts`](/app/posts) | CRUD, scene preview, settings, MP4 export |
 
 Open locally while signed in as admin. Example: http://localhost:3003/app/posts (no `?account=` — Studio uses the session).

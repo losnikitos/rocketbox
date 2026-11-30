@@ -1,0 +1,25 @@
+# Articles
+
+Studio index of research / reference articles. HTML needs admin login; this `.md` is public for agents ([docs/ARTICLES.md](/docs/ARTICLES.md)).
+
+- Studio: <%= articles_url %>
+- Count: <%= @articles.size %>
+
+<% if @articles.empty? %>
+_(No articles.)_
+<% else %>
+<% @articles.each do |article| %>
+## <%= article.name %>
+
+- Slug: `<%= article.slug %>`
+- Studio: <%= article_url(article) %>
+- Markdown: <%= article_url(article, format: :md) %>
+<% if article.summary.present? %>
+- Summary: <%= article.summary.to_s.squish %>
+<% end %>
+<% if article.source_url.present? %>
+- Source: <%= article.source_url %>
+<% end %>
+
+<% end %>
+<% end %>

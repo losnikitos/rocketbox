@@ -1,0 +1,73 @@
+<% content_for(:title, "#{@article.name} — Articles — Rocketbox") %>
+
+<% content_for(:breadcrumbs) do %>
+  <%= link_to articles_path, class: "inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900" do %>
+    <%= heroicon "arrow-left", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    Articles
+  <% end %>
+<% end %>
+
+<% content_for(:header_actions) do %>
+  <%= link_to "as markdown", article_path(@article, format: :md),
+        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm" %>
+  <%= button_to article_path(@article), method: :delete,
+        form: { data: { turbo_confirm: "Delete “#{@article.name}”?" } },
+        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm text-signal-red hover:text-signal-red" do %>
+    <%= heroicon "trash", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    Delete
+  <% end %>
+<% end %>
+
+<article class="space-y-6">
+  <header class="rounded-2xl border border-ink-900/10 bg-white p-6">
+    <h1 class="font-manrope text-3xl font-bold tracking-tight text-ink-900"><%= @article.name %></h1>
+    <p class="mt-1 font-mono text-xs text-ink-400"><%= @article.slug %></p>
+    <% if @article.summary.present? %>
+      <p class="mt-3 text-base text-ink-600"><%= @article.summary %></p>
+    <% end %>
+    <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-500">
+      <% if @article.source_url.present? %>
+        <div>
+          <dt class="inline font-medium text-ink-700">Source</dt>
+          <dd class="inline">
+            <%= link_to @article.source_url, @article.source_url, class: "text-rocket hover:underline", target: "_blank", rel: "noopener noreferrer" %>
+          </dd>
+        </div>
+      <% end %>
+      <% if @article.original.attached? %>
+        <div>
+          <dt class="inline font-medium text-ink-700">Original</dt>
+          <dd class="inline">
+            <%= link_to @article.original.filename.to_s, rails_blob_path(@article.original, disposition: "attachment"),
+                  class: "text-rocket hover:underline" %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </header>
+
+  <% if @article.images.attached? %>
+    <section aria-label="Images" class="rounded-2xl border border-ink-900/10 bg-white p-6">
+      <h2 class="mb-3 text-sm font-semibold text-ink-900">Images</h2>
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <% @article.images.each do |image| %>
+          <li>
+            <% if image.variable? %>
+              <%= link_to url_for(image), target: "_blank", rel: "noopener noreferrer", class: "block" do %>
+                <%= image_tag url_for(image.variant(resize_to_limit: [ 480, 480 ])),
+                      alt: image.filename.to_s,
+                      class: "aspect-square w-full rounded-xl object-cover" %>
+              <% end %>
+            <% else %>
+              <%= link_to image.filename.to_s, url_for(image), class: "text-sm text-rocket hover:underline", target: "_blank", rel: "noopener noreferrer" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="rounded-2xl border border-ink-900/10 bg-white p-6 text-[17px] font-medium leading-relaxed text-ink-600">
+    <%= render_markdown(@article.body) %>
+  </section>
+</article>
