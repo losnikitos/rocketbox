@@ -19,6 +19,7 @@ module Accounts
       respond_to do |format|
         format.html do
           @renders = @post.renders.order(created_at: :desc)
+          @post.transitions.load
           load_guide_rules if debug_view?
         end
         format.md do

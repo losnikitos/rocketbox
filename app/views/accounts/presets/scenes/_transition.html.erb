@@ -1,8 +1,15 @@
 <%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false) %>
-<%# Hard vertical 50/50 split: from on the left, to on the right. Empty sides stay gray. %>
-<div class="relative size-full overflow-hidden bg-ink-900/10">
-  <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center"
-       style="clip-path: inset(0 50% 0 0);<%= from_bg && " background-image: url(#{from_bg})" %>"></div>
-  <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center"
-       style="clip-path: inset(0 0 0 50%);<%= to_bg && " background-image: url(#{to_bg})" %>"></div>
-</div>
+<% if scene.uploaded_video? && !data_url %>
+  <%# Preview: play the uploaded transition video full-bleed. %>
+  <video class="size-full object-cover" src="<%= url_for(scene.video.video) %>"
+         muted playsinline autoplay loop controls aria-label="Uploaded transition video"></video>
+<% else %>
+  <%# Hard vertical 50/50 split: from on the left, to on the right. Empty sides stay gray.
+      Stand-in when no video is uploaded (render falls back to xfade). %>
+  <div class="relative size-full overflow-hidden bg-ink-900/10">
+    <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center"
+         style="clip-path: inset(0 50% 0 0);<%= from_bg && " background-image: url(#{from_bg})" %>"></div>
+    <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center"
+         style="clip-path: inset(0 0 0 50%);<%= to_bg && " background-image: url(#{to_bg})" %>"></div>
+  </div>
+<% end %>

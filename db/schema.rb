@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_125602) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_174547) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -278,6 +278,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_125602) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["post_id"], name: "index_post_renders_on_post_id"
+  end
+
+  create_table "post_transitions", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "position"], name: "index_post_transitions_on_post_id_and_position", unique: true
+    t.index ["post_id"], name: "index_post_transitions_on_post_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -658,6 +667,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_125602) do
   add_foreign_key "outgoing_messages", "users"
   add_foreign_key "post_frames", "posts"
   add_foreign_key "post_renders", "posts"
+  add_foreign_key "post_transitions", "posts"
   add_foreign_key "prompts", "folders"
   add_foreign_key "prompts", "users"
   add_foreign_key "reviews", "folders"

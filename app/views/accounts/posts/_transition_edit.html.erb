@@ -1,0 +1,36 @@
+<%# locals: (post:, scene:) %>
+<%
+  position = scene.slug.delete_prefix("transition-").to_i
+  transition = scene.video
+  has_video = transition&.video?
+%>
+<div class="rb-surface-raised space-y-3 p-4">
+  <h2 class="text-sm font-semibold text-ink-900">Transition video</h2>
+  <p class="text-xs text-ink-500">
+    Upload a video for this gap (any length). Without one, the MP4 uses a cross-fade.
+  </p>
+
+  <% if has_video %>
+    <video class="aspect-9/16 w-full rounded-lg bg-ink-900/5 object-cover"
+           src="<%= url_for(transition.video) %>" muted playsinline controls></video>
+    <p class="truncate text-xs text-ink-500" title="<%= transition.video.filename %>">
+      <%= transition.video.filename %>
+    </p>
+    <%= button_to "Remove video", post_transition_path(post, position),
+          method: :delete,
+          params: { scene: scene.slug },
+          class: "rb-btn-ghost-on-light w-full justify-center px-3.5 py-2 text-sm text-signal-red hover:text-signal-red cursor-pointer" %>
+  <% end %>
+
+  <%= form_with url: post_transition_path(post, position), method: :patch,
+        multipart: true, class: "space-y-3" do %>
+    <%= hidden_field_tag :scene, scene.slug %>
+    <label class="block space-y-1.5">
+      <span class="text-xs font-medium text-ink-500"><%= has_video ? "Replace video" : "Upload video" %></span>
+      <%= file_field_tag :video, accept: "video/*", required: true,
+            class: "block w-full text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-900/5 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-800" %>
+    </label>
+    <%= submit_tag has_video ? "Replace" : "Upload",
+          class: "rb-btn-primary w-full justify-center px-3.5 py-2 text-sm cursor-pointer" %>
+  <% end %>
+</div>
