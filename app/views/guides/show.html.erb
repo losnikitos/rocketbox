@@ -9,7 +9,13 @@
   <%# Promo hero — cover + pitch before any chapter reading %>
   <header class="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
     <div class="mx-auto w-full max-w-72 sm:max-w-80 lg:mx-0">
-      <%= render "guides/cover", guide: @guide, size: :hero %>
+      <% if first_chapter && @guide.open? %>
+        <%= link_to guide_chapter_path(@guide, first_chapter), class: "block no-underline", aria: { label: "Start reading #{@guide.title}" } do %>
+          <%= render "guides/cover", guide: @guide, size: :hero %>
+        <% end %>
+      <% else %>
+        <%= render "guides/cover", guide: @guide, size: :hero %>
+      <% end %>
     </div>
 
     <div class="min-w-0">

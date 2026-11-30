@@ -25,6 +25,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Barbershop"
     assert_select "*", text: /Rocketbox Guide/
     assert_select "*", text: /practical handbook/
+    assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}'][aria-label=?]", "Start reading Barbershop"
     assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Start reading/
     assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Visual appeal/
     assert_select "[data-guide-access='free']", text: /free to read/i
