@@ -57,5 +57,26 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "button[popovertarget='#{example.after_fragment}-lightbox']"
     assert_select "##{example.after_fragment}-lightbox[popover]"
   end
+
+  test "chapter show offers prev/next chapter navigation" do
+    guide = guides(:barbershop)
+    first = guide_chapters(:visual_appeal)
+    last = guide_chapters(:marketing)
+
+    get guide_chapter_path(guide, first)
+
+    assert_response :success
+    assert_select "nav[aria-label='Chapters']"
+    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, last)}'][aria-label=?]", "Next chapter: Marketing"
+    assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Previous/
+    assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Previous chapter: Visual appeal", count: 0
+
+    get guide_chapter_path(guide, last)
+
+    assert_response :success
+    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, first)}'][aria-label=?]", "Previous chapter: Visual appeal"
+    assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Next/
+    assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
+  end
 end
 

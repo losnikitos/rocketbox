@@ -33,8 +33,9 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?][aria-selected=true]", studio_guide_path(@guide, account: @admin.id)
     assert_select "a[href=?]", studio_guide_chapter_path(@guide, @chapter, account: @admin.id)
     assert_select "a[href=?][target=_blank]", guide_path(@guide, account: nil), text: /Open/
-    # Extended body (same as public chapters) — no public Contents/TOC
+    # Extended body (same as public chapters) — no public Contents/TOC or chapter prev/next
     assert_select "nav[aria-label='Contents']", count: 0
+    assert_select "nav[aria-label='Chapters']", count: 0
     assert_select "section##{@rule.fragment}"
     assert_select "h2", text: @rule.title
     assert_select "img[alt='Sticker clutter']"
@@ -48,6 +49,9 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?][target=_blank]", guide_chapter_path(@guide, @chapter, account: nil), text: /Open/
     assert_select "h2", text: @chapter.title
     assert_select "nav[aria-label='Contents']", count: 0
+    assert_select "nav[aria-label='Chapters'] a[href=?][aria-label=?]",
+      studio_guide_chapter_path(guide_chapters(:marketing).guide, guide_chapters(:marketing), account: @admin.id),
+      "Next chapter: Marketing"
     assert_select "section##{@rule.fragment}"
     assert_select "h2", text: @rule.title
     assert_select "img[alt='Clear facade']"
