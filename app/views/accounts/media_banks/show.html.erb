@@ -9,31 +9,26 @@
 <% end %>
 
 <% content_for(:header_actions) do %>
-  <%= button_to media_bank_path(@media), method: :delete,
-        form: { data: { turbo_confirm: "Delete this image?" } },
-        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm text-signal-red hover:text-signal-red" do %>
+  <button type="submit" form="media-bank-delete"
+          class="rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm text-signal-red hover:text-signal-red">
     <%= heroicon "trash", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
     Delete
-  <% end %>
+  </button>
 <% end %>
 
 <div class="flex min-w-0 flex-1 flex-col gap-4 md:min-h-0 md:flex-row md:gap-0"
      data-controller="gallery-lightbox"
      data-gallery-lightbox-prev-value="<%= @prev && media_bank_path(@prev) %>"
      data-gallery-lightbox-next-value="<%= @next && media_bank_path(@next) %>">
+  <%= form_with url: media_bank_path(@media), method: :delete, id: "media-bank-delete",
+        data: { gallery_lightbox_target: "delete", turbo_confirm: "Delete this image?" }, class: "hidden" do %>
+    <%= hidden_field_tag :continue, "1" %>
+  <% end %>
+
   <div class="relative flex min-w-0 flex-1 items-center justify-center rounded-lg bg-white md:m-2">
     <% if @media.file.attached? && @media.file.blob&.image? %>
-      <button type="button" popovertarget="bank-hero-<%= @media.id %>" aria-label="View full size"
-              class="cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rocket">
-        <%= image_tag url_for(@media.file), alt: @media.tags.map(&:name).join(" "),
-              class: "max-h-[70vh] max-w-full rounded-lg object-contain md:max-h-[calc(100vh-8rem)]" %>
-      </button>
-      <div id="bank-hero-<%= @media.id %>" popover data-gallery-lightbox-target="panel" class="size-full bg-black/90 p-4">
-        <button type="button" popovertarget="bank-hero-<%= @media.id %>" popovertargetaction="hide" aria-label="Close"
-                class="flex size-full cursor-zoom-out items-center justify-center">
-          <%= image_tag url_for(@media.file), alt: @media.tags.map(&:name).join(" "), class: "max-h-full max-w-full" %>
-        </button>
-      </div>
+      <%= image_tag url_for(@media.file), alt: @media.tags.map(&:name).join(" "),
+            class: "max-h-[70vh] max-w-full rounded-lg object-contain md:max-h-[calc(100vh-8rem)]" %>
     <% else %>
       <p class="text-sm text-ink-500">Missing file</p>
     <% end %>

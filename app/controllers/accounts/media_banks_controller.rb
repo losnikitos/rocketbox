@@ -52,8 +52,18 @@ module Accounts
     end
 
     def destroy
+      siblings = LibraryMedia.bank.order(created_at: :desc).to_a
+      i = siblings.index(@media)
+      neighbour = i && (siblings[i + 1] || (i.positive? ? siblings[i - 1] : nil))
+
       @media.destroy!
-      redirect_to media_banks_path, notice: "Deleted."
+      # Show-page delete (Del key / header) continues to the next/prev item so the URL updates.
+      path = if params[:continue].present?
+        neighbour ? media_bank_path(neighbour) : media_banks_path
+      else
+        media_banks_path
+      end
+      redirect_to path, notice: "Deleted."
     end
 
     private
