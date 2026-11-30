@@ -12,6 +12,8 @@ curl -s "https://dev.rocketbox.plus/app/posts/2.md"
 
 Use `http://localhost:3003` when the tunnel is down. The page is [`show.md.erb`](/app/views/accounts/posts/show.md.erb).
 
+For the full guide (every chapter, rule body, prompt, and examples), curl Studio Guides the same way — e.g. `https://rocketbox.plus/app/guides/barbershop.md` ([PRESET.md](./PRESET.md#studio-guides-agents)).
+
 ## Generate (one rule at a time)
 
 For each **missing** frame in order:

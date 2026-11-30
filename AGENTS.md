@@ -94,7 +94,7 @@ How AI models get their £ / ££ / £££ price band: per-image and per-second 
 Heroicons: `heroicon "name"` — no variant or size unless needed.
 
 ### [PRESET.md](./docs/PRESET.md)
-Admin Studio: media bank + coded presets + Posts (scene preview, Ferrum stills, MP4).
+Admin Studio: media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: curl `/app/guides/:slug.md` for the full handbook (chapters, rules, image prompts) without login.
 
 ### [POST_FRAMES.md](./docs/POST_FRAMES.md)
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.
