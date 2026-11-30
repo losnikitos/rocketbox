@@ -42,10 +42,13 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "ol[aria-label=Scenes]", count: 0
     assert_select "nav[aria-label=Secondary] a[aria-selected=true]", text: "Debug"
     assert_select "nav[aria-label=Secondary] a[href=?]", post_path(@post, account: @admin.id, view: "preview"), text: "Preview"
-    assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 2
-    assert_select "[data-gallery-lightbox-target=panel]", 2
+    assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
+    assert_select "[data-gallery-lightbox-target=panel]", 3
+    assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v0"
+    assert_select "#post-frame-#{@post.id}-v0[popover]"
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v1"
     assert_select "#post-frame-#{@post.id}-v1[popover]"
+    assert_match "Source — no rules applied", response.body
     assert_select "select#debug-rule-1 option[selected]", text: /#10/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body
