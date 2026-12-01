@@ -1,15 +1,39 @@
 # Articles
 
-Studio index of research / reference articles. HTML needs admin login; this `.md` is public for agents ([docs/ARTICLES.md](/docs/ARTICLES.md)).
+Studio index of research / reference articles, grouped by topic. HTML needs admin login; this `.md` is public for agents ([docs/ARTICLES.md](/docs/ARTICLES.md)).
 
 - Studio: <%= articles_url %>
 - Count: <%= @articles.size %>
+- Topics: <%= @topics.size %>
 
 <% if @articles.empty? %>
 _(No articles.)_
 <% else %>
-<% @articles.each do |article| %>
-## <%= article.name %>
+<% @topics.each do |topic| %>
+<% next if topic.articles.empty? %>
+## <%= topic.name %>
+
+<% topic.articles.sort_by(&:name).each do |article| %>
+### <%= article.name %>
+
+- Slug: `<%= article.slug %>`
+- Topics: <%= article.topics.ordered.map(&:name).join(", ").presence || "—" %>
+- Studio: <%= article_url(article) %>
+- Markdown: <%= article_url(article, format: :md) %>
+<% if article.summary.present? %>
+- Summary: <%= article.summary.to_s.squish %>
+<% end %>
+<% if article.source_url.present? %>
+- Source: <%= article.source_url %>
+<% end %>
+
+<% end %>
+<% end %>
+<% if @untagged.any? %>
+## Untagged
+
+<% @untagged.each do |article| %>
+### <%= article.name %>
 
 - Slug: `<%= article.slug %>`
 - Studio: <%= article_url(article) %>
@@ -21,5 +45,6 @@ _(No articles.)_
 - Source: <%= article.source_url %>
 <% end %>
 
+<% end %>
 <% end %>
 <% end %>

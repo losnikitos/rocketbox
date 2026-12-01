@@ -8,13 +8,15 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     @article = articles(:fresha_pricing)
   end
 
-  test "index lists articles under Studio" do
+  test "index lists articles under Studio grouped by topic" do
     get articles_url
     assert_response :success
     assert_select "a[href=?]", article_path(@article), text: /Fresha pricing UK/
+    assert_select "##{dom_id(article_topics(:booking_software))}", text: /Booking software/
     assert_select "a[href=?][aria-selected=true]", articles_path, text: /Articles/
     assert_select "a[href=?]", articles_path(format: :md), text: /as markdown/
   end
+
 
   test "show renders summary source body and delete" do
     get article_url(@article)
@@ -46,9 +48,12 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/markdown", response.media_type
     assert_includes response.body, "# Articles"
+    assert_includes response.body, "## Booking software"
     assert_includes response.body, @article.name
     assert_includes response.body, "Slug: `#{@article.slug}`"
+    assert_includes response.body, "Topics: Booking software"
     assert_includes response.body, "docs/ARTICLES.md"
+
 
     get article_url(@article, format: :md)
     assert_response :success

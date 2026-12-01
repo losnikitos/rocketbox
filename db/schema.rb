@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_193834) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_095637) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -51,6 +51,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_193834) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "article_topics", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_article_topics_on_name", unique: true
+  end
+
+  create_table "article_topics_articles", id: false, force: :cascade do |t|
+    t.integer "article_id", null: false
+    t.integer "article_topic_id", null: false
+    t.index ["article_id", "article_topic_id"], name: "index_articles_article_topics_uniqueness", unique: true
+    t.index ["article_topic_id"], name: "index_article_topics_articles_on_article_topic_id"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -680,6 +694,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_193834) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "article_topics_articles", "article_topics", on_delete: :cascade
+  add_foreign_key "article_topics_articles", "articles", on_delete: :cascade
   add_foreign_key "chats", "ruby_llm_models"
   add_foreign_key "chats", "users"
   add_foreign_key "crawls", "links"
