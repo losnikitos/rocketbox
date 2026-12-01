@@ -1,0 +1,30 @@
+# <%= @article.name %>
+
+- Slug: `<%= @article.slug %>`
+- Studio: <%= article_url(@article) %>
+- Index: <%= articles_url(format: :md) %>
+<% if @article.summary.present? %>
+- Summary: <%= @article.summary.to_s.squish %>
+<% end %>
+<% if @article.source_url.present? %>
+- Source: <%= @article.source_url %>
+<% end %>
+<% if @article.original.attached? %>
+- Original: <%= rails_blob_url(@article.original) %> (`<%= @article.original.filename %>`)
+<% end %>
+
+## Agent task
+
+Full article body below. Curl this `.md` with no auth — same idea as guides ([docs/ARTICLES.md](/docs/ARTICLES.md)).
+
+<% if @article.images.attached? %>
+## Images
+
+<% @article.images.each do |image| %>
+- <%= image.filename %>: <%= rails_blob_url(image) %>
+<% end %>
+
+<% end %>
+## Body
+
+<%= @article.body.to_s.strip.presence || "_(Empty.)_" %>

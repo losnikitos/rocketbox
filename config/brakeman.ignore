@@ -3,6 +3,28 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
+      "fingerprint": "a1614e45f08056e9718ad4ea259d6613f437e3ff09df116118d081c372786332",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/accounts/articles/show.html.erb",
+      "line": 33,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to(Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, :class => \"text-rocket hover:underline\", :target => \"_blank\", :rel => \"noopener noreferrer\")",
+      "render_path": null,
+      "location": {
+        "type": "template",
+        "template": "accounts/articles/show"
+      },
+      "user_input": "Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "Article validates source_url format as http(s) only."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
       "fingerprint": "58174549784e1948d34ffa57154f897e007f7f70b146e5767c0468e04ca386e9",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
