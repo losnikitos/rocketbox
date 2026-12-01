@@ -1,11 +1,13 @@
 # <%= @article.name %>
 
 - Slug: `<%= @article.slug %>`
+- Topics: <%= @article.topics.ordered.map(&:name).join(", ").presence || "—" %>
 - Studio: <%= article_url(@article) %>
 - Index: <%= articles_url(format: :md) %>
 <% if @article.summary.present? %>
 - Summary: <%= @article.summary.to_s.squish %>
 <% end %>
+
 <% if @article.source_url.present? %>
 - Source: <%= @article.source_url %>
 <% end %>

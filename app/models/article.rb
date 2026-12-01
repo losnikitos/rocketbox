@@ -6,6 +6,7 @@ class Article < ApplicationRecord
 
   friendly_id :name, use: %i[finders slugged]
 
+  has_and_belongs_to_many :topics, class_name: "ArticleTopic"
   has_many_attached :images
   has_one_attached :original
 
@@ -19,3 +20,4 @@ class Article < ApplicationRecord
 
   def to_param = slug
 end
+

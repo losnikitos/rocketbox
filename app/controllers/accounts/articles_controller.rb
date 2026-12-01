@@ -10,7 +10,9 @@ module Accounts
     before_action :set_article, only: %i[show destroy]
 
     def index
-      @articles = Article.ordered.with_attached_images.with_attached_original
+      @articles = Article.ordered.includes(:topics)
+      @topics = ArticleTopic.ordered.includes(articles: :topics)
+      @untagged = @articles.select { it.topics.empty? }
       respond_to do |format|
         format.html
         format.md
@@ -24,6 +26,7 @@ module Accounts
       end
     end
 
+
     def destroy
       @article.destroy!
       redirect_to articles_path, notice: "Deleted."
@@ -32,7 +35,7 @@ module Accounts
     private
 
       def set_article
-        @article = Article.with_attached_images.with_attached_original.friendly.find(params[:slug])
+        @article = Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug])
       end
 
       def markdown?

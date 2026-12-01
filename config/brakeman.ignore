@@ -3,19 +3,19 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
-      "fingerprint": "a1614e45f08056e9718ad4ea259d6613f437e3ff09df116118d081c372786332",
+      "fingerprint": "7b0ac48206137baa4fdc2d02de812938545cd9d5f36b9eef687a9a49fae7c1d0",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
       "file": "app/views/accounts/articles/show.html.erb",
-      "line": 33,
+      "line": 41,
       "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to(Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, :class => \"text-rocket hover:underline\", :target => \"_blank\", :rel => \"noopener noreferrer\")",
+      "code": "link_to(Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, :class => \"text-rocket hover:underline\", :target => \"_blank\", :rel => \"noopener noreferrer\")",
       "render_path": null,
       "location": {
         "type": "template",
         "template": "accounts/articles/show"
       },
-      "user_input": "Article.with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url",
+      "user_input": "Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url",
       "confidence": "Weak",
       "cwe_id": [
         79
