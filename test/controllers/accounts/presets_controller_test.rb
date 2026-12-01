@@ -14,6 +14,7 @@ class Accounts::PresetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-guide-promo-timeline-target=json]"
     assert_select "button[data-action='guide-promo-timeline#copy']", text: "Copy JSON"
     assert_select "a[href=?]", posts_path
+    assert_match(/GSAP/, response.body)
   end
 
   test "sticker seed assets are served inline" do

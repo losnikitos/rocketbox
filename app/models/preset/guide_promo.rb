@@ -11,11 +11,11 @@ class Preset::GuidePromo < Preset
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/guides/barbershop"
 
-  # Mirror of hardcoded CSS in accounts/presets/scenes/_overlay + _cta.
+  # GSAP overlay params (Studio authoring + Ferrum MP4 scrub).
   # Studio timeline UI exports this shape for agents to hardcode later.
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 1,
+    "version" => 2,
     "easing" => "linear",
     "confused_s" => 0.5,
     "card_s" => 2.0,

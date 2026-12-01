@@ -79,12 +79,33 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 1, anim["version"]
+    assert_equal 2, anim["version"]
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]
     assert_equal 5, anim["card"]["rotate_deg"]
     assert_includes preset.animation_json, '"preset": "guide-promo"'
+  end
+
+  test "animated overlay canvas inlines GSAP and expose seek hook" do
+    media = bank_media!
+    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])
+    preset = post.preset
+    overlay = preset.scenes_for(post).find(&:overlay?)
+
+    html = ApplicationController.render(
+      template: "accounts/posts/canvas",
+      layout: false,
+      assigns: { post:, preset:, scene: overlay },
+      locals: { data_url: true, animate: true }
+    )
+
+    assert_includes html, "data-guide-promo-root"
+    assert_includes html, "window.__guidePromoTimeline"
+    assert_includes html, "GuidePromoOverlay.build"
+    assert_includes html, "gsap.timeline"
+    assert_match(/GreenSock|gsap\.registerPlugin|window\.gsap/, html)
+    assert_not_includes html, "post-overlay-fly"
   end
 
   private

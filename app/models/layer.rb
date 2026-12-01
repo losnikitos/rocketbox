@@ -66,14 +66,24 @@ class Layer
     with_browser(html, size:) { |browser| capture_png(browser) }
   end
 
-  # Scrub CSS animations to each frame time and capture PNGs (Studio Post overlay motion).
+  # Scrub overlay motion to each frame time and capture PNGs (Studio Post overlay).
+  # Prefers GSAP (`window.__guidePromoTimeline`); falls back to CSS WAAPI `getAnimations()`.
   def self.screenshot_timeline(html, size:, duration:, fps:)
     frames = (duration * fps).round
     with_browser(html, size:) do |browser|
       Array.new(frames) do |i|
-        t_ms = (i / fps.to_f) * 1000.0
+        t = i / fps.to_f
         browser.evaluate(<<~JS)
-          document.getAnimations().forEach((a) => { a.pause(); a.currentTime = #{t_ms}; });
+          (function () {
+            var tl = window.__guidePromoTimeline;
+            if (tl) {
+              tl.pause();
+              tl.seek(#{t});
+              return;
+            }
+            var tMs = #{t * 1000.0};
+            document.getAnimations().forEach(function (a) { a.pause(); a.currentTime = tMs; });
+          })();
         JS
         capture_png(browser)
       end
