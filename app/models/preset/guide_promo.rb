@@ -3,14 +3,56 @@
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
 # Stickers (ActiveAdmin PostSticker): confused 0.5s → idea+card 2s; character on CTA.
+# Tune motion at /app/presets/guide-promo (localStorage authoring UI → JSON handoff).
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
   NAME = "Guide promo"
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/guides/barbershop"
-  CONFUSED_S = 0.5
-  CARD_S = 2.0
+
+  # Mirror of hardcoded CSS in accounts/presets/scenes/_overlay + _cta.
+  # Studio timeline UI exports this shape for agents to hardcode later.
+  ANIMATION = {
+    "preset" => SLUG,
+    "version" => 1,
+    "easing" => "linear",
+    "confused_s" => 0.5,
+    "card_s" => 2.0,
+    "still_hold_s" => 2.0,
+    "confused" => {
+      "fly_in_s" => 0.15,
+      "fly_out_s" => 0.15,
+      "from_y_pct" => 120,
+      "bottom_cqi" => 6,
+      "right_cqi" => 4,
+      "width_pct" => 42
+    },
+    "idea" => {
+      "fly_in_s" => 0.175,
+      "fly_out_s" => 0.15,
+      "from_y_pct" => 120,
+      "bottom_cqi" => 6,
+      "right_cqi" => 4,
+      "width_pct" => 42,
+      "overlap_s" => 0.025
+    },
+    "card" => {
+      "rotate_deg" => 5,
+      "fly_in_s" => 0.175,
+      "fly_out_s" => 0.15,
+      "from_y_pct" => 120
+    },
+    "character" => {
+      "bottom_cqi" => 2,
+      "left_cqi" => 2,
+      "width_pct" => 46,
+      "rotate_deg" => -3
+    }
+  }.freeze
+
+  CONFUSED_S = ANIMATION["confused_s"]
+  CARD_S = ANIMATION["card_s"]
 
   def slug = SLUG
   def name = NAME
@@ -18,7 +60,8 @@ class Preset::GuidePromo < Preset
   def cta_text = CTA_TEXT
   def cta_href = CTA_HREF
   def overlay_duration = CONFUSED_S + CARD_S
-
+  def animation = ANIMATION
+  def animation_json = JSON.pretty_generate(ANIMATION)
   def guide = Guide.find_by!(slug: guide_slug)
 
   def overlays

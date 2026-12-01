@@ -67,6 +67,8 @@ module AppHelper
       [ :guides, @guide&.title || "Guides", [] ]
     when "accounts/posts"
       [ :posts, "Posts", [] ]
+    when "accounts/presets"
+      [ :presets, @preset&.name || "Presets", [] ]
     when "accounts/workflows"
       [ :workflows, "Workflows", [] ]
     else

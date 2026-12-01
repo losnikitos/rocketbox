@@ -38,9 +38,9 @@ class ApplicationController < ActionController::Base
     end
 
     # Admins always carry the viewed business in /app URLs so links are shareable.
-    # Studio (Posts, Media bank, Articles, Guides) is global — session holds the account; no ?account=.
+    # Studio (Posts, Media bank, Articles, Guides, Presets) is global — session holds the account; no ?account=.
     STUDIO_CONTROLLERS = %w[
-      posts media_banks articles guides guide_chapters guide_rules
+      posts media_banks articles guides guide_chapters guide_rules presets
       post_renders post_transitions
     ].freeze
 
