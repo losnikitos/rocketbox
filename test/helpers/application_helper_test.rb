@@ -19,4 +19,13 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes html, "<td>1</td>"
     assert_not_includes html, "<script"
   end
+
+  test "render_markdown keeps paragraph and numbered list structure" do
+    html = render_markdown("First paragraph.\n\nSecond paragraph.\n\n1. One\n2. Two\n")
+    assert_includes html, "<p>First paragraph.</p>"
+    assert_includes html, "<p>Second paragraph.</p>"
+    assert_includes html, "<ol>"
+    assert_includes html, "<li>One</li>"
+    assert_not_includes html, "<br>"
+  end
 end

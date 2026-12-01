@@ -1,0 +1,38 @@
+<%# locals: (article:) %>
+<% cover = article.cover %>
+<li id="<%= dom_id(article) %>" class="group relative">
+  <%= link_to article_path(article),
+        class: "flex h-full flex-col overflow-hidden rounded-2xl border border-ink-900/10 bg-white hover:border-ink-900/20" do %>
+    <% if cover.present? %>
+      <div class="aspect-video overflow-hidden bg-ink-900/5">
+        <% if cover.is_a?(String) %>
+          <%= image_tag cover, alt: "", class: "size-full object-cover" %>
+        <% elsif cover.variable? %>
+          <%= image_tag url_for(cover.variant(resize_to_limit: [ 960, 540 ])),
+                alt: "",
+                class: "size-full object-cover" %>
+        <% else %>
+          <%= image_tag url_for(cover), alt: "", class: "size-full object-cover" %>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="flex flex-1 flex-col p-5">
+      <h3 class="font-manrope text-xl font-bold tracking-tight text-ink-900"><%= article.name %></h3>
+      <% if article.summary.present? %>
+        <p class="mt-2 text-sm font-medium leading-relaxed text-ink-500"><%= article.summary %></p>
+      <% end %>
+      <% if article.topics.any? %>
+        <p class="mt-auto flex flex-wrap gap-1.5 pt-3">
+          <% article.topics.ordered.each do |topic| %>
+            <%= render "accounts/article_topics/topic", topic: topic %>
+          <% end %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+  <%= button_to article_path(article), method: :delete,
+        form: { data: { turbo_confirm: "Delete “#{article.name}”?" }, class: "absolute right-3 top-3" },
+        class: "rounded-lg bg-white/90 px-2 py-1 text-xs text-signal-red opacity-0 hover:underline group-hover:opacity-100 focus-visible:opacity-100" do %>
+    Delete
+  <% end %>
+</li>

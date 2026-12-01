@@ -4,6 +4,17 @@
 class Article < ApplicationRecord
   extend FriendlyId
 
+  # First Markdown image in the body: ![alt](url) or ![alt](<url> "title").
+  MARKDOWN_IMAGE = /
+    !\[ [^\]]* \]
+    \(
+      \s*
+      (?: <(?<url>[^>]+)> | (?<url>[^)\s]+) )
+      (?: \s+ (?: "[^"]*" | '[^']*' ) )?
+      \s*
+    \)
+  /x
+
   friendly_id :name, use: %i[finders slugged]
 
   has_and_belongs_to_many :topics, class_name: "ArticleTopic"
@@ -19,5 +30,15 @@ class Article < ApplicationRecord
   scope :ordered, -> { order(:name) }
 
   def to_param = slug
+
+  # Cover for index cards: first Markdown image URL in the body, else first attached image.
+  # Returns a String URL or an ActiveStorage attachment, or nil.
+  def cover
+    if (url = body.to_s[MARKDOWN_IMAGE, :url].presence)
+      return url
+    end
+
+    images.find(&:image?)
+  end
 end
 

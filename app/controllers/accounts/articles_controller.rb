@@ -10,8 +10,8 @@ module Accounts
     before_action :set_article, only: %i[show destroy]
 
     def index
-      @articles = Article.ordered.includes(:topics)
-      @topics = ArticleTopic.ordered.includes(articles: :topics)
+      @articles = Article.ordered.includes(:topics).with_attached_images
+      @topics = ArticleTopic.ordered.includes(articles: [ :topics, { images_attachments: :blob } ])
       @untagged = @articles.select { it.topics.empty? }
       respond_to do |format|
         format.html

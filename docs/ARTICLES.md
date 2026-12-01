@@ -1,6 +1,6 @@
 # Articles
 
-Studio research / reference articles at `/app/articles` (admin HTML). Each row has a **name**, **slug**, **summary**, markdown **body**, optional **source URL**, image attachments, an optional **original** file (e.g. PDF), and **topic tags** ([ArticleTopic](/app/models/article_topic.rb)).
+Studio research / reference articles at `/app/articles` (admin HTML). Each article has a **name**, **slug**, **summary**, markdown **body**, optional **source URL**, image attachments, an optional **original** file (e.g. PDF), and **topic tags** ([ArticleTopic](/app/models/article_topic.rb)).
 
 ## Topics
 
@@ -17,12 +17,13 @@ Production: `https://rocketbox.plus/app/articles.md`.
 
 ## UI
 
-Index and show only — delete from either. Create / update / topic assign via console, ActiveAdmin topics, or import rake (no article edit form yet).
+Index cards (grid) show name, summary, topics, and a cover when the body has a Markdown image (`![…](url)`) or an attached image — first body image wins. Slugs stay out of the HTML UI (still in `.md` for agents). Show renders the body with `.rb-markdown` typography. Delete from index or show. Create / update / topic assign via console, ActiveAdmin topics, or import rake (no article edit form yet).
 
 ## Key files
 
 - [article.rb](/app/models/article.rb)
 - [article_topic.rb](/app/models/article_topic.rb)
 - [articles_controller.rb](/app/controllers/accounts/articles_controller.rb)
-- [index.html.erb](/app/views/accounts/articles/index.html.erb) / [show.html.erb](/app/views/accounts/articles/show.html.erb)
+- [index.html.erb](/app/views/accounts/articles/index.html.erb) / [_article_card.html.erb](/app/views/accounts/articles/_article_card.html.erb) / [show.html.erb](/app/views/accounts/articles/show.html.erb)
 - [index.md.erb](/app/views/accounts/articles/index.md.erb) / [show.md.erb](/app/views/accounts/articles/show.md.erb)
+- [application.css](/app/assets/tailwind/application.css) (`.rb-markdown`)
