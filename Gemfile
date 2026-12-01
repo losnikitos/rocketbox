@@ -39,9 +39,10 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 # image_processing 2.x treats mini_magick / ruby-vips as soft deps — keep both explicit (app uses Vips).
+# require: false so CI jobs without libvips (scan_js / lint) can still boot Rails.
 gem "image_processing", "~> 2.2"
-gem "mini_magick", ">= 4.9.5", "< 6"
-gem "ruby-vips", "~> 2.2"
+gem "mini_magick", ">= 4.9.5", "< 6", require: false
+gem "ruby-vips", "~> 2.2", require: false
 # Active Storage S3 service (production)
 gem "aws-sdk-s3", require: false
 
