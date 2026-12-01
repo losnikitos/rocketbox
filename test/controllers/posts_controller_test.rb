@@ -58,7 +58,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       text: /#10 · Keep the facade clear/
     assert_select "a[href=?][target=_blank]",
       guide_chapter_path(uniform.guide, uniform.chapter, account: nil, anchor: uniform.fragment),
-      text: /#11 · Look the part/
+      text: /#11 · Wear a neat uniform/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body
     assert_select "form[action=?]", post_path(@post)
