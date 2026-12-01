@@ -1,0 +1,49 @@
+<% content_for(:title, "#{@chapter.title} — #{@guide.title} — Rocketbox") %>
+<% content_for(:fit, "true") %>
+
+<% content_for(:breadcrumbs) do %>
+  <%= link_to studio_guides_path, class: "inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900" do %>
+    <%= heroicon "arrow-left", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    Guides
+  <% end %>
+  <span class="text-sm text-ink-400">/</span>
+  <%= link_to @guide.title, studio_guide_path(@guide), class: "text-sm text-ink-600 hover:text-ink-900" %>
+  <span class="text-sm text-ink-400">/</span>
+  <span class="text-sm text-ink-700" aria-current="page"><%= @chapter.title %></span>
+<% end %>
+
+<% content_for(:header_actions) do %>
+  <%= link_to guide_chapter_path(@guide, @chapter, account: nil), target: "_blank", rel: "noopener",
+        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm" do %>
+    Open
+    <%= heroicon "arrow-up-right", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+  <% end %>
+<% end %>
+
+<%= render layout: "accounts/guides/editor", locals: { guide: @guide, chapter: @chapter } do %>
+  <article>
+    <header class="border-b border-ink-900/10 pb-8">
+      <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Chapter</p>
+      <h2 class="mt-1 font-manrope text-2xl font-extrabold tracking-tight text-ink-900"><%= @chapter.title %></h2>
+      <p class="mt-2 text-sm font-medium text-ink-500"><%= pluralize(@chapter.rules.size, "rule") %></p>
+
+      <% if @chapter.lede.present? %>
+        <div class="mt-6 text-[17px] font-medium leading-relaxed text-ink-600">
+          <%= render_markdown(@chapter.lede) %>
+        </div>
+      <% end %>
+    </header>
+
+    <div class="mt-10">
+      <%= render "guides/chapter_body",
+            chapter: @chapter,
+            guide: @guide,
+            rule_href_for: ->(rule) { studio_guide_chapter_rule_path(@guide, @chapter, rule.number) } %>
+      <%= render "guides/chapter_nav",
+            guide: @guide,
+            chapter: @chapter,
+            button_class: "rb-btn-ghost-on-light",
+            chapter_url: ->(sibling) { studio_guide_chapter_path(@guide, sibling) } %>
+    </div>
+  </article>
+<% end %>

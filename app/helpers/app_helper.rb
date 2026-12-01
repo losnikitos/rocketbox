@@ -63,6 +63,8 @@ module AppHelper
       [ :media_bank, "Media bank", [] ]
     when "accounts/articles"
       [ :articles, @article&.name || "Articles", [] ]
+    when "accounts/guides", "accounts/guide_chapters", "accounts/guide_rules"
+      [ :guides, @guide&.title || "Guides", [] ]
     when "accounts/posts"
       [ :posts, "Posts", [] ]
     when "accounts/workflows"

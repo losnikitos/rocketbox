@@ -1,0 +1,66 @@
+<% content_for(:title, "#{@guide.title} — Guides — Rocketbox") %>
+<% content_for(:fit, "true") %>
+
+<% content_for(:breadcrumbs) do %>
+  <%= link_to studio_guides_path, class: "inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900" do %>
+    <%= heroicon "arrow-left", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    Guides
+  <% end %>
+  <span class="text-sm text-ink-400">/</span>
+  <span class="text-sm text-ink-700" aria-current="page"><%= @guide.title %></span>
+<% end %>
+
+<% content_for(:header_actions) do %>
+  <%= link_to guide_path(@guide, account: nil), target: "_blank", rel: "noopener",
+        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm" do %>
+    Open
+    <%= heroicon "arrow-up-right", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+  <% end %>
+<% end %>
+
+<%= render layout: "accounts/guides/editor", locals: { guide: @guide } do %>
+  <div class="space-y-10">
+    <header>
+      <div class="flex flex-wrap items-center gap-2 text-sm text-ink-500">
+        <%= @guide.access_label %>
+        <% unless @guide.published? %><span class="rounded-md bg-ink-900/5 px-1.5 py-0.5 text-xs font-medium">Draft</span><% end %>
+        <span><%= pluralize(@guide.chapters.size, "chapter") %></span>
+      </div>
+
+      <h2 class="mt-3 font-manrope text-2xl font-extrabold tracking-tight text-ink-900"><%= @guide.title %></h2>
+
+      <% if @guide.lede.present? %>
+        <div class="mt-4 text-[17px] font-medium leading-relaxed text-ink-600">
+          <%= render_markdown(@guide.lede) %>
+        </div>
+      <% end %>
+
+      <% if @guide.promo.present? %>
+        <div class="mt-4 space-y-4 text-[17px] font-medium leading-relaxed text-ink-600">
+          <% @guide.promo.split(/\n\n+/).each do |paragraph| %>
+            <p><%= paragraph.strip %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </header>
+
+    <%# Same chapter reading body as public; outline tree replaces Contents/TOC. %>
+    <% @guide.chapters.each_with_index do |chapter, index| %>
+      <section aria-labelledby="studio-chapter-<%= chapter.slug %>">
+        <p class="font-mono text-sm text-ink-400"><%= format("%02d", index + 1) %></p>
+        <h3 id="studio-chapter-<%= chapter.slug %>" class="mt-1 font-manrope text-xl font-extrabold tracking-tight text-ink-900">
+          <%= link_to chapter.title, studio_guide_chapter_path(@guide, chapter), class: "text-ink-900 no-underline hover:text-ink-900" %>
+        </h3>
+        <% if chapter.lede.present? %>
+          <p class="mt-3 text-[15px] font-medium leading-relaxed text-ink-500"><%= chapter.lede %></p>
+        <% end %>
+        <div class="mt-8">
+          <%= render "guides/chapter_body",
+                chapter: chapter,
+                guide: @guide,
+                rule_href_for: ->(rule) { studio_guide_chapter_rule_path(@guide, chapter, rule.number) } %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+<% end %>
