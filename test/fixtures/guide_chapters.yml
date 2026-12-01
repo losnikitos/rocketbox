@@ -1,13 +1,20 @@
-visual_appeal:
+interior_and_exterior:
   guide: barbershop
-  title: Visual appeal
-  slug: visual-appeal
-  lede: What walk-ins see before they sit down.
+  title: Interior and exterior
+  slug: interior-and-exterior
+  lede: What walk-ins see from the street and inside.
   position: 1
+
+staff:
+  guide: barbershop
+  title: Staff
+  slug: staff
+  lede: How the floor looks when someone is in the chair.
+  position: 2
 
 marketing:
   guide: barbershop
   title: Marketing
   slug: marketing
   lede: Show the work.
-  position: 2
+  position: 3
