@@ -18,7 +18,13 @@
   </div>
 
   <div class="space-y-2">
-    <%= f.label :preset_slug, "Preset", class: "text-xs font-medium text-ink-500" %>
+    <div class="flex items-center justify-between gap-2">
+      <%= f.label :preset_slug, "Preset", class: "text-xs font-medium text-ink-500" %>
+      <% if preset.slug == Preset::GuidePromo::SLUG %>
+        <%= link_to "Timeline", preset_path(preset),
+              class: "text-xs text-ink-500 hover:text-ink-900 hover:underline" %>
+      <% end %>
+    </div>
     <%= f.select :preset_slug,
           Preset.all.map { [ "#{it.name} (#{it.slug})", it.slug ] },
           {},

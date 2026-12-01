@@ -44,7 +44,7 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", reviews_path
   end
 
-  test "Studio Posts Media bank Articles and Guides omit account from the URL" do
+  test "Studio Posts Media bank Articles Guides and Presets omit account from the URL" do
     admin = sign_in_as(users(:admin_user))
     customer = users(:lazaro_nixon)
     Post.ensure_defaults!
@@ -57,6 +57,7 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path
     assert_select "nav[aria-label='Primary'] a[href=?]", articles_path
     assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path
+    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path("guide-promo")
 
     get posts_url(account: customer.id)
     assert_redirected_to posts_url
@@ -72,6 +73,9 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
 
     get studio_guides_url(account: admin.id)
     assert_redirected_to studio_guides_url
+
+    get preset_url("guide-promo", account: admin.id)
+    assert_redirected_to preset_url("guide-promo")
 
     get post_url(post_row, account: admin.id, view: "preview")
     assert_redirected_to post_url(post_row, view: "preview")

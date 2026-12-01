@@ -74,6 +74,19 @@ class PresetTest < ActiveSupport::TestCase
     assert_not preset.animated?(preset.scenes_for(post).find(&:cta?))
   end
 
+  test "guide promo animation defaults expose handoff JSON shape" do
+    preset = Preset.find("guide-promo")
+    anim = preset.animation
+
+    assert_equal "guide-promo", anim["preset"]
+    assert_equal 1, anim["version"]
+    assert_equal "linear", anim["easing"]
+    assert_equal 0.5, anim["confused_s"]
+    assert_equal 2.0, anim["card_s"]
+    assert_equal 5, anim["card"]["rotate_deg"]
+    assert_includes preset.animation_json, '"preset": "guide-promo"'
+  end
+
   private
 
     def bank_media!

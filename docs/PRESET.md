@@ -15,6 +15,7 @@ Sidebar → **Studio**:
 | Articles | [`/app/articles`](/app/articles) | Research markdown (+ attachments); agents curl `.md` — see [ARTICLES.md](./ARTICLES.md) |
 | Guides | [`/app/guides`](/app/guides) | Read-only outline browse (drafts included); edit via ActiveAdmin / agents |
 | Posts | [`/app/posts`](/app/posts) | CRUD, scene preview, settings, MP4 export |
+| Guide promo timeline | [`/app/presets/guide-promo`](/app/presets/guide-promo) | One-off motion authoring (easing, sticker position, timing); localStorage + JSON export — no DB |
 
 Open locally while signed in as admin. Example: http://localhost:3003/app/posts (no `?account=` — Studio uses the session).
 
@@ -77,6 +78,17 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | `character` | CTA / last frame beside the guide |
 
 Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; MP4 scrubs the CSS timeline via Ferrum.
+
+### Guide promo timeline (authoring)
+
+Studio → **Guide promo** at [`/app/presets/guide-promo`](/app/presets/guide-promo) ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Tune the values that are still hardcoded in [`_overlay.html.erb`](/app/views/accounts/presets/scenes/_overlay.html.erb) / [`_cta.html.erb`](/app/views/accounts/presets/scenes/_cta.html.erb) and mirrored by [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+
+- Timing: `confused_s`, `card_s`, fly in/out, idea `overlap_s`
+- Easing (`linear` today)
+- Sticker / card placement (`bottom_cqi`, `right_cqi` / `left_cqi`, `width_pct`, `from_y_pct`, card `rotate_deg`)
+- Character on CTA
+
+No ActiveRecord — edits stay in the page and `localStorage` (`rocketbox.guide-promo.animation`). **Copy JSON** / **Download** exports the handoff payload for an agent to hardcode later. Defaults match the live CSS until that ship.
 
 ## Rendering pipeline
 
