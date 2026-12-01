@@ -36,6 +36,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
   test "chapter show lists numbered rules, important callouts, and before/after examples" do
     chapter = guide_chapters(:visual_appeal)
     rule = guide_rules(:facade)
+    rule.update!(prompt: "Clear the facade glass.")
     callout = chapter.callouts.create!(
       kind: "important",
       title: "Glass first",
@@ -68,6 +69,15 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "##{example.before_fragment}-lightbox[popover]"
     assert_select "button[popovertarget='#{example.after_fragment}-lightbox']"
     assert_select "##{example.after_fragment}-lightbox[popover]"
+    assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", count: 0
+    assert_select "*", text: /Clear the facade glass/, count: 0
+
+    sign_in_as(users(:admin_user))
+    get guide_chapter_path(guides(:barbershop), chapter)
+
+    assert_response :success
+    assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", text: /Clear the facade glass/
+    assert_select "[id^=guide-rule-admin-links-#{rule.id}-] a[href=?]", admin_guide_rule_path(rule), text: /Admin/
   end
 
   test "chapter show offers prev/next chapter navigation" do
@@ -89,6 +99,36 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, first)}'][aria-label=?]", "Previous chapter: Visual appeal"
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Next/
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
+  end
+
+  test "guide Markdown is public and lists chapters rules prompts examples" do
+    guide = guides(:barbershop)
+    chapter = guide_chapters(:visual_appeal)
+    rule = guide_rules(:facade)
+    rule.update!(prompt: "Clear the facade glass.")
+    rule.examples.create!(
+      before_description: "Sticker clutter",
+      after_description: "Clear facade",
+      before_image: { io: file_fixture("logo.png").open, filename: "before.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "after.png", content_type: "image/png" }
+    )
+
+    get guide_url(guide, format: :md)
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
+    assert_includes response.body, "# Guide: #{guide.title}"
+    assert_includes response.body, "Slug: `#{guide.slug}`"
+    assert_includes response.body, "## Chapter 1 — #{chapter.title}"
+    assert_includes response.body, "### Rule ##{rule.number} — #{rule.title}"
+    assert_includes response.body, "Clear the facade glass."
+    assert_includes response.body, "One sign on the facade."
+    assert_includes response.body, "Sticker clutter"
+    assert_includes response.body, "Clear facade"
+    assert_includes response.body, "before.png"
+    assert_includes response.body, "after.png"
+    assert_includes response.body, "docs/PRESET.md"
+    assert_match %r{/rails/active_storage/}, response.body
+
   end
 
   private

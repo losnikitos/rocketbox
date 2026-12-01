@@ -1,0 +1,21 @@
+<%# Locals: guide_rule,
+    links (optional hash — :admin, :prompt; default true) %>
+<% rule = local_assigns[:guide_rule] %>
+<% links = { admin: true, prompt: true }.merge(local_assigns.fetch(:links, {})) %>
+<% if Current.user&.admin? && rule.present? && (links[:admin] || (links[:prompt] && rule.prompt.present?)) %>
+  <%= render layout: "shared/admin_links/menu", locals: { popover_id: "guide-rule-admin-links-#{rule.id}", align: local_assigns.fetch(:align, :right) } do %>
+    <% if links[:prompt] && rule.prompt.present? %>
+      <div class="max-w-sm border-b border-ink-900/10 px-3 py-2">
+        <p class="text-xs font-medium text-ink-500">Image prompt</p>
+        <p class="mt-1 whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink-800"><%= rule.prompt %></p>
+      </div>
+    <% end %>
+    <% if links[:admin] %>
+      <%= render "shared/admin_links/item",
+          path: admin_guide_rule_path(rule),
+          label: "Admin",
+          icon: "cog",
+          chip: "bg-signal-green" %>
+    <% end %>
+  <% end %>
+<% end %>
