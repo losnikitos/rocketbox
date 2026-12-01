@@ -8,24 +8,32 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     @article = articles(:fresha_pricing)
   end
 
-  test "index lists articles under Studio grouped by topic" do
+  test "index lists articles as cards under Studio grouped by topic" do
+    @article.update!(body: "![cover](https://example.com/fresha-cover.jpg)\n\n## Plans\n\n1. Independent\n2. Team\n")
     get articles_url
     assert_response :success
-    assert_select "a[href=?]", article_path(@article), text: /Fresha pricing UK/
+    assert_select "##{dom_id(@article)}.group"
+    assert_select "##{dom_id(@article)} a[href=?]", article_path(@article), text: /Fresha pricing UK/
+    assert_select "##{dom_id(@article)} img[src=?]", "https://example.com/fresha-cover.jpg"
+    assert_select "##{dom_id(@article)}", text: /#{Regexp.escape(@article.slug)}/, count: 0
     assert_select "##{dom_id(article_topics(:booking_software))}", text: /Booking software/
     assert_select "a[href=?][aria-selected=true]", articles_path, text: /Articles/
     assert_select "a[href=?]", articles_path(format: :md), text: /as markdown/
   end
 
-
-  test "show renders summary source body and delete" do
+  test "show renders summary source body without slug and polished markdown" do
+    @article.update!(body: "## Plans\n\n1. Independent\n2. Team\n\nParagraph one.\n\nParagraph two.")
     get article_url(@article)
     assert_response :success
     assert_select "h1", text: @article.name
+    assert_select "header", text: /#{Regexp.escape(@article.slug)}/, count: 0
     assert_select "p", text: /Independent/
     assert_select "a[href=?]", @article.source_url
     assert_select "a[href=?]", article_path(@article, format: :md), text: /as markdown/
     assert_select "button", text: /Delete/
+    assert_select ".rb-markdown ol li", minimum: 2
+    assert_select ".rb-markdown h2", text: /Plans/
+    assert_select ".rb-markdown p", minimum: 2
   end
 
   test "destroy removes the article" do

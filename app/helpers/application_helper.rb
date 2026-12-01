@@ -89,13 +89,14 @@ module ApplicationHelper
   def render_markdown(text)
     renderer = Redcarpet::Render::HTML.new(
       filter_html: true,
-      hard_wrap: true,
+      hard_wrap: false,
       link_attributes: { target: "_blank", rel: "noopener noreferrer" }
     )
     markdown = Redcarpet::Markdown.new(
       renderer,
       autolink: true,
       fenced_code_blocks: true,
+      lax_spacing: true,
       no_intra_emphasis: true,
       strikethrough: true,
       superscript: true,

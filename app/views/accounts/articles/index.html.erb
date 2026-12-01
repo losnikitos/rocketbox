@@ -12,13 +12,13 @@
     <% @topics.each do |topic| %>
       <% next if topic.articles.empty? %>
       <section aria-labelledby="<%= dom_id(topic) %>">
-        <h2 id="<%= dom_id(topic) %>" class="mb-3 flex flex-wrap items-center gap-2 font-manrope text-lg font-bold tracking-tight text-ink-900">
+        <h2 id="<%= dom_id(topic) %>" class="mb-4 flex flex-wrap items-center gap-2 font-manrope text-lg font-bold tracking-tight text-ink-900">
           <%= render "accounts/article_topics/topic", topic: topic %>
           <span class="text-sm font-medium text-ink-400"><%= topic.articles.size %></span>
         </h2>
-        <ul class="space-y-3">
+        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <% topic.articles.sort_by(&:name).each do |article| %>
-            <%= render "accounts/articles/article_row", article: article %>
+            <%= render "accounts/articles/article_card", article: article %>
           <% end %>
         </ul>
       </section>
@@ -26,13 +26,13 @@
 
     <% if @untagged.any? %>
       <section aria-labelledby="articles-untagged">
-        <h2 id="articles-untagged" class="mb-3 font-manrope text-lg font-bold tracking-tight text-ink-900">
+        <h2 id="articles-untagged" class="mb-4 font-manrope text-lg font-bold tracking-tight text-ink-900">
           Untagged
           <span class="text-sm font-medium text-ink-400"><%= @untagged.size %></span>
         </h2>
-        <ul class="space-y-3">
+        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <% @untagged.each do |article| %>
-            <%= render "accounts/articles/article_row", article: article %>
+            <%= render "accounts/articles/article_card", article: article %>
           <% end %>
         </ul>
       </section>
