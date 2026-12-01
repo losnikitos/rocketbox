@@ -1,0 +1,34 @@
+<% content_for(:title, "#{@rule.label} #{@rule.title} — #{@guide.title} — Rocketbox") %>
+<% content_for(:fit, "true") %>
+
+<% content_for(:breadcrumbs) do %>
+  <%= link_to studio_guides_path, class: "inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900" do %>
+    <%= heroicon "arrow-left", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    Guides
+  <% end %>
+  <span class="text-sm text-ink-400">/</span>
+  <%= link_to @guide.title, studio_guide_path(@guide), class: "text-sm text-ink-600 hover:text-ink-900" %>
+  <span class="text-sm text-ink-400">/</span>
+  <%= link_to @chapter.title, studio_guide_chapter_path(@guide, @chapter), class: "text-sm text-ink-600 hover:text-ink-900" %>
+  <span class="text-sm text-ink-400">/</span>
+  <span class="text-sm text-ink-700" aria-current="page"><%= @rule.label %></span>
+<% end %>
+
+<% content_for(:header_actions) do %>
+  <%= link_to guide_chapter_path(@guide, @chapter, account: nil, anchor: @rule.fragment), target: "_blank", rel: "noopener",
+        class: "rb-btn-ghost-on-light gap-1.5 px-3.5 py-1.5 text-sm" do %>
+    Open
+    <%= heroicon "arrow-up-right", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+  <% end %>
+<% end %>
+
+<%= render layout: "accounts/guides/editor", locals: { guide: @guide, chapter: @chapter, rule: @rule } do %>
+  <div class="guide-body max-w-3xl text-[17px] font-medium leading-relaxed text-ink-600
+    [&_h2]:scroll-mt-24 [&_h2]:font-manrope [&_h2]:text-3xl [&_h2]:font-extrabold [&_h2]:tracking-[-0.035em] [&_h2]:text-ink-900">
+    <%= render "guides/rule_section",
+          rule: @rule,
+          chapter: @chapter,
+          guide: @guide,
+          rule_href: studio_guide_chapter_rule_path(@guide, @chapter, @rule.number) %>
+  </div>
+<% end %>
