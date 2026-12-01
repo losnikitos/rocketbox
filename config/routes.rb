@@ -66,13 +66,6 @@ Rails.application.routes.draw do
       end
       resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
       resources :articles, only: %i[index show destroy], param: :slug
-      resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
-        resources :chapters, only: :show, param: :slug, controller: "guide_chapters" do
-          resources :rules, only: :show, param: :number, controller: "guide_rules" do
-            resources :examples, only: %i[new create edit update destroy], controller: "guide_rule_examples"
-          end
-        end
-      end
       resources :posts do
         member do
           get :canvas

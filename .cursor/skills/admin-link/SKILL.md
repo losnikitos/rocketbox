@@ -40,6 +40,7 @@ Follow the [popover](../popover/SKILL.md) skill for positioning. The shared `_me
 | User (business page) | [`_user`](/app/views/shared/admin_links/_user.html.erb) | Admin |
 | Incoming message | [`_incoming_message`](/app/views/shared/admin_links/_incoming_message.html.erb) | Admin |
 | Outgoing message | [`_outgoing_message`](/app/views/shared/admin_links/_outgoing_message.html.erb) | Admin |
+| Guide rule | [`_guide_rule`](/app/views/shared/admin_links/_guide_rule.html.erb) | Image prompt (inline), Admin |
 | Tags (library tabs) | [`_tags`](/app/views/shared/admin_links/_tags.html.erb) | Tags |
 
 ## Usage

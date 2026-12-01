@@ -5,14 +5,23 @@
   href = local_assigns.fetch(:rule_href, nil) || guide_chapter_path(guide, chapter, anchor: rule.fragment)
 %>
 <section id="<%= rule.fragment %>" aria-labelledby="<%= rule.fragment %>-title">
-  <%= link_to href, class: "block text-ink-900 no-underline hover:text-ink-900" do %>
-    <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
-    <h2 id="<%= rule.fragment %>-title"><%= rule.title %></h2>
-  <% end %>
+  <div class="flex items-start gap-3">
+    <%= link_to href, class: "min-w-0 flex-1 block text-ink-900 no-underline hover:text-ink-900" do %>
+      <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
+      <h2 id="<%= rule.fragment %>-title"><%= rule.title %></h2>
+    <% end %>
+    <div class="mt-1 shrink-0">
+      <%= render "shared/admin_links/guide_rule", guide_rule: rule %>
+    </div>
+  </div>
   <div class="mt-4 [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
     <%= render_markdown(rule.body) %>
   </div>
-  <% rule.examples.each do |example| %>
-    <%= render "guides/example", example: example %>
+  <% if rule.examples.any? %>
+    <div class="mt-8 space-y-8">
+      <% rule.examples.each do |example| %>
+        <%= render "guides/example", example: example %>
+      <% end %>
+    </div>
   <% end %>
 </section>

@@ -12,7 +12,7 @@ curl -s "https://dev.rocketbox.plus/app/posts/2.md"
 
 Use `http://localhost:3003` when the tunnel is down. The page is [`show.md.erb`](/app/views/accounts/posts/show.md.erb).
 
-For the full guide (every chapter, rule body, prompt, and examples), curl Studio Guides the same way — e.g. `https://rocketbox.plus/app/guides/barbershop.md` ([PRESET.md](./PRESET.md#studio-guides-agents)).
+For the full guide (every chapter, rule body, prompt, and examples), curl Guides the same way — e.g. `https://rocketbox.plus/guides/barbershop.md` ([PRESET.md](./PRESET.md#guides-agents)).
 
 ## Generate (one rule at a time)
 
@@ -52,4 +52,4 @@ puts "v#{frame.position} attached=#{frame.file.attached?}"
 
 4. Re-curl the `.md` (or check Studio) before the next rule — the next reference is the frame you just attached.
 
-Do not invent prompts when `GuideRule#prompt` is set. Do not re-generate attached frames unless the human asks. Public `/guides` never shows these prompts; Studio Guides does.
+Do not invent prompts when `GuideRule#prompt` is set. Do not re-generate attached frames unless the human asks. Prefer `/guides/:slug.md` for the full prompt list; signed-in admins also see each prompt in the rule’s admin-link menu.

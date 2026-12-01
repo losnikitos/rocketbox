@@ -1,6 +1,6 @@
 # Guide: <%= @guide.title %>
 
-- Studio: <%= studio_guide_url(@guide) %>
+- Public: <%= guide_url(@guide) %>
 - Slug: `<%= @guide.slug %>`
 - Access: <%= @guide.access_label %>
 - Published: <%= @guide.published? ? "yes" : "no (draft)" %>
@@ -13,13 +13,13 @@
 
 ## Agent task
 
-Full guide (chapters, rules, image prompts, examples) for agents. Studio HTML still needs admin login. Curl this `.md` with no auth — same idea as posts ([docs/POST_FRAMES.md](/docs/POST_FRAMES.md), [docs/PRESET.md](/docs/PRESET.md)).
+Full guide (chapters, rules, image prompts, examples) for agents. Signed-in admins also see each prompt in the rule’s admin-link menu. Curl this `.md` with no auth — same idea as posts ([docs/POST_FRAMES.md](/docs/POST_FRAMES.md), [docs/PRESET.md](/docs/PRESET.md)). Edit via `bin/rails runner`, ActiveAdmin, or coding agents — there is no Studio UI.
 <% @guide.chapters.each_with_index do |chapter, ci| %>
 
 ## Chapter <%= ci + 1 %> — <%= chapter.title %>
 
 - Slug: `<%= chapter.slug %>`
-- Studio: <%= studio_guide_chapter_url(@guide, chapter) %>
+- Public: <%= guide_chapter_url(@guide, chapter) %>
 <% if chapter.lede.present? %>
 
 <%= chapter.lede.to_s.strip %>
@@ -41,7 +41,7 @@ _(No rules or callouts in this chapter.)_
 
 ### Rule #<%= rule.number %> — <%= rule.title %>
 
-- Studio: <%= studio_guide_chapter_rule_url(@guide, chapter, rule.number) %>
+- Public: <%= guide_chapter_url(@guide, chapter, anchor: rule.fragment) %>
 <% if rule.body.present? %>
 
 <%= rule.body.to_s.strip %>
