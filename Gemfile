@@ -38,7 +38,11 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+# image_processing 2.x treats mini_magick / ruby-vips as soft deps — keep both explicit (app uses Vips).
+# require: false so CI jobs without libvips (scan_js / lint) can still boot Rails.
+gem "image_processing", "~> 2.2"
+gem "mini_magick", ">= 4.9.5", "< 6", require: false
+gem "ruby-vips", "~> 2.2", require: false
 # Active Storage S3 service (production)
 gem "aws-sdk-s3", require: false
 
@@ -78,7 +82,7 @@ gem "tailwindcss-rails", "~> 4.4"
 gem "heroicons", "~> 2.0"
 gem "lucide-rails", "~> 0.7.4"
 
-gem "stripe", "~> 15.0"
+gem "stripe", "~> 21.0"
 
 
 # Active Admin v3 (not v4). CSS via dartsass → builds/; JS via rake active_admin:build_js.

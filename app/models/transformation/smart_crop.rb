@@ -2,6 +2,8 @@
 
 # 9:16 of one photo or video at story size, placed around its subject by libvips' attention heuristic (skin tones,
 # saturation, edges): a photo as a JPEG, a video as an MP4 with its sound kept.
+require "vips"
+
 class Transformation::SmartCrop < Transformation::Edit
   SIZE = [ 1080, 1920 ].freeze
 
