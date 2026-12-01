@@ -104,7 +104,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
   test "guide Markdown is public and lists chapters rules prompts examples" do
     guide = guides(:barbershop)
-    chapter = guide_chapters(:visual_appeal)
+    chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)
     rule.update!(prompt: "Clear the facade glass.")
     rule.examples.create!(

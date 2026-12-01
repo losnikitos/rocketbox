@@ -4,7 +4,7 @@ require "test_helper"
 
 class GuideCalloutTest < ActiveSupport::TestCase
   test "important callout belongs to a chapter and sorts into entries" do
-    chapter = guide_chapters(:visual_appeal)
+    chapter = guide_chapters(:interior_and_exterior)
     callout = chapter.callouts.create!(
       kind: "important",
       title: "Glass first",
@@ -20,7 +20,7 @@ class GuideCalloutTest < ActiveSupport::TestCase
 
   test "rejects unknown kind" do
     callout = GuideCallout.new(
-      chapter: guide_chapters(:visual_appeal),
+      chapter: guide_chapters(:interior_and_exterior),
       kind: "note",
       body: "x",
       position: 1
