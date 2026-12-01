@@ -19,8 +19,9 @@ export default class extends Controller {
     this.scene = "overlay"
     this.raf = null
     this.lastTs = null
+    this.scrubbing = false
     this.syncFields()
-    this.render()
+    this.render({ restart: true })
   }
 
   disconnect() {
@@ -64,7 +65,7 @@ export default class extends Controller {
     const value = input.type === "number" ? Number(input.value) : input.value
     this.setPath(path, value)
     this.persist()
-    this.render()
+    this.render({ restart: true })
   }
 
   setPath(path, value) {
@@ -79,15 +80,14 @@ export default class extends Controller {
     this.persist()
     this.time = 0
     this.syncFields()
-    this.render()
+    this.render({ restart: true })
   }
 
   selectScene(event) {
     this.scene = event.currentTarget.dataset.scene
-    this.sceneTabTargets.forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab.dataset.scene === this.scene))
-    })
-    this.render()
+    this.pause()
+    this.applyLayout()
+    this.renderChrome()
   }
 
   togglePlay() {
@@ -95,9 +95,14 @@ export default class extends Controller {
   }
 
   play() {
-    if (this.scene !== "overlay") this.scene = "overlay"
+    if (this.scene !== "overlay") {
+      this.scene = "overlay"
+      this.applyLayout()
+    }
     this.playing = true
     this.lastTs = null
+    this.seekAnimations(this.time)
+    this.setPlayState("running")
     this.raf = requestAnimationFrame((ts) => this.tick(ts))
     this.renderChrome()
   }
@@ -105,6 +110,8 @@ export default class extends Controller {
   pause() {
     this.playing = false
     this.stopClock()
+    this.setPlayState("paused")
+    this.seekAnimations(this.time)
     this.renderChrome()
   }
 
@@ -119,21 +126,39 @@ export default class extends Controller {
     if (this.lastTs == null) this.lastTs = ts
     const dt = (ts - this.lastTs) / 1000
     this.lastTs = ts
-    this.time = (this.time + dt) % this.duration()
-    this.applyFrame()
+    const total = this.duration()
+    this.time = (this.time + dt) % total
+    // On loop wrap, re-seek so CSS animation restarts with the clock.
+    if (this.time < dt) this.seekAnimations(this.time)
     this.renderChrome()
     this.raf = requestAnimationFrame((t) => this.tick(t))
   }
 
+  scrubStart(event) {
+    this.scrubbing = true
+    this.scrub(event)
+    window.addEventListener("pointermove", this._onScrubMove = (e) => this.scrub(e))
+    window.addEventListener("pointerup", this._onScrubEnd = () => this.scrubEnd(), { once: true })
+  }
+
+  scrubEnd() {
+    this.scrubbing = false
+    if (this._onScrubMove) window.removeEventListener("pointermove", this._onScrubMove)
+    this._onScrubMove = null
+  }
+
   scrub(event) {
-    // Lanes sit in a grid with a label column; scrub against the first lane area.
-    const firstLane = event.currentTarget.querySelector(".relative.h-7") || event.currentTarget
+    const timeline = this.playheadTarget.parentElement
+    const firstLane = timeline.querySelector(".relative.h-7") || timeline
     const laneRect = firstLane.getBoundingClientRect()
     const ratio = Math.min(1, Math.max(0, (event.clientX - laneRect.left) / laneRect.width))
     this.time = ratio * this.duration()
-    this.pause()
-    this.applyFrame()
-    this.renderChrome()
+    if (this.playing) this.pause()
+    else {
+      this.setPlayState("paused")
+      this.seekAnimations(this.time)
+      this.renderChrome()
+    }
   }
 
   async copy(event) {
@@ -179,10 +204,14 @@ export default class extends Controller {
     return path.split(".").reduce((acc, key) => (acc == null ? acc : acc[key]), this.params)
   }
 
-  render() {
+  render({ restart = false } = {}) {
     this.injectKeyframes()
     this.renderTracks()
-    this.applyFrame()
+    this.applyLayout()
+    if (restart || !this.playing) {
+      this.setPlayState(this.playing ? "running" : "paused")
+      this.seekAnimations(this.time)
+    }
     this.renderChrome()
     if (this.hasJsonTarget) this.jsonTarget.value = this.exportText()
   }
@@ -222,6 +251,30 @@ export default class extends Controller {
     el.style.width = `${width}%`
   }
 
+  animatedEls() {
+    return this.stageTarget.querySelectorAll(".gpt-confused, .gpt-idea, .gpt-card")
+  }
+
+  setPlayState(state) {
+    this.animatedEls().forEach((el) => { el.style.animationPlayState = state })
+  }
+
+  // Negative delay seeks a paused/running CSS animation to `time` without re-injecting keyframes.
+  seekAnimations(time) {
+    const total = this.duration()
+    this.animatedEls().forEach((el) => {
+      el.style.animation = "none"
+      // Force reflow so the next animation assignment restarts cleanly.
+      void el.offsetWidth
+      const name = el.classList.contains("gpt-confused") ? "gpt-confused"
+        : el.classList.contains("gpt-idea") ? "gpt-idea" : "gpt-card"
+      const easing = this.params.easing || "linear"
+      el.style.animation = `${name} ${total}s ${easing} both`
+      el.style.animationDelay = `-${time}s`
+      el.style.animationPlayState = this.playing ? "running" : "paused"
+    })
+  }
+
   injectKeyframes() {
     const p = this.params
     const total = this.duration()
@@ -242,19 +295,19 @@ export default class extends Controller {
 
     this.styleTarget.textContent = `
       .gpt-preview[data-scene="overlay"] .gpt-confused {
-        animation: gpt-confused ${total}s ${easing} both;
+        animation: gpt-confused ${total}s ${easing} both paused;
       }
       .gpt-preview[data-scene="overlay"] .gpt-idea {
-        animation: gpt-idea ${total}s ${easing} both;
+        animation: gpt-idea ${total}s ${easing} both paused;
       }
       .gpt-preview[data-scene="overlay"] .gpt-card {
-        animation: gpt-card ${total}s ${easing} both;
+        animation: gpt-card ${total}s ${easing} both paused;
       }
       .gpt-preview[data-scene="cta"] .gpt-confused,
       .gpt-preview[data-scene="cta"] .gpt-idea,
-      .gpt-preview[data-scene="cta"] .gpt-card { display: none; }
-      .gpt-preview[data-scene="overlay"] .gpt-character { display: none; }
-      .gpt-preview[data-scene="cta"] .gpt-character { display: block; }
+      .gpt-preview[data-scene="cta"] .gpt-card { display: none !important; }
+      .gpt-preview[data-scene="overlay"] .gpt-character { display: none !important; }
+      .gpt-preview[data-scene="cta"] .gpt-character { display: block !important; }
       @keyframes gpt-confused {
         0% { transform: translateY(${cy}%); opacity: 0; }
         ${cIn}% { transform: translateY(0); opacity: 1; }
@@ -276,16 +329,9 @@ export default class extends Controller {
     `
   }
 
-  applyFrame() {
+  applyLayout() {
     const stage = this.stageTarget
     stage.dataset.scene = this.scene
-    const total = this.duration()
-    const paused = this.playing ? "running" : "paused"
-    stage.querySelectorAll(".gpt-confused, .gpt-idea, .gpt-card").forEach((el) => {
-      el.style.animationPlayState = paused
-      el.style.animationDelay = `-${this.time}s`
-      el.style.animationDuration = `${total}s`
-    })
 
     const confused = stage.querySelector(".gpt-confused")
     const idea = stage.querySelector(".gpt-idea")

@@ -9,17 +9,25 @@ module Accounts
     before_action :authenticate_admin!
     before_action :set_preset
 
-    STICKERS = %w[confused idea character].freeze
+    # Absolute paths — avoid Brakeman File Access on send_file(model…).
+    STICKER_PATHS = {
+      "confused" => Rails.root.join("db/seed_assets/post_stickers/confused.png"),
+      "idea" => Rails.root.join("db/seed_assets/post_stickers/idea.png"),
+      "character" => Rails.root.join("db/seed_assets/post_stickers/character.png")
+    }.freeze
 
     def show
       @animation = @preset.animation
-      @sticker_urls = STICKERS.index_with { |slug| sticker_preset_path(@preset, sticker: slug) }
+      @sticker_urls = STICKER_PATHS.keys.index_with { |slug| sticker_preset_path(@preset, sticker: slug) }
     end
 
     def sticker
-      raise ActiveRecord::RecordNotFound unless STICKERS.include?(params[:sticker].to_s)
-
-      path = PostSticker.seed_asset_path("#{params[:sticker]}.png")
+      path = case params[:sticker].to_s
+      when "confused" then STICKER_PATHS.fetch("confused")
+      when "idea" then STICKER_PATHS.fetch("idea")
+      when "character" then STICKER_PATHS.fetch("character")
+      else raise ActiveRecord::RecordNotFound
+      end
       raise ActiveRecord::RecordNotFound unless path.file?
 
       send_file path, type: "image/png", disposition: "inline"

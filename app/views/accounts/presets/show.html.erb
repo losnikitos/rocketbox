@@ -70,17 +70,17 @@
                  style="bottom: 6cqi; right: 4cqi; width: 42%">
             <img src="<%= @sticker_urls["idea"] %>" alt=""
                  class="gpt-idea pointer-events-none absolute z-10 origin-bottom"
-                 style="bottom: 6cqi; right: 4cqi; width: 42%; opacity: 0">
+                 style="bottom: 6cqi; right: 4cqi; width: 42%">
             <img src="<%= @sticker_urls["character"] %>" alt=""
                  class="gpt-character pointer-events-none absolute z-20 origin-bottom"
-                 style="bottom: 2cqi; left: 2cqi; width: 46%; transform: rotate(-3deg); display: none">
+                 style="bottom: 2cqi; left: 2cqi; width: 46%; transform: rotate(-3deg)">
           </div>
         </div>
       </div>
 
       <div class="flex w-full max-w-xl flex-col gap-3 lg:flex-1">
         <div class="relative space-y-2" aria-label="Timeline"
-             data-action="pointerdown->guide-promo-timeline#scrub">
+             data-action="pointerdown->guide-promo-timeline#scrubStart">
           <% [
                ["Confused", "confusedTrack", "bg-amber-400"],
                ["Idea", "ideaTrack", "bg-sky-400"],
