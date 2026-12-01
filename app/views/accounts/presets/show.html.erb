@@ -20,7 +20,13 @@
      data-controller="guide-promo-timeline"
      data-guide-promo-timeline-defaults-value="<%= @animation.to_json %>"
      data-guide-promo-timeline-storage-key-value="rocketbox.guide-promo.animation">
-  <style data-guide-promo-timeline-target="style"></style>
+  <style>
+    .gpt-preview[data-scene="cta"] .gpt-confused,
+    .gpt-preview[data-scene="cta"] .gpt-idea,
+    .gpt-preview[data-scene="cta"] .gpt-card { display: none !important; }
+    .gpt-preview[data-scene="overlay"] .gpt-character { display: none !important; }
+    .gpt-preview[data-scene="cta"] .gpt-character { display: block !important; }
+  </style>
 
   <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 rounded-2xl border border-ink-900/10 bg-white p-4 md:p-5">
     <div class="flex flex-wrap items-center gap-2">
@@ -40,7 +46,7 @@
         Play / pause
       </button>
       <span data-guide-promo-timeline-target="timeLabel" class="text-xs tabular-nums text-ink-500">0.00s</span>
-      <p class="ml-auto text-xs text-ink-400">localStorage only — export JSON to hardcode</p>
+      <p class="ml-auto text-xs text-ink-400">GSAP preview · localStorage · JSON export</p>
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 lg:flex-row lg:items-start">
@@ -112,12 +118,21 @@
                    class="<%= field %>">
           </label>
           <label class="space-y-1 sm:col-span-2">
-            <span class="<%= label %>">Easing</span>
+            <span class="<%= label %>">Easing (GSAP)</span>
             <select data-path="easing" data-guide-promo-timeline-target="field"
                     data-action="change->guide-promo-timeline#change"
                     class="<%= field %>">
-              <% %w[linear ease ease-in ease-out ease-in-out].each do |ease| %>
-                <option value="<%= ease %>"><%= ease %></option>
+              <% [
+                   ["linear", "none (linear)"],
+                   ["ease", "power1.inOut"],
+                   ["ease-in", "power1.in"],
+                   ["ease-out", "power1.out"],
+                   ["ease-in-out", "power1.inOut"],
+                   ["power2.out", "power2.out"],
+                   ["power2.inOut", "power2.inOut"],
+                   ["back.out(1.4)", "back.out(1.4)"]
+                 ].each do |value, label_text| %>
+                <option value="<%= value %>"><%= label_text %></option>
               <% end %>
             </select>
           </label>
@@ -221,9 +236,9 @@
                 class="rb-btn-ghost-on-light gap-1 px-2.5 py-1 text-xs">Reset</button>
       </div>
       <p class="text-xs text-ink-500">
-        Paste this into a coding agent to hardcode into
-        <code class="text-ink-700">_overlay.html.erb</code> /
-        <code class="text-ink-700">Preset::GuidePromo</code>.
+        Paste into a coding agent to update
+        <code class="text-ink-700">Preset::GuidePromo::ANIMATION</code>
+        (Studio + Ferrum both read that hash via GSAP).
       </p>
       <textarea data-guide-promo-timeline-target="json" readonly rows="14"
                 class="w-full resize-y rounded-lg border border-ink-900/15 bg-ink-900/[0.03] p-3 font-mono text-xs leading-relaxed text-ink-800"></textarea>

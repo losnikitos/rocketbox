@@ -77,25 +77,25 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | `idea` | With the rule card for **2s** (same fly motion; card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; MP4 scrubs the CSS timeline via Ferrum.
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; MP4 scrubs a **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
 
 ### Guide promo timeline (authoring)
 
-Studio → **Guide promo** at [`/app/presets/guide-promo`](/app/presets/guide-promo) ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Tune the values that are still hardcoded in [`_overlay.html.erb`](/app/views/accounts/presets/scenes/_overlay.html.erb) / [`_cta.html.erb`](/app/views/accounts/presets/scenes/_cta.html.erb) and mirrored by [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+Studio → **Guide promo** at [`/app/presets/guide-promo`](/app/presets/guide-promo) ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
 - Timing: `confused_s`, `card_s`, fly in/out, idea `overlap_s`
-- Easing (`linear` today)
+- Easing (GSAP names: `linear` → `none`, `power2.out`, …)
 - Sticker / card placement (`bottom_cqi`, `right_cqi` / `left_cqi`, `width_pct`, `from_y_pct`, card `rotate_deg`)
 - Character on CTA
 
-No ActiveRecord — edits stay in the page and `localStorage` (`rocketbox.guide-promo.animation`). **Copy JSON** / **Download** exports the handoff payload for an agent to hardcode later. Defaults match the live CSS until that ship.
+No ActiveRecord — edits stay in the page and `localStorage` (`rocketbox.guide-promo.animation`). **Copy JSON** / **Download** for handoff. GSAP’s [GSDevTools](https://gsap.com/docs/v3/Plugins/GSDevTools) is a free scrubber/playback debugger, not a multi-lane param editor — we keep thin custom lanes synced to the same GSAP timeline Ferrum seeks.
 
 ## Rendering pipeline
 
 | Stage | Status | How |
 |-------|--------|-----|
 | Still + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
-| Overlay sticker motion | Live | CSS fly-in/out; [`Layer.screenshot_timeline`](/app/models/layer.rb) scrubs frames for the MP4 |
+| Overlay sticker motion | Live | GSAP timeline in canvas HTML; [`Layer.screenshot_timeline`](/app/models/layer.rb) seeks `window.__guidePromoTimeline` (CSS WAAPI fallback) |
 | Transitions in preview | Live | 50/50 still stand-in, or the uploaded video when set |
 | MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — animated overlays; hold stills/CTA; hard-cut into overlays; between other shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |
 | AI transitions (Kling / Runway) | Later | Generated clips in place of uploads / xfade |

@@ -1,51 +1,35 @@
 <%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false, animate: false) %>
-<%# Rule card + stickers. Animate: confused 0.5s, then card+idea 2s, fly in/out from bottom. %>
+<%# Rule card + stickers. Motion: GSAP timeline (Ferrum seeks window.__guidePromoTimeline). %>
 <%
   eyebrow, title = scene.text.to_s.split("\n", 2).map(&:presence)
   confused = preset&.sticker_src("confused", data_url:)
   idea = preset&.sticker_src("idea", data_url:)
+  anim = preset.try(:animation) || Preset::GuidePromo::ANIMATION
   mode = animate ? "post-overlay-animate" : "post-overlay-static"
+  c = anim.fetch("confused")
+  i = anim.fetch("idea")
+  card = anim.fetch("card")
 %>
 <style>
-  .post-overlay-animate .sticker-confused {
-    animation: post-sticker-confused 2.5s linear both;
-  }
-  .post-overlay-animate .sticker-idea {
-    animation: post-sticker-idea 2.5s linear both;
-  }
-  .post-overlay-animate .rule-card {
-    animation: post-sticker-card 2.5s linear both;
-  }
   .post-overlay-static .sticker-confused { display: none; }
   .post-overlay-static .rule-card {
-    transform: translateY(0) rotate(5deg);
+    transform: translateY(0) rotate(<%= card["rotate_deg"] %>deg);
     opacity: 1;
   }
   .post-overlay-static .sticker-idea {
     transform: translateY(0);
     opacity: 1;
   }
-  @keyframes post-sticker-confused {
-    0% { transform: translateY(120%); opacity: 0; }
-    6% { transform: translateY(0); opacity: 1; }
-    14% { transform: translateY(0); opacity: 1; }
-    20%, 100% { transform: translateY(120%); opacity: 0; }
-  }
-  @keyframes post-sticker-idea {
-    0%, 19% { transform: translateY(120%); opacity: 0; }
-    26% { transform: translateY(0); opacity: 1; }
-    94% { transform: translateY(0); opacity: 1; }
-    100% { transform: translateY(120%); opacity: 0; }
-  }
-  @keyframes post-sticker-card {
-    0%, 19% { transform: translateY(120%) rotate(5deg); opacity: 0; }
-    26% { transform: translateY(0) rotate(5deg); opacity: 1; }
-    94% { transform: translateY(0) rotate(5deg); opacity: 1; }
-    100% { transform: translateY(120%) rotate(5deg); opacity: 0; }
+  .post-overlay-animate .sticker-confused,
+  .post-overlay-animate .sticker-idea,
+  .post-overlay-animate .rule-card {
+    will-change: transform, opacity;
   }
 </style>
-<div class="<%= mode %> relative flex size-full flex-col items-center justify-center px-[6cqi]">
-  <div class="rule-card w-4/5 overflow-hidden rounded-3xl bg-white text-center shadow-lg">
+<div class="<%= mode %> relative flex size-full flex-col items-center justify-center px-[6cqi]"
+     data-guide-promo-root>
+  <div class="rule-card w-4/5 overflow-hidden rounded-3xl bg-white text-center shadow-lg"
+       style="<%= "opacity:0;transform:translateY(#{card["from_y_pct"]}%) rotate(#{card["rotate_deg"]}deg)" if animate %>">
     <% if eyebrow %>
       <div class="bg-black px-[5cqi] py-[3cqi]">
         <p class="text-[4.5cqi] font-semibold tracking-wide text-white"><%= eyebrow %></p>
@@ -58,10 +42,12 @@
 
   <% if confused %>
     <img src="<%= confused %>" alt=""
-         class="sticker-confused pointer-events-none absolute bottom-[6cqi] right-[4cqi] z-10 w-[42%] origin-bottom">
+         class="sticker-confused pointer-events-none absolute z-10 origin-bottom"
+         style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%;<%= " opacity:0;" if animate %>">
   <% end %>
   <% if idea %>
     <img src="<%= idea %>" alt=""
-         class="sticker-idea pointer-events-none absolute bottom-[6cqi] right-[4cqi] z-10 w-[42%] origin-bottom">
+         class="sticker-idea pointer-events-none absolute z-10 origin-bottom"
+         style="bottom: <%= i["bottom_cqi"] %>cqi; right: <%= i["right_cqi"] %>cqi; width: <%= i["width_pct"] %>%;<%= " opacity:0;" if animate %>">
   <% end %>
 </div>
