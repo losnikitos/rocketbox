@@ -20,7 +20,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
-    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Debug"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Frames"
     assert_select "form[action=?]", post_path(@post, view: "preview")
     assert_select "input[type=hidden][name=view][value=preview]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
@@ -30,7 +30,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "debug is the default show view with versions lightbox group" do
+  test "frames is the default show view with versions lightbox group" do
     media = bank_media!
     @post.update!(source: media.id.to_s, rules: [ 10, 11 ])
     attach_frame!(@post, position: 1, rule_number: 10)
@@ -41,7 +41,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     get post_url(@post)
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
-    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Debug"
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Frames"
     assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
     assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
     assert_select "[data-gallery-lightbox-target=panel]", 3
@@ -50,7 +50,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v1"
     assert_select "#post-frame-#{@post.id}-v1[popover]"
     assert_match "Source — no rules applied", response.body
-    assert_select "select#debug-rule-1 option[selected]", text: /#10/
+    assert_select "select#frame-rule-1 option[selected]", text: /#10/
     facade = guide_rules(:facade)
     uniform = guide_rules(:uniform)
     assert_select "a[href=?][target=_blank]",

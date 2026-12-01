@@ -8,7 +8,7 @@
 
 <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-3 md:p-4">
   <% if source.blank? && post.rules_list.empty? %>
-    <p class="text-sm text-ink-500">No source or rules on this post — nothing to debug.</p>
+    <p class="text-sm text-ink-500">No source or rules on this post — no frames yet.</p>
   <% else %>
     <ol class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Versions"
         data-controller="gallery-lightbox">
@@ -86,9 +86,9 @@
           </div>
 
           <div class="mt-3 space-y-2">
-            <label for="debug-rule-<%= position %>" class="text-xs font-medium text-ink-500">Rule</label>
-            <%= select_tag "debug_rule_#{position}", options_for_select(rule_options, number),
-                  id: "debug-rule-#{position}",
+            <label for="frame-rule-<%= position %>" class="text-xs font-medium text-ink-500">Rule</label>
+            <%= select_tag "frame_rule_#{position}", options_for_select(rule_options, number),
+                  id: "frame-rule-#{position}",
                   data: { action: "change->rule-prompt#change" },
                   class: "block w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2 text-sm" %>
           </div>

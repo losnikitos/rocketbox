@@ -14,12 +14,12 @@
     view_tab = "border-b-2 border-transparent px-0.5 pb-1 text-sm font-medium text-ink-500 hover:text-ink-900 aria-selected:border-ink-900 aria-selected:text-ink-900"
   %>
   <nav aria-label="View" class="absolute left-1/2 flex -translate-x-1/2 items-center gap-4">
+    <%= link_to "Frames", url_for(q.except("view", "scene")),
+          class: view_tab,
+          aria: { selected: frames_view?, current: (frames_view? ? "page" : nil) } %>
     <%= link_to "Preview", url_for(q.merge("view" => "preview")),
           class: view_tab,
           aria: { selected: preview_view?, current: (preview_view? ? "page" : nil) } %>
-    <%= link_to "Debug", url_for(q.except("view", "scene")),
-          class: view_tab,
-          aria: { selected: debug_view?, current: (debug_view? ? "page" : nil) } %>
   </nav>
 <% end %>
 
@@ -32,8 +32,8 @@
   <% end %>
 <% end %>
 
-<% if debug_view? %>
-  <%= render "accounts/posts/debug", post: @post, preset: @preset, rules: @rules || {} %>
+<% if frames_view? %>
+  <%= render "accounts/posts/frames", post: @post, preset: @preset, rules: @rules || {} %>
 <% else %>
   <% scenes = @post.scenes %>
   <%# Filmstrip is always 9:16 reel; design canvas 1080×1920 → preview 360×640 (⅓). %>

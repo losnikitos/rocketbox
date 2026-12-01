@@ -20,7 +20,7 @@ module Accounts
         format.html do
           @renders = @post.renders.order(created_at: :desc)
           @post.transitions.load
-          load_guide_rules if debug_view?
+          load_guide_rules if frames_view?
         end
         format.md do
           load_guide_rules
@@ -58,7 +58,7 @@ module Accounts
         redirect_to post_path(@post, view: (params[:view] if preview_view?))
       else
         @renders = @post.renders.order(created_at: :desc)
-        load_guide_rules if debug_view?
+        load_guide_rules if frames_view?
         flash.now[:alert] = @post.errors.full_messages.to_sentence
         render :show, status: :unprocessable_entity
       end
@@ -102,16 +102,16 @@ module Accounts
         action_name == "show" && request.format.md?
       end
 
-      # Debug is the default show; Preview is `?view=preview` (keeps `?scene=`).
+      # Frames is the default show; Preview is `?view=preview` (keeps `?scene=`).
       def preview_view?
         params[:view] == "preview"
       end
       helper_method :preview_view?
 
-      def debug_view?
+      def frames_view?
         !preview_view?
       end
-      helper_method :debug_view?
+      helper_method :frames_view?
 
       def load_guide_rules
         guide = @preset.try(:guide)

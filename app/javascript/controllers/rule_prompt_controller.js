@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Debug post versions: swapping the rule select updates the prompt text under it.
+// Frames post versions: swapping the rule select updates the prompt text under it.
 export default class extends Controller {
   static targets = ["prompt"]
   static values = { prompts: Object }
