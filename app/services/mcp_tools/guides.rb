@@ -12,6 +12,7 @@ module McpTools
         lede: guide.lede,
         published: guide.published,
         access: guide.access,
+        cover_color: guide.cover_color,
         chapters_count: guide.chapters.size,
         rules_count: guide.rules.size,
         url: "#{McpAuth.base_url}/guides/#{guide.slug}",

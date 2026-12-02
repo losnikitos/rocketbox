@@ -11,6 +11,8 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Rocketbox Guide/
     assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Barbershop/
     assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Free/
+    assert_select "a[href='#{guide_path(guides(:barbershop))}'] figure.bg-teal-800"
+    assert_select "a[href='#{guide_path(guides(:language_school))}'] figure.bg-indigo-900"
     assert_select "nav[aria-label='Primary'] a[href='#{guides_path}']", text: "Guides"
     assert_select "nav[aria-label='Product'] a[href='#{guides_path}']", text: "Guides"
   end
