@@ -21,6 +21,13 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", articles_path(format: :md), text: /as markdown/
   end
 
+  test "index skips blob markdown covers that would 500 via image_tag/Propshaft" do
+    @article.update!(body: "![x](blob:http://localhost/aef335eb562a1da6957ce25a574b4aa1)\n\nBody")
+    get articles_url
+    assert_response :success
+    assert_select "##{dom_id(@article)} img", count: 0
+  end
+
   test "show renders summary source body without slug and polished markdown" do
     @article.update!(body: "## Plans\n\n1. Independent\n2. Team\n\nParagraph one.\n\nParagraph two.")
     get article_url(@article)

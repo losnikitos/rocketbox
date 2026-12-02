@@ -17,7 +17,7 @@ Production: `https://rocketbox.plus/app/articles.md`.
 
 ## UI
 
-Index cards (grid) show name, summary, topics, and a cover when the body has a Markdown image (`![…](url)`) or an attached image — first body image wins. Slugs stay out of the HTML UI (still in `.md` for agents). Show renders the body with `.rb-markdown` typography. Delete from index or show. Create / update / topic assign via console, ActiveAdmin topics, or import rake (no article edit form yet).
+Index cards (grid) show name, summary, topics, and a cover when the body has a remote Markdown image (`http(s):` / `//…`) or an attached image — first usable body image wins (`blob:`, `data:`, and site-relative paths are skipped so Propshaft never 500s the index). Slugs stay out of the HTML UI (still in `.md` for agents). Show renders the body with `.rb-markdown` typography. Delete from index or show. Create / update / topic assign via console, ActiveAdmin topics, or import rake (no article edit form yet).
 
 ## Key files
 
