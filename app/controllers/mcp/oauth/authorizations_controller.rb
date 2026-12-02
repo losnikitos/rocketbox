@@ -29,7 +29,7 @@ module Mcp
           scopes: @requested_scopes,
           resource: @resource
         )
-        redirect_to redirect_with_params(@redirect_uri, code:, state: params[:state]), allow_other_host: true
+        redirect_to_client(code:, state: params[:state])
       end
 
       private
@@ -53,10 +53,9 @@ module Mcp
         @application = McpOauthApplication.find_by(client_id: params[:client_id].to_s)
         return redirect_to root_path, alert: "Unknown OAuth client." unless @application
 
-        @redirect_uri = params[:redirect_uri].to_s
-        unless @application.allows_redirect_uri?(@redirect_uri)
-          return redirect_to root_path, alert: "redirect_uri is not registered for this client."
-        end
+        # Take the URI from the registered allowlist (not params) so redirects stay closed.
+        @redirect_uri = @application.redirect_uris.find { |uri| uri == params[:redirect_uri].to_s }
+        return redirect_to root_path, alert: "redirect_uri is not registered for this client." unless @redirect_uri
 
         if params[:response_type].to_s != "code"
           return redirect_to_client_error("unsupported_response_type", "Only response_type=code is supported")
@@ -80,21 +79,16 @@ module Mcp
         end
       end
 
-      def redirect_to_client_error(error, description)
-        redirect_to redirect_with_params(
-          @redirect_uri,
-          error:,
-          error_description: description,
-          state: params[:state]
-        ), allow_other_host: true
-      end
-
-      def redirect_with_params(uri, **values)
-        parsed = URI.parse(uri)
+      def redirect_to_client(**values)
+        parsed = URI.parse(@redirect_uri)
         query = Rack::Utils.parse_query(parsed.query)
         values.each { |k, v| query[k.to_s] = v if v.present? }
         parsed.query = query.to_query.presence
-        parsed.to_s
+        redirect_to parsed.to_s, allow_other_host: true
+      end
+
+      def redirect_to_client_error(error, description)
+        redirect_to_client(error:, error_description: description, state: params[:state])
       end
     end
   end
