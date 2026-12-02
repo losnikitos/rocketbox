@@ -22,7 +22,8 @@ module StudioScoped
         Current.user.update_column(:studio_vertical_slug, @vertical.slug)
       end
     rescue ActiveRecord::RecordNotFound
-      redirect_to studio_path, alert: "Unknown vertical."
+      # Literal path so default_url_options (:vertical) are not appended as ?vertical=.
+      redirect_to "/studio", alert: "Unknown vertical."
     end
 
     def current_vertical = @vertical
