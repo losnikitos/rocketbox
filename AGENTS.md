@@ -102,3 +102,6 @@ Studio articles (research markdown + attachments). Curl `/app/articles.md` and `
 ### [POST_FRAMES.md](./docs/POST_FRAMES.md)
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.
 
+### [MCP.md](./docs/MCP.md)
+Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Cursor and similar hosts authorize as admin, then use guide / media bank / post / scene tools.
+

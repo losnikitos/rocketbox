@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_095637) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_150704) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -262,6 +262,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_095637) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "url"], name: "index_links_on_user_id_and_url", unique: true
     t.index ["user_id"], name: "index_links_on_user_id"
+  end
+
+  create_table "mcp_access_tokens", force: :cascade do |t|
+    t.integer "mcp_oauth_application_id", null: false
+    t.integer "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "refresh_token_digest"
+    t.string "scopes", default: "", null: false
+    t.string "resource", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mcp_oauth_application_id"], name: "index_mcp_access_tokens_on_mcp_oauth_application_id"
+    t.index ["refresh_token_digest"], name: "index_mcp_access_tokens_on_refresh_token_digest", unique: true
+    t.index ["token_digest"], name: "index_mcp_access_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_mcp_access_tokens_on_user_id"
+  end
+
+  create_table "mcp_authorization_codes", force: :cascade do |t|
+    t.integer "mcp_oauth_application_id", null: false
+    t.integer "user_id", null: false
+    t.string "code_digest", null: false
+    t.string "redirect_uri", null: false
+    t.string "code_challenge", null: false
+    t.string "code_challenge_method", default: "S256", null: false
+    t.string "scopes", default: "", null: false
+    t.string "resource", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code_digest"], name: "index_mcp_authorization_codes_on_code_digest", unique: true
+    t.index ["mcp_oauth_application_id"], name: "index_mcp_authorization_codes_on_mcp_oauth_application_id"
+    t.index ["user_id"], name: "index_mcp_authorization_codes_on_user_id"
+  end
+
+  create_table "mcp_oauth_applications", force: :cascade do |t|
+    t.string "client_id", null: false
+    t.string "client_secret_digest"
+    t.string "name", default: "", null: false
+    t.json "redirect_uris", default: [], null: false
+    t.boolean "confidential", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_mcp_oauth_applications_on_client_id", unique: true
   end
 
   create_table "messages", force: :cascade do |t|
@@ -713,6 +759,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_095637) do
   add_foreign_key "library_media_tags", "library_media", on_delete: :cascade
   add_foreign_key "library_media_tags", "tags", on_delete: :cascade
   add_foreign_key "links", "users"
+  add_foreign_key "mcp_access_tokens", "mcp_oauth_applications"
+  add_foreign_key "mcp_access_tokens", "users"
+  add_foreign_key "mcp_authorization_codes", "mcp_oauth_applications"
+  add_foreign_key "mcp_authorization_codes", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "outgoing_messages", "users"
   add_foreign_key "post_frames", "posts"

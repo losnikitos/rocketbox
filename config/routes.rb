@@ -161,10 +161,30 @@ Rails.application.routes.draw do
     mount MissionControl::Jobs::Engine, at: "/jobs"
   end
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # OAuth authorization server for Studio MCP (Cursor etc. paste https://rocketbox.plus/mcp).
+  get ".well-known/oauth-authorization-server", to: "mcp/oauth/metadata#authorization_server"
+  get "oauth/authorize", to: "mcp/oauth/authorizations#new", as: :oauth_authorize
+  post "oauth/authorize", to: "mcp/oauth/authorizations#create"
+  post "oauth/token", to: "mcp/oauth/tokens#create"
+  post "oauth/register", to: "mcp/oauth/registrations#create"
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Studio MCP over Streamable HTTP. Built once at boot (routes load after autoloading is ready).
+  mcp_server = MCP::Server.new(
+    name: "rocketbox_studio",
+    title: "Rocketbox Studio",
+    version: "1.0.0",
+    instructions: "CRUD tools for Rocketbox Studio guides, media bank, posts, and scenes. Admin OAuth required.",
+    tools: McpTools::Registry.tools
+  )
+  mcp_transport = MCP::Server::Transports::StreamableHTTPTransport.new(
+    mcp_server,
+    stateless: true,
+    serve_subscriptions_listen: false,
+    token_verifier: McpTokenVerifier.new,
+    required_scopes: McpAuth.scopes_supported,
+    resource_metadata: McpAuth.resource_metadata,
+    allowed_origins: :any,
+    allowed_hosts: [ "rocketbox.plus", "dev.rocketbox.plus", "localhost", "127.0.0.1", "www.example.com" ]
+  )
+  mount mcp_transport => "/mcp"
 end
