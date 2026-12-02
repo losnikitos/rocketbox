@@ -93,6 +93,11 @@ module AppHelper
       Vertical.default
   end
 
+  # Other Studio verticals for the sidebar / hub switcher (path hubs, not ?vertical=).
+  def other_studio_verticals(current = studio_nav_vertical)
+    Vertical.all.reject { |vertical| vertical.slug == current&.slug }
+  end
+
   # [label, path, section, icon] rows of the sidebar's Business group, also listed in the command panel.
   def business_sections = [
     [ "WhatsApp", whatsapp_path, :whatsapp, "brands/whatsapp.svg" ],

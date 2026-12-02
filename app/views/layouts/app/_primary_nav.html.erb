@@ -139,14 +139,15 @@
             <%= heroicon "chevron-right", variant: :mini, options: { class: "ml-auto size-4 shrink-0 text-ink-400 group-open:rotate-90", "aria-hidden": true } %>
           </summary>
           <ul class="flex flex-col gap-0.5">
-            <li>
-              <%= link_to studio_path,
-                    class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
-                    aria: { selected: section == :studio && controller_name == "homes" } do %>
-                <%= heroicon "arrows-right-left", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
-                Switch vertical
-              <% end %>
-            </li>
+            <% other_studio_verticals(v).each do |other| %>
+              <li>
+                <%= link_to studio_vertical_path(other),
+                      class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900" do %>
+                  <%= heroicon "arrows-right-left", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
+                  Switch to <%= other.name %>
+                <% end %>
+              </li>
+            <% end %>
             <li>
               <%= link_to media_banks_path(v),
                     class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",

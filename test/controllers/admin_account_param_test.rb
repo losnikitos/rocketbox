@@ -80,4 +80,21 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     get post_url(v, post_row, view: "preview")
     assert_response :success
   end
+
+  test "Studio vertical switcher links to the other path hub without ?vertical=" do
+    sign_in_as(users(:admin_user))
+    schools = Vertical.find("language-schools")
+    shops = Vertical.find("barbershops")
+
+    get studio_vertical_url(schools)
+    assert_response :success
+    assert_select "nav[aria-label='Primary'] a[href=?]", studio_vertical_path(shops), text: /Switch to #{shops.name}/
+    assert_select "nav[aria-label='Primary'] a[href=?]", "/studio?vertical=#{schools.slug}", count: 0
+    assert_select "a[href=?]", studio_vertical_path(shops), text: "Switch to #{shops.name}"
+
+    get studio_vertical_url(shops)
+    assert_response :success
+    assert_select "nav[aria-label='Primary'] a[href=?]", studio_vertical_path(schools), text: /Switch to #{schools.name}/
+    assert_select "nav[aria-label='Primary'] a[href=?]", "/studio?vertical=#{shops.slug}", count: 0
+  end
 end
