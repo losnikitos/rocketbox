@@ -7,7 +7,7 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
     @admin = sign_in_as(users(:admin_user))
     @shop = Tag.find_or_create_by!(name: "01-demo-shop")
     @exterior = Tag.find_or_create_by!(name: "exterior")
-    @media = LibraryMedia.create!(kind: "photo", folder: folders(:bank), tags: [ @shop, @exterior ])
+    @media = LibraryMedia.create!(kind: "photo", folder: folders(:bank_barbershops), tags: [ @shop, @exterior ])
     @media.file.attach(io: StringIO.new("fakejpg"), filename: "shop.jpg", content_type: "image/jpeg")
   end
 
@@ -46,12 +46,12 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "upload create, update tags, and destroy" do
-    assert_difference -> { LibraryMedia.bank.count }, 1 do
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, 1 do
       post media_banks_url, params: {
         files: [ fixture_file_upload("logo.png", "image/png") ]
       }
     end
-    created = LibraryMedia.bank.order(:id).last
+    created = LibraryMedia.bank_for(Vertical.default).order(:id).last
     assert_redirected_to media_bank_path(created)
     assert_empty created.tags
 
@@ -65,17 +65,17 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_empty created.reload.tags
 
-    assert_difference -> { LibraryMedia.bank.count }, -1 do
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, -1 do
       delete media_bank_url(created)
     end
     assert_redirected_to media_banks_path
   end
 
   test "destroy from index responds with turbo stream without redirect" do
-    other = LibraryMedia.create!(kind: "photo", folder: folders(:bank), tags: [ @shop, @exterior ])
+    other = LibraryMedia.create!(kind: "photo", folder: folders(:bank_barbershops), tags: [ @shop, @exterior ])
     other.file.attach(io: StringIO.new("fakejpg"), filename: "other.jpg", content_type: "image/jpeg")
 
-    assert_difference -> { LibraryMedia.bank.count }, -1 do
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, -1 do
       delete media_bank_url(@media),
              headers: { "Accept" => "text/vnd.turbo-stream.html" }
     end
@@ -89,7 +89,7 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "destroy from index removes empty shop section via turbo stream" do
-    assert_difference -> { LibraryMedia.bank.count }, -1 do
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, -1 do
       delete media_bank_url(@media),
              headers: { "Accept" => "text/vnd.turbo-stream.html" }
     end
@@ -101,12 +101,12 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
 
   test "destroy from show continues to the next neighbour" do
     @media.update!(created_at: 1.day.ago)
-    older = LibraryMedia.create!(kind: "photo", folder: folders(:bank), created_at: 2.days.ago)
+    older = LibraryMedia.create!(kind: "photo", folder: folders(:bank_barbershops), created_at: 2.days.ago)
     older.file.attach(io: StringIO.new("fakejpg"), filename: "older.jpg", content_type: "image/jpeg")
-    newer = LibraryMedia.create!(kind: "photo", folder: folders(:bank), created_at: 1.hour.ago)
+    newer = LibraryMedia.create!(kind: "photo", folder: folders(:bank_barbershops), created_at: 1.hour.ago)
     newer.file.attach(io: StringIO.new("fakejpg"), filename: "newer.jpg", content_type: "image/jpeg")
     # Order is created_at desc: newer, @media, older — deleting @media continues to older (next).
-    assert_difference -> { LibraryMedia.bank.count }, -1 do
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, -1 do
       delete media_bank_url(@media), params: { continue: "1" }
     end
     assert_redirected_to media_bank_path(older)
@@ -116,8 +116,8 @@ class Accounts::MediaBanksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "destroy from show with no neighbours returns to index" do
-    LibraryMedia.bank.where.not(id: @media.id).find_each(&:destroy!)
-    assert_difference -> { LibraryMedia.bank.count }, -1 do
+    LibraryMedia.bank_for(Vertical.default).where.not(id: @media.id).find_each(&:destroy!)
+    assert_difference -> { LibraryMedia.bank_for(Vertical.default).count }, -1 do
       delete media_bank_url(@media), params: { continue: "1" }
     end
     assert_redirected_to media_banks_path

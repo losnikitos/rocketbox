@@ -78,8 +78,10 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "£14.95"
   end
 
-  test "studio drops ?account= on articles like media bank" do
-    get articles_url(account: @admin.id)
-    assert_redirected_to articles_url
+  test "studio articles live under /studio/:vertical without account" do
+    get articles_url(Vertical.default, account: @admin.id)
+    assert_response :success
+    assert_match %r{\A/studio/barbershops/articles}, path
   end
 end
+

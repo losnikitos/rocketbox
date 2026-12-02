@@ -7,7 +7,7 @@ Studio Posts ([PRESET.md](./PRESET.md)) need one generated still per selected gu
 Same path plus `.md`. No auth; `account` does not matter. Example:
 
 ```bash
-curl -s "https://dev.rocketbox.plus/app/posts/2.md"
+curl -s "https://dev.rocketbox.plus/studio/barbershops/posts/2.md"
 ```
 
 Use `http://localhost:3003` when the tunnel is down. The page is [`show.md.erb`](/app/views/accounts/posts/show.md.erb).

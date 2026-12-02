@@ -22,12 +22,28 @@ module McpTools
       end
 
       def with_admin(server_context)
-        require_admin!(server_context)
-        yield
+        user = require_admin!(server_context)
+        yield user
       rescue ActiveRecord::RecordNotFound
         tool_error("Not found")
       rescue ArgumentError, ActiveRecord::RecordInvalid => e
         tool_error(e.message)
+      end
+
+      # Session vertical (User#studio_vertical_slug via set_vertical), optional per-call override.
+      def resolve_vertical!(user, vertical_slug = nil)
+        slug = vertical_slug.presence || user.studio_vertical_slug.presence
+        raise ArgumentError, "No vertical set. Call set_vertical with slug barbershops or language-schools (or pass vertical=)." if slug.blank?
+
+        Vertical.find(slug)
+      end
+
+      def vertical_property
+        { type: "string", description: "Optional vertical slug override; defaults to session vertical from set_vertical" }
+      end
+
+      def studio_url(*parts)
+        "#{McpAuth.base_url}/studio/#{parts.join('/')}"
       end
 
       def blob_url(attachment)

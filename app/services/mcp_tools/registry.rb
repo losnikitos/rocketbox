@@ -6,6 +6,9 @@ module McpTools
 
     def tools
       [
+        Verticals::List,
+        Verticals::Get,
+        Verticals::Set,
         Guides::List,
         Guides::Get,
         GuideChapters::List,

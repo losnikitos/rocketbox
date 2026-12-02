@@ -10,19 +10,21 @@
 <% else %>
   <div class="space-y-10">
     <% @topics.each do |topic| %>
-      <% next if topic.articles.empty? %>
+      <% topic_articles = topic.articles.select { it.vertical_slug == @vertical.slug }.sort_by(&:name) %>
+      <% next if topic_articles.empty? %>
       <section aria-labelledby="<%= dom_id(topic) %>">
         <h2 id="<%= dom_id(topic) %>" class="mb-4 flex flex-wrap items-center gap-2 font-manrope text-lg font-bold tracking-tight text-ink-900">
           <%= render "accounts/article_topics/topic", topic: topic %>
-          <span class="text-sm font-medium text-ink-400"><%= topic.articles.size %></span>
+          <span class="text-sm font-medium text-ink-400"><%= topic_articles.size %></span>
         </h2>
         <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <% topic.articles.sort_by(&:name).each do |article| %>
+          <% topic_articles.each do |article| %>
             <%= render "accounts/articles/article_card", article: article %>
           <% end %>
         </ul>
       </section>
     <% end %>
+
 
     <% if @untagged.any? %>
       <section aria-labelledby="articles-untagged">

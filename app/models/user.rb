@@ -36,6 +36,11 @@ class User < ApplicationRecord
 
   validates :email, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_nil: true
   validates :role, inclusion: { in: ROLES }
+  validates :studio_vertical_slug, inclusion: { in: Vertical::SLUGS }, allow_nil: true
+
+  def studio_vertical
+    Vertical.find_by_slug(studio_vertical_slug) || Vertical.default
+  end
 
   normalizes :email, with: -> { _1.strip.downcase.presence }
   normalizes :whatsapp_phone, with: ->(phone) { phone.to_s.gsub(/\D/, "").presence }

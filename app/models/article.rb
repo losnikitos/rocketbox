@@ -19,19 +19,23 @@ class Article < ApplicationRecord
   # site-relative paths, and image_tag would raise Propshaft::MissingAssetError on those.
   REMOTE_COVER_URL = %r{\A(?:https?:)?//}i
 
-  friendly_id :name, use: %i[finders slugged]
+  friendly_id :name, use: %i[finders slugged scoped], scope: :vertical_slug
 
   has_and_belongs_to_many :topics, class_name: "ArticleTopic"
   has_many_attached :images
   has_one_attached :original
 
   validates :name, presence: true
+  validates :vertical_slug, inclusion: { in: Vertical::SLUGS }
   validates :source_url, format: { with: %r{\Ahttps?://\S+\z}i, message: "must start with http:// or https://" },
     allow_blank: true
 
   normalizes :source_url, with: ->(url) { url&.strip.presence }
 
   scope :ordered, -> { order(:name) }
+  scope :for_vertical, ->(slug) { where(vertical_slug: slug.to_s) }
+
+  def vertical = Vertical.find(vertical_slug)
 
   def to_param = slug
 

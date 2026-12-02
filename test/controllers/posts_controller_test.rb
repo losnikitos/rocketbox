@@ -107,7 +107,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "update saves source and ordered rules" do
-    media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+    media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
     patch post_url(@post), params: {
       post: { preset_slug: "guide-promo", source: media.id.to_s, rules: [ 12, 10 ] }
     }
@@ -118,7 +118,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create and destroy" do
-    media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+    media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
     assert_difference -> { Post.count }, 1 do
       post posts_url, params: {
         post: { preset_slug: "guide-promo", source: media.id.to_s, rules: [ 12 ] }
@@ -170,7 +170,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   private
 
     def bank_media!
-      media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+      media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
       media.file.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "logo.png", content_type: "image/png")
       media
     end

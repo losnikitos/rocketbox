@@ -55,7 +55,7 @@ class PostTest < ActiveSupport::TestCase
     post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ])
     attach_frame!(post, position: 1, rule_number: 10)
     post.renders.create!(status: :pending)
-    media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+    media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
 
     post.update!(source: media.id.to_s)
     assert_equal 0, post.frames.reload.count
@@ -63,7 +63,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "source_media looks up the bank item by id" do
-    media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+    media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
     post = Post.new(preset_slug: "guide-promo", source: media.id.to_s, rules: [])
     assert_equal media, post.source_media
     assert_nil Post.new(preset_slug: "guide-promo", source: "", rules: []).source_media

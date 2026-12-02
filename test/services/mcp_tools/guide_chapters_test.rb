@@ -10,6 +10,7 @@ class McpToolsGuideChaptersTest < ActiveSupport::TestCase
   end
 
   test "create update and list guide chapters" do
+    McpTools::Verticals::Set.call(slug: "barbershops", server_context: @context)
     create = McpTools::GuideChapters::Create.call(
       title: "Lighting",
       guide_slug: "barbershop",

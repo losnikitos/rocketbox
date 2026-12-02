@@ -10,10 +10,12 @@ Studio index of research / reference articles, grouped by topic. HTML needs admi
 _(No articles.)_
 <% else %>
 <% @topics.each do |topic| %>
-<% next if topic.articles.empty? %>
+<% topic_articles = topic.articles.select { it.vertical_slug == @vertical.slug }.sort_by(&:name) %>
+<% next if topic_articles.empty? %>
 ## <%= topic.name %>
 
-<% topic.articles.sort_by(&:name).each do |article| %>
+<% topic_articles.each do |article| %>
+
 ### <%= article.name %>
 
 - Slug: `<%= article.slug %>`

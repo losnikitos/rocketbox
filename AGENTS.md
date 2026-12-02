@@ -94,14 +94,14 @@ How AI models get their £ / ££ / £££ price band: per-image and per-second 
 Heroicons: `heroicon "name"` — no variant or size unless needed.
 
 ### [PRESET.md](./docs/PRESET.md)
-Admin Studio: media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: browse at `/app/guides` (read-only outline); curl `/guides/:slug.md` for the full handbook (chapters, rules, image prompts) without login; edit via rails runner / ActiveAdmin / agents.
+Admin Studio under `/studio/:vertical` (barbershops, language-schools): media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: browse at `/studio/:vertical/guides` (read-only outline); curl `/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
 
 ### [ARTICLES.md](./docs/ARTICLES.md)
-Studio articles (research markdown + attachments). Curl `/app/articles.md` and `/app/articles/:slug.md` without login.
+Studio articles (research markdown + attachments). Curl `/studio/:vertical/articles.md` and `/studio/:vertical/articles/:slug.md` without login.
 
 ### [POST_FRAMES.md](./docs/POST_FRAMES.md)
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.
 
 ### [MCP.md](./docs/MCP.md)
-Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Cursor and similar hosts authorize as admin, then use guide / media bank / post / scene tools.
+Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Call `set_vertical` once per session; tools scope to that vertical (optional `vertical=` override).
 

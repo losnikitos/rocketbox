@@ -12,6 +12,16 @@ bank:
   name: Bank
   slug: bank
   color: slate
+bank_barbershops:
+  name: Barbershops
+  slug: barbershops
+  parent: bank
+  color: slate
+bank_language_schools:
+  name: Language schools
+  slug: language-schools
+  parent: bank
+  color: slate
 <% %w[business_card interior exterior logo customer misc working].each do |key| %>
 <%= key %>:
   name: <%= key.humanize %>

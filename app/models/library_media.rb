@@ -40,17 +40,21 @@ class LibraryMedia < ApplicationRecord
     ids.empty? ? all : where(id: LibraryMedia.unscoped.joins(:tags).where(tags: { id: ids }).group(:id).having("COUNT(*) = ?", ids.size).select(:id))
   end
 
-  # Studio media bank (Folder.bank), no owning account — /app/media_bank.
+  # Studio media bank under Folder.bank (all verticals) or one vertical's subfolder.
   scope :bank, -> { where(user_id: nil, folder_id: Folder.bank.tree_ids) }
+  scope :bank_for, ->(vertical) {
+    slug = vertical.respond_to?(:slug) ? vertical.slug : vertical.to_s
+    where(user_id: nil, folder_id: Vertical.find(slug).bank_folder_ids)
+  }
 
   # Media whose file is `type` ("image" or "video"); all media when nil.
   scope :of_type, ->(type) { type ? joins(file_attachment: :blob).where("active_storage_blobs.content_type LIKE ?", "#{type}/%") : all }
 
   # Idempotent bank import from a directory of images (+ optional manifest.json of shops).
   # Tags each file with barbershop, storefront, and the shop slug from the filename/manifest.
-  def self.seed_bank_from!(dir)
+  def self.seed_bank_from!(dir, vertical_slug: Vertical::DEFAULT_SLUG)
     dir = Pathname(dir)
-    bank = Folder.bank
+    bank = Vertical.find(vertical_slug).bank_folder
     base_tags = %w[barbershop storefront].map { Tag.find_or_create_by!(name: it) }
     shops = if (manifest = dir.join("manifest.json")).file?
       JSON.parse(manifest.read).index_by { it.fetch("slug") }

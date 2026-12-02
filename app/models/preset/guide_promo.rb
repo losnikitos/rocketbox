@@ -3,7 +3,7 @@
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
 # Stickers (ActiveAdmin PostSticker): confused 0.5s → idea+card 2s; character on CTA.
-# Tune motion at /app/presets/guide-promo (localStorage authoring UI → JSON handoff).
+# Tune motion at /studio/:vertical/presets/guide-promo (localStorage authoring UI → JSON handoff).
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
   NAME = "Guide promo"

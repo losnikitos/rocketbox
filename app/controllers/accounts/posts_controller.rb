@@ -2,17 +2,16 @@
 
 module Accounts
   class PostsController < ApplicationController
-    layout "app"
+    include StudioScoped
 
-    before_action :authenticate_admin!
     # Post Markdown is public for coding agents (see docs/POST_FRAMES.md).
     skip_before_action :authenticate, :authenticate_admin!, if: :markdown?
     before_action :set_post, only: %i[show edit update destroy canvas render_video]
     before_action :set_scene, only: %i[canvas]
 
     def index
-      Post.ensure_defaults!
-      @posts = Post.includes(frames: { file_attachment: :blob }).order(created_at: :desc)
+      Post.ensure_defaults!(@vertical.slug)
+      @posts = Post.for_vertical(@vertical.slug).includes(frames: { file_attachment: :blob }).order(created_at: :desc)
     end
 
     def show
@@ -32,12 +31,12 @@ module Accounts
 
     def new
       preset = Preset.find(params[:preset].presence || Preset::GuidePromo::SLUG)
-      @post = Post.new(preset.default_post_attrs)
+      @post = Post.new(preset.default_post_attrs.merge(vertical_slug: @vertical.slug))
       @preset = preset
     end
 
     def create
-      @post = Post.new(post_params)
+      @post = Post.new(post_params.merge(vertical_slug: @vertical.slug))
       @post.rules = normalize_rules(@post.rules)
       @preset = @post.preset rescue Preset::GuidePromo.new
       if @post.save
@@ -85,7 +84,7 @@ module Accounts
     private
 
       def set_post
-        @post = Post.find(params[:id])
+        @post = Post.for_vertical(@vertical.slug).find(params[:id])
         @preset = @post.preset
       end
 
@@ -97,12 +96,10 @@ module Accounts
         end
       end
 
-      # The action is checked here: `only:` beside `if:` on a skip would skip for every show.
       def markdown?
         action_name == "show" && request.format.md?
       end
 
-      # Frames is the default show; Preview is `?view=preview` (keeps `?scene=`).
       def preview_view?
         params[:view] == "preview"
       end

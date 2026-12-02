@@ -19,7 +19,7 @@ class PostRenderJobTest < ActiveJob::TestCase
   end
 
   test "uploaded video transition uses the file when present and still succeeds" do
-    media = LibraryMedia.create!(kind: "photo", folder: Folder.bank, user: nil)
+    media = LibraryMedia.create!(kind: "photo", folder: Vertical.default.bank_folder, user: nil)
     media.file.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "logo.png", content_type: "image/png")
 
     post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])

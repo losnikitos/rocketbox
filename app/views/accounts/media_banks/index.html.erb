@@ -18,7 +18,7 @@
 <nav aria-label="Tags" class="mb-6 flex flex-wrap items-center gap-2">
   <%= link_to media_banks_path,
         class: "rounded-lg px-2.5 py-1 text-sm font-medium #{@tag ? "text-ink-500 hover:bg-ink-900/5 hover:text-ink-900" : "bg-ink-900/5 text-ink-900"}" do %>
-    All <span class="tabular-nums text-ink-400">(<%= LibraryMedia.bank.count %>)</span>
+    All <span class="tabular-nums text-ink-400">(<%= LibraryMedia.bank_for(@vertical).count %>)</span>
   <% end %>
   <% @tags.each do |tag| %>
     <% count = @tag_counts[tag.id] %>

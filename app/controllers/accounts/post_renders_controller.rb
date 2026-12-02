@@ -2,10 +2,10 @@
 
 module Accounts
   class PostRendersController < ApplicationController
-    before_action :authenticate_admin!
+    include StudioScoped
 
     def show
-      render_row = PostRender.find(params[:id])
+      render_row = PostRender.joins(:post).merge(Post.for_vertical(@vertical.slug)).find(params[:id])
       return head :not_found unless render_row.done? && render_row.file.attached?
 
       redirect_to rails_blob_path(render_row.file, disposition: "attachment")

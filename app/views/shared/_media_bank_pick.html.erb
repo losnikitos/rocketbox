@@ -1,6 +1,7 @@
 <%# locals: (name:, selected:, label: "Source image") %>
 <%# Media bank image dropdown. Value is the LibraryMedia bank id. %>
-<% items = LibraryMedia.bank.with_attached_file.includes(:tags).order(created_at: :desc).to_a %>
+<% items = LibraryMedia.bank_for(local_assigns[:vertical] || @vertical).with_attached_file.includes(:tags).order(created_at: :desc).to_a %>
+
 <% selected_id = selected.to_s.presence %>
 <% selected_media = items.find { it.id.to_s == selected_id } %>
 <% value = selected_media&.id.to_s %>
