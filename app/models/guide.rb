@@ -23,8 +23,12 @@ class Guide < ApplicationRecord
 
   validates :title, presence: true
   validates :access, inclusion: { in: ACCESS }
+  validates :vertical_slug, inclusion: { in: Vertical::SLUGS }
 
   scope :published, -> { where(published: true) }
+  scope :for_vertical, ->(slug) { where(vertical_slug: slug.to_s) }
+
+  def vertical = Vertical.find(vertical_slug)
 
   def free? = access == "free"
   def members? = access == "members"

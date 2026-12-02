@@ -9,7 +9,7 @@
   <span class="text-sm text-ink-400">/</span>
   <%= link_to @guide.title, studio_guide_path(@guide), class: "text-sm text-ink-600 hover:text-ink-900" %>
   <span class="text-sm text-ink-400">/</span>
-  <%= link_to @chapter.title, studio_guide_chapter_path(@guide, @chapter), class: "text-sm text-ink-600 hover:text-ink-900" %>
+  <%= link_to @chapter.title, chapter_studio_guide_path(@guide, @chapter), class: "text-sm text-ink-600 hover:text-ink-900" %>
   <span class="text-sm text-ink-400">/</span>
   <span class="text-sm text-ink-700" aria-current="page"><%= @rule.label %></span>
 <% end %>
@@ -29,6 +29,6 @@
           rule: @rule,
           chapter: @chapter,
           guide: @guide,
-          rule_href: studio_guide_chapter_rule_path(@guide, @chapter, @rule.number) %>
+          rule_href: chapter_rule_studio_guide_path(@guide, @chapter, @rule.number) %>
   </div>
 <% end %>

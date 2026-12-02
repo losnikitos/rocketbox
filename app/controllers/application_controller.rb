@@ -34,14 +34,15 @@ class ApplicationController < ActionController::Base
     def authenticate
       return if allow_public_access?
 
-      redirect_to sign_in_path unless Current.session
+      # Literal path so Studio :vertical default_url_options are not appended as a query.
+      redirect_to "/sign_in" unless Current.session
     end
 
     # Admins always carry the viewed business in /app URLs so links are shareable.
-    # Studio (Posts, Media bank, Articles, Guides, Presets) is global — session holds the account; no ?account=.
+    # Studio lives under /studio/:vertical — no ?account=; vertical comes from the path (and cookie).
     STUDIO_CONTROLLERS = %w[
       posts media_banks articles guides guide_chapters guide_rules presets
-      post_renders post_transitions
+      post_renders post_transitions homes verticals
     ].freeze
 
     def admin_in_app?
@@ -49,27 +50,23 @@ class ApplicationController < ActionController::Base
     end
 
     def studio?
-      STUDIO_CONTROLLERS.include?(controller_name)
+      request.path.start_with?("/studio") || STUDIO_CONTROLLERS.include?(controller_name)
     end
 
     def default_url_options
-      return super unless admin_in_app?
-      return super if studio?
+      opts = super
+      if studio? && params[:vertical].present?
+        opts = opts.merge(vertical: params[:vertical])
+      end
+      return opts unless admin_in_app?
+      return opts if studio?
 
-      super.merge(account: Current.account.id)
+      opts.merge(account: Current.account.id)
     end
 
     def require_account_param
+      return if studio?
       return unless admin_in_app? && request.get?
-
-      if studio?
-        return if params[:account].blank?
-
-        # Consume ?account= into the session (set_current_account), then drop it from the URL.
-        query = request.query_parameters.except("account")
-        redirect_to query.any? ? "#{request.path}?#{query.to_query}" : request.path
-        return
-      end
 
       return if params[:account].to_s == Current.account.id.to_s
 
@@ -78,7 +75,10 @@ class ApplicationController < ActionController::Base
 
     # Active Admin (config.authentication_method / current_user_method)
     def authenticate_admin!
-      redirect_to root_path, alert: "You do not have access to the admin." unless Current.user&.admin?
+      return if Current.user&.admin?
+
+      # Literal path so Studio default_url_options (:vertical) are not appended as ?vertical=.
+      redirect_to "/", alert: "You do not have access to the admin."
     end
 
     def current_admin_user

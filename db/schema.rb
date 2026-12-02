@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_164554) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -75,7 +75,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
     t.string "source_url"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["slug"], name: "index_articles_on_slug", unique: true
+    t.string "vertical_slug", default: "barbershops", null: false
+    t.index ["slug"], name: "index_articles_on_slug"
+    t.index ["vertical_slug", "slug"], name: "index_articles_on_vertical_slug_and_slug", unique: true
   end
 
   create_table "chats", force: :cascade do |t|
@@ -197,7 +199,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
     t.text "promo", default: "", null: false
     t.string "access", default: "free", null: false
     t.string "cover_color", default: "teal", null: false
+    t.string "vertical_slug", default: "barbershops", null: false
     t.index ["slug"], name: "index_guides_on_slug", unique: true
+    t.index ["vertical_slug"], name: "index_guides_on_vertical_slug"
   end
 
   create_table "incoming_messages", force: :cascade do |t|
@@ -390,7 +394,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
     t.json "rules", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "vertical_slug", default: "barbershops", null: false
     t.index ["preset_slug"], name: "index_posts_on_preset_slug"
+    t.index ["vertical_slug"], name: "index_posts_on_vertical_slug"
   end
 
   create_table "prompts", force: :cascade do |t|
@@ -679,7 +685,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
     t.string "password_digest"
     t.string "whatsapp_link_code"
     t.json "fresha_calendar"
+    t.string "studio_vertical_slug"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["studio_vertical_slug"], name: "index_users_on_studio_vertical_slug"
     t.index ["whatsapp_link_code"], name: "index_users_on_whatsapp_link_code", unique: true
     t.index ["whatsapp_phone"], name: "index_users_on_whatsapp_phone"
   end

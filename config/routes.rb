@@ -64,26 +64,6 @@ Rails.application.routes.draw do
       resources :layers, only: %i[index show] do
         get :canvas, on: :member
       end
-      resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
-      resources :articles, only: %i[index show destroy], param: :slug
-      resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
-        resources :chapters, only: :show, param: :slug, controller: "guide_chapters" do
-          resources :rules, only: :show, param: :number, controller: "guide_rules"
-        end
-      end
-      resources :posts do
-        member do
-          get :canvas
-          post :render, action: :render_video
-        end
-        resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
-      end
-      resources :presets, only: :show, param: :slug do
-        member do
-          get "stickers/:sticker", action: :sticker, as: :sticker
-        end
-      end
-      resources :post_renders, only: :show
 
       resources :transformations, only: %i[show update] do
         get "originals/:kind", action: :original, on: :collection, as: :original
@@ -141,6 +121,33 @@ Rails.application.routes.draw do
     end
   end
 
+  # Admin Studio — scoped by vertical (/studio/barbershops/..., /studio/language-schools/...).
+  get "studio", to: "studio/homes#show", as: :studio
+  get "studio/:vertical", to: "studio/verticals#show", as: :studio_vertical,
+    constraints: { vertical: Regexp.union(Vertical::SLUGS) }
+
+  scope path: "studio/:vertical", module: :accounts, constraints: { vertical: Regexp.union(Vertical::SLUGS) } do
+    resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
+    resources :articles, only: %i[index show destroy], param: :slug
+    resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
+      get ":chapter_slug", to: "guide_chapters#show", as: :chapter, on: :member
+      get ":chapter_slug/rules/:number", to: "guide_rules#show", as: :chapter_rule, on: :member
+    end
+    resources :posts do
+      member do
+        get :canvas
+        post :render, action: :render_video
+      end
+      resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
+    end
+    resources :presets, only: :show, param: :slug do
+      member do
+        get "stickers/:sticker", action: :sticker, as: :sticker
+      end
+    end
+    resources :post_renders, only: :show
+  end
+
   post "stripe/webhook", to: "stripe_webhooks#create"
   post "telegram/webhook", to: "telegram_webhooks#create"
   get  "whatsapp/webhook", to: "whatsapp_webhooks#show"
@@ -173,7 +180,7 @@ Rails.application.routes.draw do
     name: "rocketbox_studio",
     title: "Rocketbox Studio",
     version: "1.0.0",
-    instructions: "CRUD tools for Rocketbox Studio guides, media bank, posts, and scenes. Admin OAuth required.",
+    instructions: "CRUD tools for Rocketbox Studio guides, media bank, posts, and scenes, scoped by vertical. Call set_vertical (barbershops or language-schools) once per session; optional vertical= overrides a call. Admin OAuth required.",
     tools: McpTools::Registry.tools
   )
   mcp_transport = MCP::Server::Transports::StreamableHTTPTransport.new(

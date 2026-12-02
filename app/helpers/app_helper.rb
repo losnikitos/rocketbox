@@ -69,6 +69,8 @@ module AppHelper
       [ :posts, "Posts", [] ]
     when "accounts/presets"
       [ :presets, @preset&.name || "Presets", [] ]
+    when "studio/homes", "studio/verticals"
+      [ :studio, @vertical&.name || "Studio", [] ]
     when "accounts/workflows"
       [ :workflows, "Workflows", [] ]
     else
@@ -77,10 +79,18 @@ module AppHelper
   end
 
   # Top-level folders in the sidebar and command panel. Non-admins see Inbox and its subfolders.
-  # Bank is Studio-only (/app/media_bank), not a library root.
+  # Bank is Studio-only (/studio/:vertical/media_bank), not a library root.
   def sidebar_roots
     roots = Folder.roots.where.not(slug: "bank").ordered.includes(:children)
     Current.user&.admin? ? roots : roots.where(slug: "inbox")
+  end
+
+  # Last / current Studio vertical for nav links from /app or /studio.
+  def studio_nav_vertical
+    @vertical ||
+      Vertical.find_by_slug(Current.user&.studio_vertical_slug) ||
+      Vertical.find_by_slug(cookies.signed[StudioScoped::COOKIE]) ||
+      Vertical.default
   end
 
   # [label, path, section, icon] rows of the sidebar's Business group, also listed in the command panel.

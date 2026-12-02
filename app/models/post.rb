@@ -9,11 +9,16 @@ class Post < ApplicationRecord
   has_many :transitions, -> { order(:position) }, class_name: "PostTransition", dependent: :destroy, inverse_of: :post
 
   validates :preset_slug, presence: true
+  validates :vertical_slug, inclusion: { in: Vertical::SLUGS }
   validate :preset_exists
+
+  scope :for_vertical, ->(slug) { where(vertical_slug: slug.to_s) }
 
   after_update :wipe_frames_for_new_source!, if: :saved_change_to_source?
   after_update :sync_frames_to_rules!, if: :saved_change_to_rules?
   after_update :invalidate_renders!, if: -> { saved_change_to_source? || saved_change_to_rules? }
+
+  def vertical = Vertical.find(vertical_slug)
 
   def preset = Preset.find(preset_slug)
 
@@ -35,16 +40,17 @@ class Post < ApplicationRecord
   # Studio Media bank item chosen as v0 (`posts.source` stores its id).
   def source_media
     id = source.to_s.presence or return
-    LibraryMedia.bank.find_by(id:)
+    LibraryMedia.bank_for(vertical_slug).find_by(id:)
   end
 
   def invalidate_renders!
     renders.destroy_all
   end
 
-  def self.ensure_defaults!
+  def self.ensure_defaults!(vertical_slug = Vertical::DEFAULT_SLUG)
     Preset.all.each do |preset|
-      find_by(preset_slug: preset.slug) || create!(preset.default_post_attrs)
+      for_vertical(vertical_slug).find_by(preset_slug: preset.slug) ||
+        create!(preset.default_post_attrs.merge(vertical_slug: vertical_slug.to_s))
     end
   end
 

@@ -4,9 +4,8 @@ module Accounts
   # One-off Studio authoring for coded preset motion (no ActiveRecord).
   # guide-promo: timeline + JSON export for handoff to hardcode later.
   class PresetsController < ApplicationController
-    layout "app"
+    include StudioScoped
 
-    before_action :authenticate_admin!
     before_action :set_preset
 
     # Absolute paths — avoid Brakeman File Access on send_file(model…).

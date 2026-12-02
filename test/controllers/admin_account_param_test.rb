@@ -44,40 +44,40 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", reviews_path
   end
 
-  test "Studio Posts Media bank Articles Guides and Presets omit account from the URL" do
-    admin = sign_in_as(users(:admin_user))
+  test "Studio lives under /studio/:vertical without account in the path" do
+    sign_in_as(users(:admin_user))
     customer = users(:lazaro_nixon)
-    Post.ensure_defaults!
-    post_row = Post.find_by!(preset_slug: "guide-promo")
+    v = Vertical.default
+    Post.ensure_defaults!(v.slug)
+    post_row = Post.for_vertical(v.slug).find_by!(preset_slug: "guide-promo")
 
-    get posts_url
+    get posts_url(v)
     assert_response :success
+    assert_match %r{\A/studio/#{v.slug}/}, path
     assert_nil request.params[:account]
-    assert_select "nav[aria-label='Primary'] a[href=?]", posts_path
-    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path
-    assert_select "nav[aria-label='Primary'] a[href=?]", articles_path
-    assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path
-    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path("guide-promo")
+    assert_select "nav[aria-label='Primary'] a[href=?]", posts_path(v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", articles_path(v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path(v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path(v, "guide-promo")
 
-    get posts_url(account: customer.id)
-    assert_redirected_to posts_url
-    follow_redirect!
+    get posts_url(v, account: customer.id)
     assert_response :success
-    assert_select "select#account_user_id option[selected][value=?]", customer.id.to_s
+    assert_match %r{\A/studio/#{v.slug}/posts}, path
 
-    get media_banks_url(account: admin.id, tag_id: 1)
-    assert_redirected_to media_banks_url(tag_id: 1)
+    get media_banks_url(v, tag_id: 1)
+    assert_response :success
 
-    get articles_url(account: admin.id)
-    assert_redirected_to articles_url
+    get articles_url(v)
+    assert_response :success
 
-    get studio_guides_url(account: admin.id)
-    assert_redirected_to studio_guides_url
+    get studio_guides_url(v)
+    assert_response :success
 
-    get preset_url("guide-promo", account: admin.id)
-    assert_redirected_to preset_url("guide-promo")
+    get preset_url(v, "guide-promo")
+    assert_response :success
 
-    get post_url(post_row, account: admin.id, view: "preview")
-    assert_redirected_to post_url(post_row, view: "preview")
+    get post_url(v, post_row, view: "preview")
+    assert_response :success
   end
 end

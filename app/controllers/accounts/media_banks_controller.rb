@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 module Accounts
-  # Shared reference photos (Folder.bank) for Studio — browse, filter, upload, tag, delete.
+  # Shared reference photos for one Studio vertical — browse, filter, upload, tag, delete.
   # Posts pick items by id via the source dropdown.
   class MediaBanksController < ApplicationController
-    layout "app"
+    include StudioScoped
 
-    before_action :authenticate_admin!
     before_action :set_media, only: %i[show update destroy]
 
     # Tags that classify the shot, not the business (shop slug).
@@ -14,16 +13,16 @@ module Accounts
 
     def index
       @tag = Tag.find_by(id: params[:tag_id]) if params[:tag_id].present?
-      media = LibraryMedia.bank.with_attached_file.includes(:tags).order(created_at: :desc)
+      media = bank_scope.with_attached_file.includes(:tags).order(created_at: :desc)
       media = media.tagged_all([ @tag.id ]) if @tag
       @items = media.to_a
       @groups = @items.group_by { bank_business_label(it) }.sort_by(&:first)
-      @tag_counts = Tag.joins(:library_media).merge(LibraryMedia.bank).group(:id).count
+      @tag_counts = Tag.joins(:library_media).merge(bank_scope).group(:id).count
       @tags = Tag.ordered.select { @tag_counts[it.id] }
     end
 
     def show
-      siblings = LibraryMedia.bank.with_attached_file.includes(:tags).order(created_at: :desc).to_a
+      siblings = bank_scope.with_attached_file.includes(:tags).order(created_at: :desc).to_a
       i = siblings.index(@media)
       @prev = siblings[i - 1] if i&.positive?
       @next = siblings[i + 1] if i && i < siblings.size - 1
@@ -36,7 +35,7 @@ module Accounts
       end
 
       created = files.map do |file|
-        LibraryMedia.create!(kind: "photo", folder: Folder.bank).tap { it.file.attach(file) }
+        LibraryMedia.create!(kind: "photo", folder: @vertical.bank_folder).tap { it.file.attach(file) }
       end
       path = created.one? ? media_bank_path(created.first) : media_banks_path(tag_id: params[:tag_id].presence)
       redirect_to path, notice: "Uploaded #{created.size} #{'image'.pluralize(created.size)}."
@@ -52,7 +51,7 @@ module Accounts
     end
 
     def destroy
-      siblings = LibraryMedia.bank.order(created_at: :desc).to_a
+      siblings = bank_scope.order(created_at: :desc).to_a
       i = siblings.index(@media)
       neighbour = i && (siblings[i + 1] || (i.positive? ? siblings[i - 1] : nil))
 
@@ -61,14 +60,12 @@ module Accounts
       remaining = bank_group_remaining(@media, label:)
 
       @media.destroy!
-      # Show-page delete (Del key / header) continues to the next/prev item so the URL updates.
       if params[:continue].present?
         path = neighbour ? media_bank_path(neighbour) : media_banks_path
         redirect_to path, notice: "Deleted."
         return
       end
 
-      # Index delete: remove the tile in place so Turbo does not navigate (and jump to top).
       respond_to do |format|
         format.turbo_stream do
           streams = [ turbo_stream.remove(@media) ]
@@ -85,8 +82,10 @@ module Accounts
 
     private
 
+      def bank_scope = LibraryMedia.bank_for(@vertical)
+
       def set_media
-        @media = LibraryMedia.bank.with_attached_file.includes(:tags).find(params[:id])
+        @media = bank_scope.with_attached_file.includes(:tags).find(params[:id])
       end
 
       def bank_business_label(media)
@@ -98,10 +97,9 @@ module Accounts
       def bank_business_slug(label) = label.parameterize
       helper_method :bank_business_slug
 
-      # How many bank items share this shop group on the current index filter (after this delete).
       def bank_group_remaining(media, label:)
         tag = Tag.find_by(id: params[:tag_id]) if params[:tag_id].present?
-        scope = LibraryMedia.bank.includes(:tags)
+        scope = bank_scope.includes(:tags)
         scope = scope.tagged_all([ tag.id ]) if tag
         scope.where.not(id: media.id).count { bank_business_label(it) == label }
       end

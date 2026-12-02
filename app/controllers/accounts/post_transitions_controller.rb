@@ -3,9 +3,8 @@
 module Accounts
   # Upload / clear the video for one Studio Post transition scene.
   class PostTransitionsController < ApplicationController
-    layout "app"
+    include StudioScoped
 
-    before_action :authenticate_admin!
     before_action :set_post
 
     def update
@@ -32,7 +31,7 @@ module Accounts
     private
 
       def set_post
-        @post = Post.find(params[:post_id])
+        @post = Post.for_vertical(@vertical.slug).find(params[:post_id])
       end
 
       def preview_path(scene: params[:scene])

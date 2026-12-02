@@ -13,13 +13,15 @@ module McpTools
         slug: chapter.slug,
         lede: chapter.lede,
         position: chapter.position,
-        studio_url: "#{McpAuth.base_url}/app/guides/#{chapter.guide.slug}/chapters/#{chapter.slug}"
+        vertical: chapter.guide.vertical_slug,
+        studio_url: Base.studio_url(chapter.guide.vertical_slug, "guides", chapter.guide.slug, chapter.slug)
       }
     end
 
-    def find_guide!(guide_id:, guide_slug:)
-      return Guide.friendly.find(guide_slug) if guide_slug.present?
-      return Guide.find(guide_id) if guide_id.present?
+    def find_guide!(guide_id:, guide_slug:, vertical: nil)
+      scope = vertical ? Guide.for_vertical(vertical.slug) : Guide.all
+      return scope.friendly.find(guide_slug) if guide_slug.present?
+      return scope.find(guide_id) if guide_id.present?
 
       raise ArgumentError, "guide_id or guide_slug required"
     end
@@ -31,15 +33,17 @@ module McpTools
       input_schema(
         properties: {
           guide_id: { type: "integer" },
-          guide_slug: { type: "string" }
+          guide_slug: { type: "string" },
+          vertical: Base.vertical_property
         }
       )
 
       class << self
-        def call(guide_id: nil, guide_slug: nil, server_context:)
-          with_admin(server_context) do
-            guide = GuideChapters.find_guide!(guide_id:, guide_slug:)
-            json(chapters: guide.chapters.order(:position).map { GuideChapters.serialize(it) })
+        def call(guide_id: nil, guide_slug: nil, vertical: nil, server_context:)
+          with_admin(server_context) do |user|
+            v = resolve_vertical!(user, vertical)
+            guide = GuideChapters.find_guide!(guide_id:, guide_slug:, vertical: v)
+            json(vertical: v.slug, chapters: guide.chapters.order(:position).map { GuideChapters.serialize(it) })
           end
         end
       end
@@ -67,7 +71,7 @@ module McpTools
 
     class Create < Base
       tool_name "create_guide_chapter"
-      description "Create a chapter on a guide."
+      description "Create a chapter on a guide in the session vertical (or override)."
 
       input_schema(
         properties: {
@@ -76,15 +80,17 @@ module McpTools
           title: { type: "string" },
           lede: { type: "string" },
           position: { type: "integer" },
-          slug: { type: "string" }
+          slug: { type: "string" },
+          vertical: Base.vertical_property
         },
         required: [ "title" ]
       )
 
       class << self
-        def call(title:, guide_id: nil, guide_slug: nil, lede: "", position: nil, slug: nil, server_context:)
-          with_admin(server_context) do
-            guide = GuideChapters.find_guide!(guide_id:, guide_slug:)
+        def call(title:, guide_id: nil, guide_slug: nil, lede: "", position: nil, slug: nil, vertical: nil, server_context:)
+          with_admin(server_context) do |user|
+            v = resolve_vertical!(user, vertical)
+            guide = GuideChapters.find_guide!(guide_id:, guide_slug:, vertical: v)
             position ||= (guide.chapters.maximum(:position) || 0) + 1
             chapter = guide.chapters.create!(title:, lede: lede.to_s, position:, slug: slug.presence)
             json(GuideChapters.serialize(chapter))

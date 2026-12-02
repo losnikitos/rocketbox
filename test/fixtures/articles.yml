@@ -1,6 +1,7 @@
 fresha_pricing:
   name: Fresha pricing UK
   slug: fresha-pricing-uk
+  vertical_slug: barbershops
   summary: Independent £14.95, Team £9.95 per bookable, 20% marketplace first visit.
   body: |
     ## Plans
