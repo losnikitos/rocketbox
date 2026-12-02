@@ -6,7 +6,8 @@
     <% if cover.present? %>
       <div class="aspect-video overflow-hidden bg-ink-900/5">
         <% if cover.is_a?(String) %>
-          <%= image_tag cover, alt: "", class: "size-full object-cover" %>
+          <%# tag.img — not image_tag — so Propshaft never resolves arbitrary remote URLs. %>
+          <%= tag.img src: cover, alt: "", class: "size-full object-cover" %>
         <% elsif cover.variable? %>
           <%= image_tag url_for(cover.variant(resize_to_limit: [ 960, 540 ])),
                 alt: "",

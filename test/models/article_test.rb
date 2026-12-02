@@ -33,6 +33,17 @@ class ArticleTest < ActiveSupport::TestCase
     assert_equal "https://cdn.example.com/shop.jpg", a.cover
   end
 
+  test "cover skips blob data and relative markdown images" do
+    a = articles(:fresha_pricing)
+    a.body = <<~MD
+      ![x](blob:http://localhost/aef335eb562a1da6957ce25a574b4aa1)
+      ![y](/assets/logo/mark-240.png)
+      ![z](data:image/svg+xml,%3Csvg%3E)
+      ![ok](//cdn.example.com/remote.jpg)
+    MD
+    assert_equal "//cdn.example.com/remote.jpg", a.cover
+  end
+
   test "cover falls back to first attached image" do
     a = articles(:fresha_pricing)
     a.body = "## No images here"

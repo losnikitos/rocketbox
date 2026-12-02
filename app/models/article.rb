@@ -15,6 +15,10 @@ class Article < ApplicationRecord
     \)
   /x
 
+  # Only remote URLs are safe as card covers: scraped bodies often have blob:, data:, or
+  # site-relative paths, and image_tag would raise Propshaft::MissingAssetError on those.
+  REMOTE_COVER_URL = %r{\A(?:https?:)?//}i
+
   friendly_id :name, use: %i[finders slugged]
 
   has_and_belongs_to_many :topics, class_name: "ArticleTopic"
@@ -31,11 +35,12 @@ class Article < ApplicationRecord
 
   def to_param = slug
 
-  # Cover for index cards: first Markdown image URL in the body, else first attached image.
+  # Cover for index cards: first usable Markdown image URL in the body, else first attached image.
   # Returns a String URL or an ActiveStorage attachment, or nil.
   def cover
-    if (url = body.to_s[MARKDOWN_IMAGE, :url].presence)
-      return url
+    body.to_s.scan(MARKDOWN_IMAGE) do
+      url = Regexp.last_match[:url].presence
+      return url if url&.match?(REMOTE_COVER_URL)
     end
 
     images.find(&:image?)
