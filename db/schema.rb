@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_150704) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_160400) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -196,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150704) do
     t.string "cover_image"
     t.text "promo", default: "", null: false
     t.string "access", default: "free", null: false
+    t.string "cover_color", default: "teal", null: false
     t.index ["slug"], name: "index_guides_on_slug", unique: true
   end
 

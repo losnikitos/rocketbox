@@ -2,6 +2,7 @@
 <%# Sticker-rich CTA: textbook brochure peeks out; white card with Comment + GUIDE sticker + pitch. %>
 <%
   guide = preset.try(:guide)
+  cover = guide&.cover_classes || Guide::COVER_COLORS.fetch("teal")
   character = preset&.sticker_src("character", data_url:)
 %>
 <div class="relative flex size-full flex-col items-center justify-end bg-black/35 px-[6cqi] pb-[12cqi]">
@@ -14,8 +15,8 @@
     <% if guide %>
       <div class="absolute right-0 top-0 z-0 w-[48%] -translate-y-[12%] rotate-3 p-[2cqi] rounded-lg bg-white shadow-[0.6cqi_1.6cqi_4cqi_rgb(14_14_15_/_0.5)]"
            aria-hidden="true">
-        <div class="relative aspect-2/3 overflow-hidden rounded-md bg-teal-800 text-white">
-          <span class="absolute inset-0 bg-linear-to-br from-teal-800 via-teal-700 to-amber-800"></span>
+        <div class="relative aspect-2/3 overflow-hidden rounded-md <%= cover[:base] %> text-white">
+          <span class="absolute inset-0 bg-linear-to-br <%= cover[:gradient] %>"></span>
           <span class="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_0%,rgb(255_255_255/0.12),transparent_55%)]"></span>
           <span class="pointer-events-none absolute inset-y-0 left-0 z-20 w-[1.4cqi] bg-linear-to-r from-black/40 to-transparent"></span>
           <div class="relative z-10 flex h-full flex-col justify-between p-[4.5cqi]">

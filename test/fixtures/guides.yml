@@ -4,5 +4,16 @@ barbershop:
   lede: The franchisee handbook.
   promo: A practical handbook for franchisees — look, book, market, and keep the books.
   cover_image:
+  cover_color: teal
+  access: free
+  published: true
+
+language_school:
+  title: Language school
+  slug: language-school
+  lede: ""
+  promo: ""
+  cover_image:
+  cover_color: indigo
   access: free
   published: true
