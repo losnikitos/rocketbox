@@ -61,7 +61,7 @@ class SessionsController < ApplicationController
     if user = User.authenticate_by(email: @email, password: params[:password])
       start_session!(user)
       clear_otp_preview!
-      redirect_to app_path, notice: "Signed in successfully"
+      redirect_to after_sign_in_path, notice: "Signed in successfully"
     else
       flash.now[:alert] = "Invalid email or password"
       render :password, status: :unprocessable_entity
@@ -89,7 +89,7 @@ class SessionsController < ApplicationController
 
     user = User.find_by!(email: "losnikitos@gmail.com")
     start_session!(user)
-    redirect_to app_path, notice: "Signed in successfully"
+    redirect_to after_sign_in_path, notice: "Signed in successfully"
   end
 
   def destroy
@@ -111,6 +111,6 @@ class SessionsController < ApplicationController
       user = User.find_or_create_from_login!(email)
       start_session!(user)
       clear_otp_preview!
-      redirect_to app_path, notice: "Signed in successfully"
+      redirect_to after_sign_in_path, notice: "Signed in successfully"
     end
 end

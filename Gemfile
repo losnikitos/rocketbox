@@ -115,3 +115,7 @@ gem "fugit", "~> 1.11"
 gem "ferrum", "~> 0.18"
 
 gem "data_migrate", "~> 11.3"
+
+gem "mcp", "~> 1.12"
+
+gem "jwt", "~> 2.10"

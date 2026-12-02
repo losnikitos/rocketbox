@@ -1,0 +1,31 @@
+<% content_for(:title, "Authorize MCP — Rocketbox") %>
+
+<div class="card">
+  <p style="margin:0;font-size:.875rem;color:rgba(23,23,23,.55)">Rocketbox Studio MCP</p>
+  <h1>Authorize <%= @application.name %></h1>
+  <p>
+    This client wants access to Studio content tools (guides, media bank, posts, scenes) as
+    <strong><%= Current.user.email %></strong>.
+  </p>
+  <ul>
+    <% @scopes.each do |scope| %>
+      <li><code><%= scope %></code></li>
+    <% end %>
+  </ul>
+  <p style="font-size:.75rem">Resource: <%= @resource %></p>
+
+  <%= form_with url: oauth_authorize_path, method: :post do %>
+    <%= hidden_field_tag :client_id, params[:client_id] %>
+    <%= hidden_field_tag :redirect_uri, params[:redirect_uri] %>
+    <%= hidden_field_tag :response_type, params[:response_type] %>
+    <%= hidden_field_tag :scope, params[:scope] %>
+    <%= hidden_field_tag :state, params[:state] %>
+    <%= hidden_field_tag :code_challenge, params[:code_challenge] %>
+    <%= hidden_field_tag :code_challenge_method, params[:code_challenge_method] %>
+    <%= hidden_field_tag :resource, params[:resource] %>
+    <div class="actions">
+      <%= button_tag "Deny", name: "approve", value: "0" %>
+      <%= button_tag "Authorize", name: "approve", value: "1", class: "primary" %>
+    </div>
+  <% end %>
+</div>

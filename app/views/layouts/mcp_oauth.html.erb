@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Authorize MCP — Rocketbox" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <style>
+      body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; background: #f8f8f7; color: #171717; }
+      .card { max-width: 28rem; margin: 3rem auto; padding: 1.5rem; background: #fff; border: 1px solid rgba(23,23,23,.1); border-radius: 1rem; }
+      h1 { font-size: 1.5rem; margin: .25rem 0 0; }
+      p { line-height: 1.5; color: rgba(23,23,23,.7); }
+      .actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
+      button { flex: 1; padding: .7rem 1rem; border-radius: .75rem; border: 1px solid rgba(23,23,23,.15); background: #fff; font-weight: 600; cursor: pointer; }
+      button.primary { background: #171717; color: #fff; border-color: #171717; }
+      code { font-size: .85em; }
+    </style>
+  </head>
+  <body>
+    <%= yield %>
+  </body>
+</html>

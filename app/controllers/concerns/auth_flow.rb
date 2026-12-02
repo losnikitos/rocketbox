@@ -26,4 +26,12 @@ module AuthFlow
     def clear_otp_preview!
       session.delete(:otp_preview)
     end
+
+    # Resume an in-progress Studio MCP OAuth authorize after sign-in.
+    def after_sign_in_path
+      path = session.delete(:mcp_oauth_return)
+      return path if path.to_s.start_with?("/oauth/authorize")
+
+      app_path
+    end
 end
