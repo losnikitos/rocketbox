@@ -7,23 +7,23 @@ Admin tool for **Rocketbox’s own promo** ads (not customer SMM workflows).
 
 ## Where
 
-Studio is under `/studio/:vertical` ([`Vertical`](/app/models/vertical.rb): `barbershops`, `language-schools`). `/studio` opens the last vertical or a picker.
+Studio lives under `/internal` with `?vertical=` ([`Vertical`](/app/models/vertical.rb): `barbershops`, `language-schools`). `/internal` opens the last vertical hub or a picker.
 
 Sidebar → **Studio** (current vertical):
 
 | Tool | Path | Notes |
 |------|------|--------|
-| Media bank | `/studio/:vertical/media_bank` | Tagged reference photos (`Folder.bank` → vertical subfolder) |
-| Articles | `/studio/:vertical/articles` | Research markdown (+ attachments); agents curl `.md` — see [ARTICLES.md](./ARTICLES.md) |
-| Guides | `/studio/:vertical/guides` | Read-only outline browse (drafts included); edit via ActiveAdmin / agents |
-| Posts | `/studio/:vertical/posts` | CRUD, scene preview, settings, MP4 export |
-| Guide promo timeline | `/studio/:vertical/presets/guide-promo` | One-off motion authoring (easing, sticker position, timing); localStorage + JSON export — no DB |
+| Media bank | `/internal/media_bank?vertical=` | Tagged reference photos (`Folder.bank` → vertical subfolder) |
+| Articles | `/internal/articles?vertical=` | Research markdown (+ attachments); agents curl `.md` — see [ARTICLES.md](./ARTICLES.md) |
+| Guides | `/internal/guides?vertical=` | Read-only outline browse (drafts included); edit via ActiveAdmin / agents |
+| Posts | `/internal/posts?vertical=` | CRUD, scene preview, settings, MP4 export |
+| Guide promo timeline | `/internal/presets/guide-promo?vertical=` | One-off motion authoring (easing, sticker position, timing); localStorage + JSON export — no DB |
 
-Open locally while signed in as admin. Example: http://localhost:3003/studio/barbershops/posts
+Open locally while signed in as admin. Example: http://localhost:3003/internal/posts?vertical=barbershops
 
 ## Guides
 
-One published guide per vertical. The cloth cover sits on the vertical hub ([`/:vertical`](/barbershops), [controller](/app/controllers/verticals_controller.rb)); promo + contents at [`/:vertical/guides/:slug`](/barbershops/guides/barbershop) ([controller](/app/controllers/guides_controller.rb)). `/:vertical/guides` 301s to the hub. Studio browse (admin, app frame + outline tree): `/studio/:vertical/guides` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershops`, `language-schools`). Legacy `/guides` 301s to the default hub; `/guides/:slug` 301s to the vertical guide path.
+One published guide per vertical. The cloth cover sits on the vertical hub ([`/:vertical`](/barbershops), [controller](/app/controllers/verticals_controller.rb)); promo + contents at [`/:vertical/guides/:slug`](/barbershops/guides/barbershop) ([controller](/app/controllers/guides_controller.rb)). `/:vertical/guides` 301s to the hub. Studio browse (admin, app frame + outline tree): `/internal/guides?vertical=` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershops`, `language-schools`). Legacy `/guides` 301s to the default hub; `/guides/:slug` 301s to the vertical guide path.
 
 Agent Markdown at the public path plus `.md`. No auth. Example:
 
@@ -83,7 +83,7 @@ Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the
 
 ### Guide promo timeline (authoring)
 
-Studio → **Guide promo** at `/studio/:vertical/presets/guide-promo` ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+Studio → **Guide promo** at `/internal/presets/guide-promo?vertical=` ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
 - Timing: `confused_s`, `card_s`, fly in/out, idea `overlap_s`
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
@@ -116,4 +116,4 @@ Ferrum needs Chrome/Chromium (same as Layers). ffmpeg on PATH for real MP4s (`RE
 
 ## Media bank
 
-Seed / sync: `bin/rails media_bank:seed`, `media_bank:export`, `media_bank:import`. Browse/upload at `/studio/:vertical/media_bank` (group by shop, filter by tag; each shop heading is a `#slug` deep link); open an item to set tags. Index delete removes the tile in place (scroll stays). Posts pick bank items from the source dropdown. Tags include `barbershop`, `storefront`, plus shop slugs.
+Seed / sync: `bin/rails media_bank:seed`, `media_bank:export`, `media_bank:import`. Browse/upload at `/internal/media_bank?vertical=` (group by shop, filter by tag; each shop heading is a `#slug` deep link); open an item to set tags. Index delete removes the tile in place (scroll stays). Posts pick bank items from the source dropdown. Tags include `barbershop`, `storefront`, plus shop slugs.

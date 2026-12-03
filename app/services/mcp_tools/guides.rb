@@ -17,7 +17,7 @@ module McpTools
         chapters_count: guide.chapters.size,
         rules_count: guide.rules.size,
         url: "#{McpAuth.base_url}/#{guide.vertical_slug}/guides/#{guide.slug}",
-        studio_url: Base.studio_url(guide.vertical_slug, "guides", guide.slug),
+        studio_url: Base.studio_url("guides", guide.slug, vertical: guide.vertical_slug),
         markdown_url: "#{McpAuth.base_url}/#{guide.vertical_slug}/guides/#{guide.slug}.md"
       }
     end

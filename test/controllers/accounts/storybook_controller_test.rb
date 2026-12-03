@@ -25,19 +25,20 @@ class Accounts::StorybookControllerTest < ActionDispatch::IntegrationTest
   test "admin lists parked SMM landings" do
     sign_in_as(@admin)
 
-    get storybook_url(account: @owner.id)
+    get storybook_url
 
     assert_response :success
     assert_select "h1", text: "Storybook"
-    assert_select "a[href=?]", storybook_page_path("home", account: @owner.id), text: /Home \(SMM\)/
-    assert_select "a[href=?]", storybook_page_path("barbershops", account: @owner.id), text: /Barbershops/
+    assert_select "a[href=?]", storybook_page_path("home"), text: /Home \(SMM\)/
+    assert_select "a[href=?]", storybook_page_path("barbershops"), text: /Barbershops/
     assert_select "nav[aria-label='Primary'] a[aria-selected=true]", text: "Storybook"
+    assert_match %r{\A/internal/storybook}, path
   end
 
   test "admin can view parked home with SMM proof" do
     sign_in_as(@admin)
 
-    get storybook_page_url("home", account: @owner.id)
+    get storybook_page_url("home")
 
     assert_response :success
     assert_select "h1", text: /handle marketing/i
@@ -52,7 +53,7 @@ class Accounts::StorybookControllerTest < ActionDispatch::IntegrationTest
   test "admin can view parked barbershops hub" do
     sign_in_as(@admin)
 
-    get storybook_page_url("barbershops", account: @owner.id)
+    get storybook_page_url("barbershops")
 
     assert_response :success
     assert_select "h1", text: /fade/
@@ -65,7 +66,7 @@ class Accounts::StorybookControllerTest < ActionDispatch::IntegrationTest
   test "unknown storybook page is not found" do
     sign_in_as(@admin)
 
-    get "/app/storybook/pricing?account=#{@owner.id}"
+    get "/internal/storybook/pricing?vertical=barbershops"
 
     assert_response :not_found
   end

@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Studio routes are /studio/:vertical/…. Prepend Vertical.default when tests omit it
+# Internal Studio routes are /internal/…?vertical=. Inject Vertical.default when tests omit it
 # (media_banks_url, media_bank_path(@media), preset_url("guide-promo"), …).
 module StudioRoutesTestHelper
   def studio_v = Vertical.default
 
-  %i[
+  PATH_HELPERS = %i[
     media_banks_url media_banks_path
     media_bank_url media_bank_path
     articles_url articles_path
@@ -23,20 +23,37 @@ module StudioRoutesTestHelper
     post_render_url post_render_path
     preset_url preset_path
     sticker_preset_url sticker_preset_path
-  ].each do |helper|
+  ].freeze
+
+  QUERY_ONLY_HELPERS = %i[
+    internal_url internal_path
+    admin_url admin_path
+    transcript_url transcript_path
+    storybook_url storybook_path
+    storybook_page_url storybook_page_path
+  ].freeze
+
+  (PATH_HELPERS + QUERY_ONLY_HELPERS).each do |helper|
     define_method(helper) do |*args, **kwargs, &block|
-      args, kwargs = inject_studio_vertical(args, kwargs)
+      drop_path_vertical = PATH_HELPERS.include?(helper)
+      args, kwargs = inject_studio_vertical(args, kwargs, drop_path_vertical:)
       super(*args, **kwargs, &block)
     end
   end
 
   private
 
-    def inject_studio_vertical(args, kwargs)
+    def inject_studio_vertical(args, kwargs, drop_path_vertical:)
       return [ args, kwargs ] if kwargs.key?(:vertical)
-      return [ args, kwargs ] if vertical_arg?(args.first)
 
-      [ [ studio_v, *args ], kwargs ]
+      if drop_path_vertical && vertical_arg?(args.first)
+        kwargs = kwargs.merge(vertical: args.first.to_param)
+        args = args.drop(1)
+      else
+        kwargs = kwargs.merge(vertical: studio_v.slug)
+      end
+
+      [ args, kwargs ]
     end
 
     def vertical_arg?(value)

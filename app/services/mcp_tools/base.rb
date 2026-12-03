@@ -42,8 +42,12 @@ module McpTools
         { type: "string", description: "Optional vertical slug override; defaults to session vertical from set_vertical" }
       end
 
-      def studio_url(*parts)
-        "#{McpAuth.base_url}/studio/#{parts.join('/')}"
+      # Internal HTML URL: /internal/...path?vertical=slug (& optional extra query).
+      def studio_url(*parts, vertical:, format: nil, **query)
+        path = [ "/internal", *parts.map(&:to_s) ].join("/")
+        path = "#{path}.#{format}" if format
+        q = { vertical: vertical.to_s }.merge(query)
+        "#{McpAuth.base_url}#{path}?#{Rack::Utils.build_query(q)}"
       end
 
       def blob_url(attachment)

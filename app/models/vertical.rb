@@ -10,7 +10,7 @@ class Vertical
   attribute :name, :string
   attribute :guide_slug, :string
 
-  # Demo / proof content for parked SMM hubs (`/app/storybook/:vertical`) and audit landing demos.
+  # Demo / proof content for parked SMM hubs (`/internal/storybook/:vertical`) and audit landing demos.
   LANDINGS = {
     "barbershops" => {
       headline: "Post the cut while you’re still finishing the fade.",
@@ -114,10 +114,6 @@ class Vertical
   end
 
   def as_json(*)
-    { slug:, name:, guide_slug:, studio_url: "#{studio_base}/#{slug}" }
-  end
-
-  def studio_base
-    "#{McpAuth.base_url}/studio"
+    { slug:, name:, guide_slug:, studio_url: "#{McpAuth.base_url}/internal?vertical=#{slug}" }
   end
 end

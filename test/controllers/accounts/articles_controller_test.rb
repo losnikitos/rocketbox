@@ -78,10 +78,12 @@ class Accounts::ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "£14.95"
   end
 
-  test "studio articles live under /studio/:vertical without account" do
-    get articles_url(Vertical.default, account: @admin.id)
+  test "studio articles live under /internal with ?vertical= without account" do
+    get articles_url(vertical: Vertical.default, account: @admin.id)
     assert_response :success
-    assert_match %r{\A/studio/barbershops/articles}, path
+    assert_match %r{\A/internal/articles}, path
+    assert_equal "barbershops", request.params[:vertical]
+    assert_select "select#account_user_id", count: 0
   end
 end
 
