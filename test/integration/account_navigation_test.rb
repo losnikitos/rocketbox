@@ -30,6 +30,7 @@ class AccountNavigationTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Inbox"
     assert_select "a[aria-label='Rocketbox home'][href=?]", root_path
     assert_select "nav[aria-label='Primary'] a[href=?][aria-current=page]", library_folders_path("inbox"), text: /Inbox/
+    assert_select "nav[aria-label='Primary'] details[open] > summary", text: /SMM/
     assert_select "nav[aria-label='Primary'] details[open] > summary", text: /Business/
     assert_select "nav[aria-label='Primary'] a[href=?]", business_path, text: "Business"
     assert_select "nav[aria-label='Primary'] a[href=?]", profile_settings_path, text: "Profile"
@@ -65,6 +66,8 @@ class AccountNavigationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Business"
     assert_select "nav[aria-label='Primary'] a[href=?][aria-selected='true']", business_path, text: /Business/
+    assert_select "nav[aria-label='Primary'] details[open] > summary", text: /SMM/, count: 0
+    assert_select "nav[aria-label='Primary'] details > summary", text: /SMM/
     assert_select "nav[aria-label='Primary'] a[href=?]", profile_settings_path, text: "Profile"
   end
 
@@ -98,6 +101,7 @@ class AccountNavigationTest < ActionDispatch::IntegrationTest
       assert_select "[aria-label='Folder tree'] a[href=?]", library_folders_path(slug, account: admin.id)
     end
     assert_select "nav[aria-label='Primary'] a[href=?]", layers_path(account: admin.id), text: "Layers"
+    assert_select "nav[aria-label='Primary'] details[open] > summary", text: /SMM/
     assert_select "nav[aria-label='Primary'] details[open] > summary", text: /Business/, count: 0
     assert_select "nav[aria-label='Primary'] a[href='/jobs']", text: /Jobs/
     assert_select "nav[aria-label='Primary'] a[href='/admin']", text: /Active Admin/
