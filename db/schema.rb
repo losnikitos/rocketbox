@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_124958) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_125020) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -190,6 +190,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124958) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "frame", default: "photo", null: false
+    t.string "kind", default: "image", null: false
+    t.string "template"
     t.index ["guide_rule_id"], name: "index_guide_rule_examples_on_guide_rule_id"
   end
 

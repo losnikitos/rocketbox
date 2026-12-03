@@ -105,6 +105,28 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "##{example.fragment}"
   end
 
+  test "html Instagram examples render ERB mocks inside the phone shell" do
+    chapter = guide_chapters(:interior_and_exterior)
+    rule = guide_rules(:facade)
+    rule.examples.destroy_all
+    example = rule.examples.create!(
+      kind: "html",
+      template: "r101",
+      before_description: "DM for prices only",
+      after_description: "Address, hours, book link"
+    )
+
+    get guide_chapter_path(guides(:barbershop), chapter)
+
+    assert_response :success
+    assert_match(/aspect-\[9\/19\.5\]/, response.body)
+    assert_select "##{example.fragment}"
+    assert_match(/DM for prices only/, response.body)
+    assert_match(/Book appointment/, response.body)
+    assert_match(/peckhamcuts\.uk/, response.body)
+    assert_select "img[alt='DM for prices only']", count: 0
+  end
+
   test "chapter show offers prev/next chapter navigation" do
     guide = guides(:barbershop)
     first = guide_chapters(:interior_and_exterior)

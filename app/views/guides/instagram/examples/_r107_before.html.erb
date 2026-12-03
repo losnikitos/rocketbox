@@ -1,0 +1,17 @@
+<%# Rule #107 — no book button %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut.se1",
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "72",
+      followers: "1.5K",
+      following: "140",
+      name: "Bridge Cut Barbers",
+      category: "Barber Shop",
+      lines: [ "Skin fades · Bermondsey", "DM me to book" ],
+      actions: :follow,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>

@@ -1,0 +1,20 @@
+<%# Rule #101 — name, place, hours, book link %>
+<%= render "guides/instagram/profile",
+      username: "peckhamcuts.uk",
+      verified: true,
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "86",
+      followers: "1.9K",
+      following: "142",
+      name: "Peckham Cuts",
+      category: "Barbershop",
+      lines: [ "Master fades & beard sculpt", "14 Rye Lane, Peckham", "Mon–Sat 9–7" ],
+      link: "Book appointment",
+      actions: :pro,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" },
+        { emoji: "📍", label: "Location" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>

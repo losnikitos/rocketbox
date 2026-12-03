@@ -1,0 +1,11 @@
+<%# Rule #109 — same-day reply with times %>
+<%= render "guides/instagram/dm_inbox",
+      replied: true,
+      rows: [
+        { initials: "J", name: "Jay", preview: "You: Thu 4:30 or Fri 11 — pick one", time: "10:52" },
+        { initials: "M", name: "Marcus", preview: "You: Saturday 10am held for you", time: "Yesterday" },
+        { initials: "T", name: "Tyler", preview: "You: Tue 5pm or Wed 12 — book link", time: "Yesterday" },
+        { initials: "C", name: "Chris", preview: "You: Friday 3:15 free — confirm?", time: "Mon" },
+        { initials: "D", name: "Derrick", preview: "You: Tomorrow 1pm ok?", time: "Sun" },
+        { initials: "I", name: "Isaiah", preview: "You: Kids cut Thu 4pm — see you", time: "Sat" }
+      ] %>

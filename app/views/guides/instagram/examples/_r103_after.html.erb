@@ -1,0 +1,19 @@
+<%# Rule #103 — pink active Stories ring %>
+<%= render "guides/instagram/profile",
+      username: "fadecity.uk",
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "54",
+      followers: "860",
+      following: "120",
+      name: "Fade City UK",
+      category: "Barber Shop",
+      lines: [ "Fades · Bermondsey", "Open today — two chairs free" ],
+      link: "Book now",
+      actions: :pro,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" },
+        { emoji: "📍", label: "Location" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n), reel: n == 1 } } %>

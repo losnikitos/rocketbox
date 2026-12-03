@@ -1,0 +1,37 @@
+<%# Phone home with social apps — Instagram missing or crossed. locals: (instagram: false) %>
+<% instagram = local_assigns.fetch(:instagram, false) %>
+<%= render layout: "guides/instagram/screen", locals: { label: "Phone home screen" } do %>
+  <div class="flex h-full flex-col bg-gradient-to-b from-slate-700 to-slate-900 px-4 pb-3 pt-8 text-white">
+    <p class="text-center text-[11px] font-medium text-white/70">Social apps</p>
+    <div class="mt-6 grid grid-cols-4 gap-x-3 gap-y-5">
+      <%
+        apps = [
+          { name: "TikTok", tone: "bg-ink-900" },
+          { name: "Snapchat", tone: "bg-yellow-400 text-ink-900" },
+          { name: "Facebook", tone: "bg-blue-600" },
+          { name: "Threads", tone: "bg-ink-800" },
+          { name: "X", tone: "bg-ink-900" },
+          { name: "WhatsApp", tone: "bg-emerald-500" },
+          { name: "YouTube", tone: "bg-red-600" },
+          { name: "Instagram", tone: "bg-gradient-to-br from-yellow-400 via-pink-500 to-purple-600", ig: true }
+        ]
+      %>
+      <% apps.each do |app| %>
+        <div class="flex flex-col items-center gap-1 <%= app[:ig] && !instagram ? "opacity-40" : "" %>">
+          <span class="relative flex size-11 items-center justify-center rounded-2xl text-[9px] font-bold <%= app[:tone] %>">
+            <%= app[:name].first(2) %>
+            <% if app[:ig] && !instagram %>
+              <span class="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/50">
+                <%= lucide_icon "x", class: "size-5 text-white", "stroke-width": 3, "aria-hidden": true %>
+              </span>
+            <% end %>
+          </span>
+          <span class="w-full truncate text-center text-[8px]"><%= app[:name] %></span>
+        </div>
+      <% end %>
+    </div>
+    <p class="mt-auto text-center text-[10px] leading-snug text-white/70">
+      <%= instagram ? "Instagram installed" : "No Instagram — other apps won’t book the chair" %>
+    </p>
+  </div>
+<% end %>

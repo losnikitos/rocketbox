@@ -1,0 +1,19 @@
+<%# Rule #106 — steady weekly grid %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut.se1",
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "96",
+      followers: "2.1K",
+      following: "160",
+      name: "Bridge Cut",
+      category: "Barber Shop",
+      lines: [ "Daily Stories · a few Reels each week" ],
+      link: "Book now",
+      actions: :pro,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" },
+        { emoji: "📍", label: "Location" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n), reel: n.in?([ 1, 4, 7 ]) } } %>

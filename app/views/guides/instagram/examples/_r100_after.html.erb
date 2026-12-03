@@ -1,0 +1,21 @@
+<%# Rule #100 — Instagram first, tidy bookable profile %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut.se1",
+      verified: true,
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "128",
+      followers: "2.4K",
+      following: "180",
+      name: "Bridge Cut Barbers",
+      category: "Barber Shop",
+      lines: [ "Skin fades & hot towel · Bermondsey SE1", "Open today — book below" ],
+      link: "Book now",
+      actions: :pro,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" },
+        { emoji: "✂", label: "Fades" },
+        { emoji: "📍", label: "Location" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n), reel: n.in?([ 2, 5 ]) } } %>

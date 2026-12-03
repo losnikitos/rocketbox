@@ -1,0 +1,16 @@
+<%# locals: (name:, category: nil, lines: [], link: nil) %>
+<div class="px-3 pt-2">
+  <p class="text-[11px] font-semibold leading-tight"><%= name %></p>
+  <% if category.present? %>
+    <p class="text-[9px] font-medium text-ink-500"><%= category %></p>
+  <% end %>
+  <% Array(lines).each do |line| %>
+    <p class="mt-0.5 text-[10px] leading-snug text-ink-900"><%= line %></p>
+  <% end %>
+  <% if link.present? %>
+    <p class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-sky-600">
+      <%= heroicon "link", variant: :mini, options: { class: "size-3", "aria-hidden": true } %>
+      <span><%= link %></span>
+    </p>
+  <% end %>
+</div>

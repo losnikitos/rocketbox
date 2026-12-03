@@ -5,15 +5,27 @@
   before_lightbox = "#{example.before_fragment}-lightbox"
   after_lightbox = "#{example.after_fragment}-lightbox"
   phone = example.phone_frame?
+  html = example.html?
 %>
-<div id="<%= example.fragment %>" class="not-prose grid gap-4 sm:grid-cols-2" data-controller="gallery-lightbox">
+<div id="<%= example.fragment %>" class="not-prose grid gap-4 sm:grid-cols-2"<%= %( data-controller="gallery-lightbox") unless html %>>
   <figure id="<%= example.before_fragment %>" class="scroll-mt-24">
     <%= link_to guide_chapter_path(guide, chapter, anchor: example.before_fragment),
           class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <%= lucide_icon "x", class: "size-5 shrink-0 text-signal-red", "stroke-width": 2, "aria-hidden": true %>
       <span><%= example.before_label %></span>
     <% end %>
-    <% if example.before_image.attached? %>
+    <% if html %>
+      <div class="relative">
+        <%= render layout: "shared/iphone_shell" do %>
+          <div class="relative h-full w-full">
+            <%= render example.before_partial %>
+            <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
+              <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+            </svg>
+          </div>
+        <% end %>
+      </div>
+    <% elsif example.before_image.attached? %>
       <button type="button" popovertarget="<%= before_lightbox %>" aria-label="View <%= example.before_label %>" class="<%= phone ? "block w-full cursor-zoom-in" : "relative block w-full cursor-zoom-in overflow-hidden" %>">
         <% if phone %>
           <%= render layout: "shared/iphone_shell" do %>
@@ -46,7 +58,11 @@
       </span>
       <span><%= example.after_label %></span>
     <% end %>
-    <% if example.after_image.attached? %>
+    <% if html %>
+      <%= render layout: "shared/iphone_shell" do %>
+        <%= render example.after_partial %>
+      <% end %>
+    <% elsif example.after_image.attached? %>
       <button type="button" popovertarget="<%= after_lightbox %>" aria-label="View <%= example.after_label %>" class="block w-full cursor-zoom-in">
         <% if phone %>
           <%= render layout: "shared/iphone_shell" do %>

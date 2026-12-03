@@ -1,0 +1,19 @@
+<%# Rule #107 — Book now + link in bio %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut.se1",
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "72",
+      followers: "1.5K",
+      following: "140",
+      name: "Bridge Cut Barbers",
+      category: "Barber Shop",
+      lines: [ "Skin fades · Bermondsey SE1", "Open today" ],
+      link: "book.bridgecut.uk",
+      actions: :pro,
+      highlights: [
+        { emoji: "⭐", label: "Reviews" },
+        { emoji: "£", label: "Prices" },
+        { emoji: "📍", label: "Location" }
+      ],
+      tiles: (1..9).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>
