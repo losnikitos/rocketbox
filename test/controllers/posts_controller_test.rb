@@ -54,10 +54,10 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     facade = guide_rules(:facade)
     uniform = guide_rules(:uniform)
     assert_select "a[href=?][target=_blank]",
-      guide_chapter_path(facade.guide, facade.chapter, account: nil, anchor: facade.fragment),
+      vertical_guide_chapter_path(facade.guide.vertical_slug, facade.guide, facade.chapter, anchor: facade.fragment),
       text: /#10 · Keep the facade clear/
     assert_select "a[href=?][target=_blank]",
-      guide_chapter_path(uniform.guide, uniform.chapter, account: nil, anchor: uniform.fragment),
+      vertical_guide_chapter_path(uniform.guide.vertical_slug, uniform.guide, uniform.chapter, anchor: uniform.fragment),
       text: /#11 · Wear a neat uniform/
     assert_match "Clear the facade glass.", response.body
     assert_match "Dress the barber in uniform.", response.body

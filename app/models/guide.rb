@@ -4,7 +4,7 @@ class Guide < ApplicationRecord
   extend FriendlyId
 
   ACCESS = %w[free members].freeze
-  # Cloth-cover palette for public /guides covers (and guide-promo CTA mini-cover).
+  # Cloth-cover palette for public /:vertical/guides covers (and guide-promo CTA mini-cover).
   # Full Tailwind class strings so the compiler sees them (no dynamic class names).
   COVER_COLORS = {
     "teal" => { base: "bg-teal-800", gradient: "from-teal-800 via-teal-700 to-amber-800" },

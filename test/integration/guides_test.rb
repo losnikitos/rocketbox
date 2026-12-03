@@ -3,18 +3,56 @@
 require "test_helper"
 
 class GuidesTest < ActionDispatch::IntegrationTest
-  test "guides index lists published guides as covers and is linked from header and footer" do
-    get guides_path
+  test "vertical guides index lists that vertical's published guides" do
+    get vertical_guides_path("barbershops")
 
     assert_response :success
     assert_select "h1", text: "Guides"
-    assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Rocketbox Guide/
-    assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Barbershop/
-    assert_select "a[href='#{guide_path(guides(:barbershop))}']", text: /Free/
-    assert_select "a[href='#{guide_path(guides(:barbershop))}'] figure.bg-teal-800"
-    assert_select "a[href='#{guide_path(guides(:language_school))}'] figure.bg-indigo-900"
-    assert_select "nav[aria-label='Primary'] a[href='#{guides_path}']", text: "Guides"
-    assert_select "nav[aria-label='Product'] a[href='#{guides_path}']", text: "Guides"
+    assert_select "a[href='#{vertical_path("barbershops")}']", text: "Barbershops"
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Rocketbox Guide/
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Barbershop/
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Free/
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}'] figure.bg-teal-800"
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:language_school))}']", count: 0
+    assert_select "nav[aria-label='Primary'] a[href='#{vertical_guides_path("barbershops")}']", count: 0
+    assert_select "nav[aria-label='Product'] a", text: "Guides", count: 0
+  end
+
+  test "vertical hub links to its guides" do
+    get vertical_path("barbershops")
+
+    assert_response :success
+    assert_select "a[href='#{vertical_guides_path("barbershops")}']", text: /Browse guides/
+  end
+
+  test "legacy /guides index redirects to default vertical" do
+    get "/guides"
+
+    assert_redirected_to "/barbershops/guides"
+    assert_equal 301, response.status
+  end
+
+  test "legacy /guides/:slug redirects to vertical path" do
+    get "/guides/barbershop"
+
+    assert_redirected_to "/barbershops/guides/barbershop"
+    assert_equal 301, response.status
+  end
+
+  test "legacy chapter URL redirects to vertical path" do
+    chapter = guide_chapters(:interior_and_exterior)
+
+    get "/guides/barbershop/#{chapter.slug}"
+
+    assert_redirected_to "/barbershops/guides/barbershop/#{chapter.slug}"
+    assert_equal 301, response.status
+  end
+
+  test "legacy markdown URL redirects to vertical path" do
+    get "/guides/barbershop.md"
+
+    assert_redirected_to "/barbershops/guides/barbershop.md"
+    assert_equal 301, response.status
   end
 
   test "guide show is a promo page with cover, contents, and start reading" do
@@ -22,17 +60,23 @@ class GuidesTest < ActionDispatch::IntegrationTest
     first_chapter = guide_chapters(:interior_and_exterior)
     seed_character_sticker!
 
-    get guide_path(guide)
+    get vertical_guide_path("barbershops", guide)
 
     assert_response :success
     assert_select "h1", text: "Barbershop"
     assert_select "*", text: /Rocketbox Guide/
     assert_select "*", text: /practical handbook/
-    assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}'][aria-label=?]", "Start reading Barbershop"
-    assert_select "a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Start reading/
-    assert_select "#contents a[href='#{guide_chapter_path(guide, first_chapter)}']", text: /Interior and exterior/
+    assert_select "a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}'][aria-label=?]", "Start reading Barbershop"
+    assert_select "a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}']", text: /Start reading/
+    assert_select "#contents a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}']", text: /Interior and exterior/
     assert_select "[data-guide-access='free']", text: /free to read/i
     assert_select "figure img[aria-hidden='true']"
+  end
+
+  test "wrong vertical for a guide redirects to that vertical's guides index" do
+    get vertical_guide_path("language-schools", guides(:barbershop))
+
+    assert_redirected_to vertical_guides_path("language-schools")
   end
 
   test "chapter show lists numbered rules, important callouts, and before/after examples" do
@@ -54,7 +98,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
       after_image: { io: file_fixture("logo.png").open, filename: "clean.png", content_type: "image/png" }
     )
 
-    get guide_chapter_path(guides(:barbershop), chapter)
+    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
 
     assert_response :success
     assert_select "h1", text: "Interior and exterior"
@@ -76,7 +120,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /Clear the facade glass/, count: 0
 
     sign_in_as(users(:admin_user))
-    get guide_chapter_path(guides(:barbershop), chapter)
+    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
 
     assert_response :success
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", text: /Clear the facade glass/
@@ -95,7 +139,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
       after_image: { io: file_fixture("logo.png").open, filename: "after.png", content_type: "image/png" }
     )
 
-    get guide_chapter_path(guides(:barbershop), chapter)
+    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
 
     assert_response :success
     assert_match(/aspect-\[9\/19\.5\]/, response.body)
@@ -111,18 +155,18 @@ class GuidesTest < ActionDispatch::IntegrationTest
     staff = guide_chapters(:staff)
     last = guide_chapters(:marketing)
 
-    get guide_chapter_path(guide, first)
+    get vertical_guide_chapter_path("barbershops", guide, first)
 
     assert_response :success
     assert_select "nav[aria-label='Chapters']"
-    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, staff)}'][aria-label=?]", "Next chapter: Staff"
+    assert_select "nav[aria-label='Chapters'] a[href='#{vertical_guide_chapter_path("barbershops", guide, staff)}'][aria-label=?]", "Next chapter: Staff"
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Previous/
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Previous chapter: Interior and exterior", count: 0
 
-    get guide_chapter_path(guide, last)
+    get vertical_guide_chapter_path("barbershops", guide, last)
 
     assert_response :success
-    assert_select "nav[aria-label='Chapters'] a[href='#{guide_chapter_path(guide, staff)}'][aria-label=?]", "Previous chapter: Staff"
+    assert_select "nav[aria-label='Chapters'] a[href='#{vertical_guide_chapter_path("barbershops", guide, staff)}'][aria-label=?]", "Previous chapter: Staff"
     assert_select "nav[aria-label='Chapters'] span[aria-disabled='true']", text: /Next/
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
   end
@@ -139,11 +183,12 @@ class GuidesTest < ActionDispatch::IntegrationTest
       after_image: { io: file_fixture("logo.png").open, filename: "after.png", content_type: "image/png" }
     )
 
-    get guide_url(guide, format: :md)
+    get vertical_guide_url("barbershops", guide, format: :md)
     assert_response :success
     assert_equal "text/markdown", response.media_type
     assert_includes response.body, "# Guide: #{guide.title}"
     assert_includes response.body, "Slug: `#{guide.slug}`"
+    assert_includes response.body, "Vertical: `barbershops`"
     assert_includes response.body, "## Chapter 1 — #{chapter.title}"
     assert_includes response.body, "### Rule ##{rule.number} — #{rule.title}"
     assert_includes response.body, "Clear the facade glass."
@@ -154,7 +199,6 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "after.png"
     assert_includes response.body, "docs/PRESET.md"
     assert_match %r{/rails/active_storage/}, response.body
-
   end
 
   private
@@ -169,4 +213,3 @@ class GuidesTest < ActionDispatch::IntegrationTest
       )
     end
 end
-

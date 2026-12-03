@@ -8,7 +8,7 @@
 %>
 <div id="<%= example.fragment %>" class="not-prose grid gap-4 sm:grid-cols-2" data-controller="gallery-lightbox">
   <figure id="<%= example.before_fragment %>" class="scroll-mt-24">
-    <%= link_to guide_chapter_path(guide, chapter, anchor: example.before_fragment),
+    <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.before_fragment),
           class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <%= lucide_icon "x", class: "size-5 shrink-0 text-signal-red", "stroke-width": 2, "aria-hidden": true %>
       <span><%= example.before_label %></span>
@@ -39,7 +39,7 @@
     <% end %>
   </figure>
   <figure id="<%= example.after_fragment %>" class="scroll-mt-24">
-    <%= link_to guide_chapter_path(guide, chapter, anchor: example.after_fragment),
+    <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.after_fragment),
           class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-signal-green text-white">
         <%= lucide_icon "check", class: "size-3", "stroke-width": 3, "aria-hidden": true %>

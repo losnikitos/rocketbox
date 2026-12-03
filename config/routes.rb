@@ -21,9 +21,29 @@ Rails.application.routes.draw do
   root "home#index"
 
   get "pricing", to: "pricing#show", as: :pricing
-  resources :guides, only: %i[index show], param: :slug
-  get "guides/:guide_slug/:slug", to: "guide_chapters#show", as: :guide_chapter
 
+  # Legacy public guide URLs → vertical-scoped paths (SEO 301s).
+  get "guides", to: redirect("/#{Vertical::DEFAULT_SLUG}/guides", status: 301)
+  get "guides/:slug", to: redirect(status: 301) { |params, _|
+    guide = Guide.find_by(slug: params[:slug])
+    format = params[:format].presence
+    suffix = format && format != "html" ? ".#{format}" : ""
+    if guide
+      "/#{guide.vertical_slug}/guides/#{guide.slug}#{suffix}"
+    else
+      "/#{Vertical::DEFAULT_SLUG}/guides"
+    end
+  }
+  get "guides/:guide_slug/:slug", to: redirect(status: 301) { |params, _|
+    guide = Guide.find_by(slug: params[:guide_slug])
+    format = params[:format].presence
+    suffix = format && format != "html" ? ".#{format}" : ""
+    if guide
+      "/#{guide.vertical_slug}/guides/#{guide.slug}/#{params[:slug]}#{suffix}"
+    else
+      "/#{Vertical::DEFAULT_SLUG}/guides"
+    end
+  }
 
   # Legacy marketing URLs → vertical hubs (kept slugs only; dropped niches 404).
   get "use-cases/:slug", to: redirect { |params, _| "/#{params[:slug]}" },
@@ -168,6 +188,13 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Public vertical hubs last among marketing paths so /app, /studio, /pricing, auth, etc. win first.
+  # Guides nest under every vertical hub (/barbershops/guides/...).
+  scope path: ":vertical", constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
+    get "guides", to: "guides#index", as: :vertical_guides
+    get "guides/:slug", to: "guides#show", as: :vertical_guide
+    get "guides/:guide_slug/:slug", to: "guide_chapters#show", as: :vertical_guide_chapter
+  end
+
   # Audit landing + quiz nest under the vertical hub (barbershops only for v1).
   constraints vertical: Regexp.union(BusinessAudit::VERTICAL_SLUGS) do
     get ":vertical/audit", to: "audits#show", as: :vertical_audit

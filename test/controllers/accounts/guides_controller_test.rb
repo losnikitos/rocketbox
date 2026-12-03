@@ -32,7 +32,7 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Guide outline']"
     assert_select "a[href=?][aria-selected=true]", studio_guide_path(@guide)
     assert_select "a[href=?]", chapter_studio_guide_path(@guide, @chapter)
-    assert_select "a[href=?][target=_blank]", guide_path(@guide, account: nil), text: /Open/
+    assert_select "a[href=?][target=_blank]", vertical_guide_path(@guide.vertical_slug, @guide), text: /Open/
     assert_select "nav[aria-label='Contents']", count: 0
     assert_select "section##{@rule.fragment}"
     assert_select "h2", text: @rule.title
@@ -45,7 +45,7 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Guide outline']"
     assert_select "a[href=?][aria-selected=true]", chapter_studio_guide_path(@guide, @chapter)
     assert_select "a[href=?]", chapter_rule_studio_guide_path(@guide, @chapter, @rule.number)
-    assert_select "a[href=?][target=_blank]", guide_chapter_path(@guide, @chapter, account: nil), text: /Open/
+    assert_select "a[href=?][target=_blank]", vertical_guide_chapter_path(@guide.vertical_slug, @guide, @chapter), text: /Open/
     assert_select "h2", text: @chapter.title
     assert_select "nav[aria-label='Contents']", count: 0
     assert_select "nav[aria-label='Chapters'] a[href=?][aria-label=?]",
@@ -59,7 +59,7 @@ class Accounts::GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Guide outline']"
     assert_select "a[href=?][aria-selected=true]", chapter_rule_studio_guide_path(@guide, @chapter, @rule.number)
     assert_select "h2", text: @rule.title
-    assert_select "a[href=?][target=_blank]", guide_chapter_path(@guide, @chapter, account: nil, anchor: @rule.fragment), text: /Open/
+    assert_select "a[href=?][target=_blank]", vertical_guide_chapter_path(@guide.vertical_slug, @guide, @chapter, anchor: @rule.fragment), text: /Open/
     assert_select "[id^=guide-rule-admin-links-#{@rule.id}-]", text: /Clear the facade glass/
     assert_select "a", text: /Add example/, count: 0
     assert_select "a", text: /Edit/, count: 0

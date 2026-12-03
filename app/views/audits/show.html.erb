@@ -11,7 +11,7 @@
   <div class="mt-8 flex flex-wrap items-center gap-3">
     <%= link_to "Start your audit", vertical_audit_quiz_path(@vertical), class: "rb-btn-primary" %>
     <% if @guide %>
-      <%= link_to "Browse the handbook", guide_path(@guide), class: "rb-btn-ghost" %>
+      <%= link_to "Browse the handbook", vertical_guide_path(@vertical, @guide), class: "rb-btn-ghost" %>
     <% end %>
   </div>
 </section>

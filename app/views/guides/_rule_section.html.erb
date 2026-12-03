@@ -2,7 +2,7 @@
     One rule: heading, markdown body, before/after examples.
     rule_href — optional permalink for the heading (defaults to public chapter#fragment). %>
 <%
-  href = local_assigns.fetch(:rule_href, nil) || guide_chapter_path(guide, chapter, anchor: rule.fragment)
+  href = local_assigns.fetch(:rule_href, nil) || vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: rule.fragment)
 %>
 <section id="<%= rule.fragment %>" aria-labelledby="<%= rule.fragment %>-title">
   <div class="flex items-start gap-3">

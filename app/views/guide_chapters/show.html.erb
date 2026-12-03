@@ -3,9 +3,11 @@
 <article class="pb-16 pt-4 lg:pb-24 lg:pt-2">
   <header class="max-w-3xl border-b border-ink-900/10 pb-10">
     <p class="text-sm font-semibold uppercase tracking-wide text-ink-500">
-      <%= link_to "Guides", guides_path, class: "text-ink-500 hover:text-ink-900" %>
+      <%= link_to @vertical.label, vertical_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
       <span class="text-ink-300">/</span>
-      <%= link_to @guide.title, guide_path(@guide), class: "text-ink-500 hover:text-ink-900" %>
+      <%= link_to "Guides", vertical_guides_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
+      <span class="text-ink-300">/</span>
+      <%= link_to @guide.title, vertical_guide_path(@vertical, @guide), class: "text-ink-500 hover:text-ink-900" %>
       <span class="text-ink-300">/</span>
       <span>Chapter</span>
     </p>

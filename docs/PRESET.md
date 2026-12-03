@@ -23,12 +23,12 @@ Open locally while signed in as admin. Example: http://localhost:3003/studio/bar
 
 ## Guides
 
-Public HTML: [`/guides`](/guides) ([controller](/app/controllers/guides_controller.rb)). Studio browse (admin, app frame + outline tree): `/studio/:vertical/guides` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershop` → `barbershops`, `language-school` → `language-schools`).
+Public HTML lives under each vertical hub: [`/:vertical/guides`](/barbershops/guides) ([controller](/app/controllers/guides_controller.rb)). Studio browse (admin, app frame + outline tree): `/studio/:vertical/guides` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershops`, `language-schools`). Legacy `/guides` and `/guides/:slug` 301 to the vertical path.
 
 Agent Markdown at the public path plus `.md`. No auth. Example:
 
 ```bash
-curl -s "https://rocketbox.plus/guides/barbershop.md"
+curl -s "https://rocketbox.plus/barbershops/guides/barbershop.md"
 ```
 
 Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), callouts, and before/after example image URLs when present. Admins also see the prompt in the rule’s admin-link menu.
@@ -67,7 +67,7 @@ Given a post URL, curl its Markdown first (same path + `.md`, public, no auth). 
 
 With a source and rules but no frames yet, overlays stack on that source, then the shared CTA; uploaded videos or cross-fades run between those frames in the MP4 once frames exist.
 
-Scene formula once filled in: before → (overlay → transition → frame)×n → CTA. CTA: comment “guide” → `/guides/barbershop`.
+Scene formula once filled in: before → (overlay → transition → frame)×n → CTA. CTA: comment “guide” → `/barbershops/guides/barbershop`.
 
 ## Stickers
 

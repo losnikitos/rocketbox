@@ -8,7 +8,7 @@
       <li>
         <details class="group" <%= "open" if current %>>
           <summary class="flex cursor-pointer list-none items-start gap-1 [&::-webkit-details-marker]:hidden">
-            <%= link_to guide_chapter_path(guide, ch),
+            <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, ch),
                   class: "min-w-0 flex-1 text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900 aria-current:text-ink-900",
                   aria: { current: current ? "page" : nil } do %>
               <span class="font-mono text-xs text-ink-400"><%= format("%02d", index + 1) %></span>
@@ -22,7 +22,7 @@
             <ol class="mt-2 space-y-2 border-l border-ink-900/10 pl-3">
               <% ch.rules.each do |rule| %>
                 <li>
-                  <%= link_to (current ? "##{rule.fragment}" : guide_chapter_path(guide, ch, anchor: rule.fragment)),
+                  <%= link_to (current ? "##{rule.fragment}" : vertical_guide_chapter_path(guide.vertical_slug, guide, ch, anchor: rule.fragment)),
                         class: "flex flex-col text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900" do %>
                     <span class="font-mono text-ink-400"><%= rule.label %></span>
                     <span><%= rule.title %></span>
