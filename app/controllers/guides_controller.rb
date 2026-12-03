@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
-# Public guides under /:vertical/guides (scoped by Guide#vertical_slug).
+# Public guides under /:vertical/guides/:slug (scoped by Guide#vertical_slug).
+# Index removed — one guide per vertical; cover lives on the vertical hub.
 class GuidesController < ApplicationController
   before_action :set_vertical
   # Agent Markdown (prompts + examples) is public; HTML is published guides only.
   before_action :set_guide_for_markdown, only: :show, if: :markdown?
-
-  def index
-    @guides = Guide.published.for_vertical(@vertical.slug).order(:title)
-  end
 
   def show
     respond_to do |format|
@@ -16,7 +13,7 @@ class GuidesController < ApplicationController
         @guide = Guide.published.for_vertical(@vertical.slug)
           .includes(chapters: [ :rules, :callouts ]).friendly.find(params[:slug])
       rescue ActiveRecord::RecordNotFound
-        redirect_to vertical_guides_path(@vertical), alert: "That guide could not be found."
+        redirect_to vertical_path(@vertical), alert: "That guide could not be found."
       end
       format.md
     end

@@ -58,7 +58,8 @@ class Accounts::StorybookControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /fade/
     assert_select "#how-heading", text: "How it works"
     assert_select "[aria-label='Fade House Google Maps listing']"
-    assert_select "a[href='#{vertical_guides_path("barbershops")}']", text: /Browse guides/
+    assert_select "#guide-heading", text: "Guide"
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}'] figure.bg-teal-800"
   end
 
   test "unknown storybook page is not found" do

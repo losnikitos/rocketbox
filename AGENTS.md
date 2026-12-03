@@ -94,7 +94,7 @@ How AI models get their £ / ££ / £££ price band: per-image and per-second 
 Heroicons: `heroicon "name"` — no variant or size unless needed.
 
 ### [PRESET.md](./docs/PRESET.md)
-Admin Studio under `/studio/:vertical` (barbershops, language-schools): media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: public HTML at `/:vertical/guides`; Studio browse at `/studio/:vertical/guides` (read-only outline); curl `/:vertical/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
+Admin Studio under `/studio/:vertical` (barbershops, language-schools): media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: one per vertical; cover on `/:vertical`, promo at `/:vertical/guides/:slug` (`/:vertical/guides` 301s to the hub); Studio browse at `/studio/:vertical/guides` (read-only outline); curl `/:vertical/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
 
 ### [ARTICLES.md](./docs/ARTICLES.md)
 Studio articles (research markdown + attachments). Curl `/studio/:vertical/articles.md` and `/studio/:vertical/articles/:slug.md` without login.

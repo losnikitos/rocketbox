@@ -24,7 +24,8 @@ Rails.application.routes.draw do
   get "pricing", to: redirect("/", status: 301), as: :pricing
 
   # Legacy public guide URLs → vertical-scoped paths (SEO 301s).
-  get "guides", to: redirect("/#{Vertical::DEFAULT_SLUG}/guides", status: 301)
+  # Guides index is gone (cover lives on the vertical hub); fall back to the hub.
+  get "guides", to: redirect("/#{Vertical::DEFAULT_SLUG}", status: 301)
   get "guides/:slug", to: redirect(status: 301) { |params, _|
     guide = Guide.find_by(slug: params[:slug])
     format = params[:format].presence
@@ -32,7 +33,7 @@ Rails.application.routes.draw do
     if guide
       "/#{guide.vertical_slug}/guides/#{guide.slug}#{suffix}"
     else
-      "/#{Vertical::DEFAULT_SLUG}/guides"
+      "/#{Vertical::DEFAULT_SLUG}"
     end
   }
   get "guides/:guide_slug/:slug", to: redirect(status: 301) { |params, _|
@@ -42,7 +43,7 @@ Rails.application.routes.draw do
     if guide
       "/#{guide.vertical_slug}/guides/#{guide.slug}/#{params[:slug]}#{suffix}"
     else
-      "/#{Vertical::DEFAULT_SLUG}/guides"
+      "/#{Vertical::DEFAULT_SLUG}"
     end
   }
 
@@ -192,9 +193,9 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Public vertical hubs last among marketing paths so /app, /studio, auth, etc. win first.
-  # Guides nest under every vertical hub (/barbershops/guides/...).
+  # One guide per vertical: cover on the hub; deep links keep /:vertical/guides/:slug.
   scope path: ":vertical", constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
-    get "guides", to: "guides#index", as: :vertical_guides
+    get "guides", to: redirect(status: 301) { |params, _| "/#{params[:vertical]}" }, as: :vertical_guides
     get "guides/:slug", to: "guides#show", as: :vertical_guide
     get "guides/:guide_slug/:slug", to: "guide_chapters#show", as: :vertical_guide_chapter
   end

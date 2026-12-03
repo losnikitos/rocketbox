@@ -9,7 +9,8 @@ class VerticalsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Rocketbox for barbershops/i
     assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
-    assert_select "a[href='#{vertical_guides_path("barbershops")}']", text: /Browse guides/
+    assert_select "#guide-heading", text: "Guide"
+    assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}'] figure.bg-teal-800"
     assert_select "a[href='#{new_subscribe_path}']", count: 0
     assert_select "[aria-label='Fade House Google Maps listing']", count: 0
     assert_select "#how-heading", count: 0
@@ -21,7 +22,8 @@ class VerticalsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Rocketbox for language schools/i
     assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
-    assert_select "a[href='#{vertical_guides_path("language-schools")}']", text: /Browse guides/
+    assert_select "#guide-heading", text: "Guide"
+    assert_select "a[href='#{vertical_guide_path("language-schools", guides(:language_school))}'] figure.bg-indigo-900"
   end
 
   test "unknown vertical returns not found" do
