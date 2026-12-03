@@ -22,4 +22,8 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 - Web → WA link: contact-step / `/app/whatsapp` `START_<code>` → [`WhatsappOnboarding.link!`](/app/services/whatsapp_onboarding.rb) attaches the phone to the same user/audit and submits when email is already set.
 - Dual paths converge on **one** open `BusinessAudit` (no doubles).
 
+## Guide rule dimensions
+
+Canon [`GuideRule`](/app/models/guide_rule.rb) may carry optional `priority` / `money_cost` / `time_cost` (each 1–3 or blank). Audits read through the linked rule; blank dimensions are omitted from public guide / teaser / unlocked displays ([`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb)). Edit in ActiveAdmin → Guide Rules or MCP `update_guide_rule`.
+
 Not in this doc yet: admin enrich (M4), generation, Stripe Purchase unlock, teaser.

@@ -43,6 +43,15 @@ _(No rules or callouts in this chapter.)_
 ### Rule #<%= rule.number %> — <%= rule.title %>
 
 - Public: <%= vertical_guide_chapter_url(@guide.vertical_slug, @guide, chapter, anchor: rule.fragment) %>
+<% if rule.priority.present? %>
+- Priority: <%= "★" * rule.priority %>
+<% end %>
+<% if rule.money_cost.present? %>
+- Money cost: <%= "$" * rule.money_cost %>
+<% end %>
+<% if rule.time_cost.present? %>
+- Time cost: <%= "#{rule.time_cost} clock#{"s" if rule.time_cost != 1}" %>
+<% end %>
 <% if rule.body.present? %>
 
 <%= rule.body.to_s.strip %>

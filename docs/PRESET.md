@@ -33,7 +33,7 @@ curl -s "https://rocketbox.plus/barbershops/guides/barbershop.md"
 
 Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), callouts, and before/after example image URLs when present. Admins also see the prompt in the rule’s admin-link menu.
 
-Public cover ([`_cover.html.erb`](/app/views/guides/_cover.html.erb)) uses `guide.cover_color` (`Guide::COVER_COLORS`: teal, indigo, rose, violet, slate; default teal) and overlays the seeded `character` [`PostSticker`](/app/models/post_sticker.rb). Chapters interleave [`GuideRule`](/app/models/guide_rule.rb) and [`GuideCallout`](/app/models/guide_callout.rb) via [`GuideChapter#entries`](/app/models/guide_chapter.rb) (shared `position`). Kind `important` shows the same character sticker; callout/rule CRUD in ActiveAdmin → **Guide Callouts** / **Guide Rules**.
+Public cover ([`_cover.html.erb`](/app/views/guides/_cover.html.erb)) uses `guide.cover_color` (`Guide::COVER_COLORS`: teal, indigo, rose, violet, slate; default teal) and overlays the seeded `character` [`PostSticker`](/app/models/post_sticker.rb). Chapters interleave [`GuideRule`](/app/models/guide_rule.rb) and [`GuideCallout`](/app/models/guide_callout.rb) via [`GuideChapter#entries`](/app/models/guide_chapter.rb) (shared `position`). Kind `important` shows the same character sticker; callout/rule CRUD in ActiveAdmin → **Guide Callouts** / **Guide Rules**. Optional rule dimensions (`priority`, `money_cost`, `time_cost`: 1–3 or blank) render under the title via [`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb) and are omitted when blank.
 
 ## Post settings (right panel)
 
