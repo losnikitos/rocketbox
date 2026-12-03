@@ -1,4 +1,4 @@
-<%# SMM is paused; primary CTAs aim at the audit product (landing path arrives with M2). %>
+<%# SMM is paused; primary CTAs aim at the audit product landing. %>
 <div class="<%= local_assigns.fetch(:container_class, "flex flex-wrap items-center gap-3") %>">
-  <%= link_to "Get started for free", sign_up_path(product_intent: Product::AUDIT), class: "rb-btn-primary" %>
+  <%= link_to "Get started for free", Product::AUDIT_PATH, class: "rb-btn-primary" %>
 </div>

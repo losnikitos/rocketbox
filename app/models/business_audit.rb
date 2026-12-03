@@ -31,6 +31,21 @@ class BusinessAudit < ApplicationRecord
 
   def vertical = Vertical.find(vertical_slug)
 
+  # Email + WhatsApp phone must both be on the user before leaving intake.
+  def ready_to_submit?
+    intake? && user&.email.present? && user.whatsapp_phone.present?
+  end
+
+  def submit!
+    raise ArgumentError, "Audit is not ready to submit" unless ready_to_submit?
+
+    update!(status: :awaiting_admin, submitted_at: Time.current)
+  end
+
+  def self.ensure_for!(user, vertical_slug: "barbershops")
+    user.open_business_audit || user.business_audits.create!(vertical_slug:)
+  end
+
   private
 
     def one_open_audit_per_user

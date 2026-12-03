@@ -1,0 +1,76 @@
+<% content_for(:title, "Business audit for #{@vertical.label} — Rocketbox") %>
+
+<section class="pb-12 pt-4 lg:pb-16 lg:pt-2">
+  <p class="text-sm font-medium text-ink-500"><%= @vertical.label %> · Business audit</p>
+  <h1 class="mt-3 max-w-3xl font-manrope text-[clamp(2rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink-900 text-balance">
+    See what your shop is missing — before you spend on ads.
+  </h1>
+  <p class="mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-ink-500">
+    A $20 one-off audit for barbershops. Tell us about the shop, send a few photos, and we pick the fixes that matter most — with before/after examples from the craft.
+  </p>
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    <%= link_to "Start your audit", vertical_audit_quiz_path(@vertical), class: "rb-btn-primary" %>
+    <% if @guide %>
+      <%= link_to "Browse the handbook", guide_path(@guide), class: "rb-btn-ghost" %>
+    <% end %>
+  </div>
+</section>
+
+<% landing = @vertical.landing %>
+<% if landing[:demos].present? %>
+  <section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="audit-proof-heading">
+    <h2 id="audit-proof-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+      Real shops. Clear before and after.
+    </h2>
+    <p class="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-ink-500">
+      The same barbershop demos we use on the vertical hub — a still from the chair becomes content that books the next cut.
+    </p>
+    <div class="mt-10 space-y-14">
+      <% landing[:demos].each do |demo| %>
+        <%= render "verticals/demo_pair", demo: demo %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @examples.any? %>
+  <section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="audit-examples-heading">
+    <h2 id="audit-examples-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+      What an audit looks like
+    </h2>
+    <p class="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-ink-500">
+      Sample rules from the <%= @guide.title %> handbook — your audit picks the ones your shop needs.
+    </p>
+    <div class="mt-10 space-y-12">
+      <% @examples.each do |example| %>
+        <%= render "guides/example", example: example %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="audit-how-heading">
+  <h2 id="audit-how-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+    How it works
+  </h2>
+  <ol class="mt-8 grid gap-8 sm:grid-cols-3">
+    <li>
+      <p class="text-sm font-medium text-ink-500">1</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">Answer a short quiz</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">Name, site, Instagram, Maps, a few photos, and what you want fixed.</p>
+    </li>
+    <li>
+      <p class="text-sm font-medium text-ink-500">2</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">We build your guide</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">We enrich the intake, pick the rules that matter, and prepare before/after examples.</p>
+    </li>
+    <li>
+      <p class="text-sm font-medium text-ink-500">3</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">Unlock in your dashboard</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">Preview the first fixes free, then unlock the full audit for $20 when you’re ready.</p>
+    </li>
+  </ol>
+  <div class="mt-10">
+    <%= link_to "Start your audit", vertical_audit_quiz_path(@vertical), class: "rb-btn-primary" %>
+  </div>
+</section>

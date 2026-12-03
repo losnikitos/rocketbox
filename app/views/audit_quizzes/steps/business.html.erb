@@ -1,0 +1,14 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "What’s the shop called?",
+      lede: "We’ll use this on your audit and in follow-ups."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "business"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_business_name", "Barbershop name", class: tw_label_classes %>
+      <%= text_field_tag "audit[business_name]", @user.business_name,
+            required: true, autocomplete: "organization",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>

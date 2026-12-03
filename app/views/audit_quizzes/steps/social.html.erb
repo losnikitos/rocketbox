@@ -1,0 +1,24 @@
+<%
+  instagram_link = @user.links.find { |l| l.url.to_s.match?(/instagram\.com/i) }
+  maps_link = @user.links.find { |l| l.url.to_s.match?(/google\.[^\/]+\/maps|maps\.google|goo\.gl\/maps|maps\.app\.goo/i) }
+%>
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "Instagram and Google Maps",
+      lede: "Handles or full links both work. Skip either if you don’t have them yet."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "social"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_instagram_url", "Instagram", class: tw_label_classes %>
+      <%= text_field_tag "audit[instagram_url]", instagram_link&.url,
+            placeholder: "@yourshop or https://instagram.com/…",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <div>
+      <%= label_tag "audit_maps_url", "Google Maps listing", class: tw_label_classes %>
+      <%= url_field_tag "audit[maps_url]", maps_link&.url,
+            placeholder: "https://maps.google.com/…",
+            class: tw_input_classes %>
+    </div>
+    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>

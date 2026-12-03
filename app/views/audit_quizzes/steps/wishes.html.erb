@@ -1,0 +1,14 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "What do you want fixed?",
+      lede: "Free-form is fine — look, booking, Google reviews, Instagram, whatever’s on your mind."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "wishes"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_wishes", "Your wishes", class: tw_label_classes %>
+      <%= text_area_tag "audit[wishes]", @audit.wishes, rows: 5,
+            placeholder: "e.g. Windows look tired, Instagram is quiet, want more weekday bookings…",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>

@@ -1,0 +1,14 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "Got a website?",
+      lede: "Paste the homepage if you have one — skip if you don’t."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "website"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_homepage_url", "Website URL", class: tw_label_classes %>
+      <%= url_field_tag "audit[homepage_url]", @user.homepage_url,
+            autocomplete: "url", placeholder: "https://",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>
