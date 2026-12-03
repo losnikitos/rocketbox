@@ -40,3 +40,5 @@
 
 **/.DS_Store
 /reels/.venv
+
+/.playwright-mcp/*
