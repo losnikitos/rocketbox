@@ -7,7 +7,7 @@ class Product
   SMM = "smm"
   KEYS = [ AUDIT, SMM ].freeze
 
-  # Public entry for the barbershop business audit (landing ships in a later milestone).
+  # Public entry for the barbershop business audit.
   AUDIT_PATH = "/barbershops/audit"
 
   class << self

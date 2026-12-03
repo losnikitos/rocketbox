@@ -44,4 +44,43 @@ class BusinessAuditTest < ActiveSupport::TestCase
     assert_predicate audit, :open?
     assert_equal users(:lazaro_nixon), audit.user
   end
+
+  test "ready_to_submit requires email and whatsapp phone" do
+    user = User.create!(product_intent: Product::AUDIT)
+    audit = user.business_audits.create!
+
+    assert_not audit.ready_to_submit?
+
+    user.update!(email: "shop@example.com")
+    assert_not audit.ready_to_submit?
+
+    user.update!(whatsapp_phone: "447700900999")
+    assert_predicate audit, :ready_to_submit?
+  end
+
+  test "submit! moves to awaiting_admin" do
+    user = User.create!(email: "ready@example.com", whatsapp_phone: "447700900998", product_intent: Product::AUDIT)
+    audit = user.business_audits.create!
+
+    audit.submit!
+
+    assert_predicate audit, :awaiting_admin?
+    assert_not_nil audit.submitted_at
+  end
+
+  test "submit! raises when contact gates fail" do
+    user = User.create!(product_intent: Product::AUDIT)
+    audit = user.business_audits.create!
+
+    assert_raises(ArgumentError) { audit.submit! }
+    assert_predicate audit.reload, :intake?
+  end
+
+  test "ensure_for! reuses open audit" do
+    first = BusinessAudit.ensure_for!(@user)
+    second = BusinessAudit.ensure_for!(@user)
+
+    assert_equal first, second
+  end
 end
+

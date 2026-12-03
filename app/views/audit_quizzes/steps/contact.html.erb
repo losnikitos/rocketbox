@@ -1,0 +1,30 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "How do we reach you?",
+      lede: "Email and phone are required. We’ll use WhatsApp on this number for updates about your audit."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_submit_path(@vertical), method: :post, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_email", "Email", class: tw_label_classes %>
+      <%= email_field_tag "audit[email]", @user.email,
+            required: true, autocomplete: "email",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <div>
+      <%= label_tag "audit_phone", "Mobile / WhatsApp", class: tw_label_classes %>
+      <%= telephone_field_tag "audit[phone]", @user.whatsapp_phone.presence || @user.phone,
+            required: true, autocomplete: "tel",
+            placeholder: "+44 …",
+            class: tw_input_classes %>
+    </div>
+    <label class="flex items-start gap-3 text-sm font-medium text-ink-700">
+      <%= check_box_tag "audit[marketing_consent]", "1", false,
+            required: true,
+            class: "mt-1 size-4 rounded border-ink-900/20 text-rocket focus:ring-rocket/30" %>
+      <span>
+        I agree to receive email and WhatsApp updates about my business audit and related Rocketbox tips.
+        <span class="block font-normal text-ink-500">Copy-only consent for now — we don’t store a separate consent record.</span>
+      </span>
+    </label>
+    <%= submit_tag "Submit audit request", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>

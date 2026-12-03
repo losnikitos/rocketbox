@@ -168,6 +168,17 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Public vertical hubs last among marketing paths so /app, /studio, /pricing, auth, etc. win first.
+  # Audit landing + quiz nest under the vertical hub (barbershops only for v1).
+  constraints vertical: Regexp.union(BusinessAudit::VERTICAL_SLUGS) do
+    get ":vertical/audit", to: "audits#show", as: :vertical_audit
+    get ":vertical/audit/quiz", to: "audit_quizzes#show", as: :vertical_audit_quiz, defaults: { step: "business" }
+    get ":vertical/audit/quiz/:step", to: "audit_quizzes#show", as: :vertical_audit_quiz_step,
+      constraints: { step: Regexp.union(AuditQuizzesController::STEPS) }
+    patch ":vertical/audit/quiz/:step", to: "audit_quizzes#update",
+      constraints: { step: Regexp.union(AuditQuizzesController::STEPS) }
+    post ":vertical/audit/quiz/submit", to: "audit_quizzes#submit", as: :vertical_audit_quiz_submit
+  end
+
   get ":vertical", to: "verticals#show", as: :vertical,
     constraints: { vertical: Vertical::SLUG_CONSTRAINT }
 

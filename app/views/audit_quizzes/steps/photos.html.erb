@@ -1,0 +1,20 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "A few photos of the shop",
+      lede: "Exterior, interior, and logo if you have them. You can add more later — admin will enrich what’s missing."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "photos"), method: :patch, multipart: true, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_exterior", "Exterior / storefront", class: tw_label_classes %>
+      <%= file_field_tag "audit[exterior]", accept: "image/*", class: tw_input_classes %>
+    </div>
+    <div>
+      <%= label_tag "audit_interior", "Interior", class: tw_label_classes %>
+      <%= file_field_tag "audit[interior]", accept: "image/*", class: tw_input_classes %>
+    </div>
+    <div>
+      <%= label_tag "audit_logo", "Logo or sign", class: tw_label_classes %>
+      <%= file_field_tag "audit[logo]", accept: "image/*", class: tw_input_classes %>
+    </div>
+    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+  <% end %>
+<% end %>

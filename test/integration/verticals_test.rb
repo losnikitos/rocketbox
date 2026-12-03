@@ -8,7 +8,7 @@ class VerticalsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /fade/
-    assert_select "a[href='#{sign_up_path(product_intent: Product::AUDIT)}']", text: "Get started for free"
+    assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
     assert_select "a[href='#{new_subscribe_path}']", count: 0
     assert_select "[aria-label='Fade House Google Maps listing']"
   end
@@ -18,7 +18,7 @@ class VerticalsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /lesson/
-    assert_select "a[href='#{sign_up_path(product_intent: Product::AUDIT)}']", text: "Get started for free"
+    assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
   end
 
   test "unknown vertical returns not found" do

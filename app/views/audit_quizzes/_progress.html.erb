@@ -1,0 +1,13 @@
+<%# locals: step: %>
+<% steps = AuditQuizzesController::STEPS %>
+<% index = steps.index(step).to_i %>
+<nav aria-label="Quiz progress" class="mb-8">
+  <p class="text-sm font-medium text-ink-500">
+    Step <%= index + 1 %> of <%= steps.size %>
+  </p>
+  <ol class="mt-3 flex gap-1.5" aria-hidden="true">
+    <% steps.each_with_index do |name, i| %>
+      <li class="h-1 flex-1 rounded-full <%= i <= index ? "bg-ink-900" : "bg-ink-900/10" %>"></li>
+    <% end %>
+  </ol>
+</nav>

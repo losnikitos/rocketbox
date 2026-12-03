@@ -8,7 +8,7 @@ class HomeCtaTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /handle marketing/i
-    assert_select "a[href='#{sign_up_path(product_intent: Product::AUDIT)}']", text: "Get started for free"
+    assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
     assert_select "a[href='#{new_subscribe_path}']", count: 0
     assert_select "form[action='#{subscription_checkout_path}']", count: 0
   end
