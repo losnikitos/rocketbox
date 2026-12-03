@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120310) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_124958) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -78,6 +78,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120310) do
     t.string "vertical_slug", default: "barbershops", null: false
     t.index ["slug"], name: "index_articles_on_slug"
     t.index ["vertical_slug", "slug"], name: "index_articles_on_vertical_slug_and_slug", unique: true
+  end
+
+  create_table "business_audits", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "vertical_slug", default: "barbershops", null: false
+    t.string "status", default: "intake", null: false
+    t.text "wishes"
+    t.text "notes"
+    t.datetime "submitted_at"
+    t.datetime "inputs_ready_at"
+    t.datetime "generating_started_at"
+    t.datetime "approved_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status"], name: "index_business_audits_on_status"
+    t.index ["user_id"], name: "index_business_audits_on_user_id"
+    t.index ["user_id"], name: "index_business_audits_open_per_user", unique: true, where: "status != 'unlocked'"
+    t.index ["vertical_slug"], name: "index_business_audits_on_vertical_slug"
   end
 
   create_table "chats", force: :cascade do |t|
@@ -705,7 +724,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120310) do
     t.string "whatsapp_link_code"
     t.json "fresha_calendar"
     t.string "studio_vertical_slug"
+    t.string "product_intent", default: "audit", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["product_intent"], name: "index_users_on_product_intent"
     t.index ["studio_vertical_slug"], name: "index_users_on_studio_vertical_slug"
     t.index ["whatsapp_link_code"], name: "index_users_on_whatsapp_link_code", unique: true
     t.index ["whatsapp_phone"], name: "index_users_on_whatsapp_phone"
@@ -770,6 +791,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120310) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "article_topics_articles", "article_topics", on_delete: :cascade
   add_foreign_key "article_topics_articles", "articles", on_delete: :cascade
+  add_foreign_key "business_audits", "users"
   add_foreign_key "chats", "ruby_llm_models"
   add_foreign_key "chats", "users"
   add_foreign_key "crawls", "links"

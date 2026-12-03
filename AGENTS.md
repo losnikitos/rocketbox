@@ -14,7 +14,7 @@ Rocketbox handles marketing for small businesses while owners keep doing their c
 
 **Not the homepage story:** Setup/run mechanics stay off the public marketing surface. Ads target specific verticals (barbershops, salons, etc.); the site speaks to “your business.”
 
-**Current go-to-market:** Public CTA is “Get started for free” at `/sign_up` ([signups](/app/controllers/signups_controller.rb)), which starts onboarding in WhatsApp. Public pricing lives at `/pricing` ([tiers](/app/controllers/pricing_controller.rb)); plan CTAs also go to `/sign_up`.
+**Current go-to-market:** Primary product is the barbershop **business audit** (`Product::AUDIT` on [`User#product_intent`](/app/models/user.rb); see [AUDIT.md](./docs/AUDIT.md)). Public CTA is still “Get started for free” at `/sign_up?product_intent=audit` ([signups](/app/controllers/signups_controller.rb)) while the `/barbershops/audit` landing lands; SMM onboarding is paused as the primary CTA. Public pricing lives at `/pricing` ([tiers](/app/controllers/pricing_controller.rb)).
 
 **Proof / examples:** Vertical hubs at `/:vertical` for `barbershops` and `language-schools` ([Vertical](/app/models/vertical.rb), [controller](/app/controllers/verticals_controller.rb)); Studio stays at `/studio/:vertical`. Real barbershop demos are reused on the home page.
 
@@ -104,4 +104,7 @@ Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `Pos
 
 ### [MCP.md](./docs/MCP.md)
 Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Call `set_vertical` once per session; tools scope to that vertical (optional `vertical=` override). `run_ruby` evals Ruby in the live Rails process like Kamal `rails runner` — **full production side effects**, no dry-run; admin OAuth; audited in `mcp_ruby_runs`.
+
+### [AUDIT.md](./docs/AUDIT.md)
+Business audit product (`Product::AUDIT`): `User#product_intent`, `BusinessAudit` status machine, ActiveAdmin stub. Landing/quiz/paywall land in later milestones.
 
