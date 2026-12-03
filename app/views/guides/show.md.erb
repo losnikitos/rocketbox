@@ -1,7 +1,8 @@
 # Guide: <%= @guide.title %>
 
-- Public: <%= guide_url(@guide) %>
+- Public: <%= vertical_guide_url(@guide.vertical_slug, @guide) %>
 - Slug: `<%= @guide.slug %>`
+- Vertical: `<%= @guide.vertical_slug %>`
 - Access: <%= @guide.access_label %>
 - Published: <%= @guide.published? ? "yes" : "no (draft)" %>
 <% if @guide.lede.present? %>
@@ -19,7 +20,7 @@ Full guide (chapters, rules, image prompts, examples) for agents. Studio browse 
 ## Chapter <%= ci + 1 %> — <%= chapter.title %>
 
 - Slug: `<%= chapter.slug %>`
-- Public: <%= guide_chapter_url(@guide, chapter) %>
+- Public: <%= vertical_guide_chapter_url(@guide.vertical_slug, @guide, chapter) %>
 <% if chapter.lede.present? %>
 
 <%= chapter.lede.to_s.strip %>
@@ -41,7 +42,7 @@ _(No rules or callouts in this chapter.)_
 
 ### Rule #<%= rule.number %> — <%= rule.title %>
 
-- Public: <%= guide_chapter_url(@guide, chapter, anchor: rule.fragment) %>
+- Public: <%= vertical_guide_chapter_url(@guide.vertical_slug, @guide, chapter, anchor: rule.fragment) %>
 <% if rule.body.present? %>
 
 <%= rule.body.to_s.strip %>

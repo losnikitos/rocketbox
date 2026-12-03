@@ -40,10 +40,10 @@ class ApplicationController < ActionController::Base
 
     # Admins always carry the viewed business in /app URLs so links are shareable.
     # Studio lives under /studio/:vertical — no ?account=; vertical comes from the path (and cookie).
-    # Controllers that also exist outside Studio (e.g. public VerticalsController) must not be
-    # listed by controller_name alone — use the /studio path prefix for those.
+    # Controllers that also exist outside Studio (public guides / guide_chapters under /:vertical/guides)
+    # must not be listed by controller_name alone — use the /studio path prefix for those.
     STUDIO_CONTROLLERS = %w[
-      posts media_banks articles guides guide_chapters guide_rules presets
+      posts media_banks articles guide_rules presets
       post_renders post_transitions homes
     ].freeze
 

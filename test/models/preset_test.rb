@@ -23,7 +23,7 @@ class PresetTest < ActiveSupport::TestCase
     assert_equal "v0", scenes.first.slug
     assert_equal "cta", scenes.last.slug
     assert_includes scenes.find { it.slug == "overlay-10" }.text, "#10"
-    assert_equal "/guides/barbershop", scenes.last.href
+    assert_equal "/barbershops/guides/barbershop", scenes.last.href
     assert_equal frame1, scenes.find { it.slug == "v1" }.image
     assert_equal frame2, scenes.find { it.slug == "v2" }.image
   end

@@ -1,16 +1,18 @@
-<% content_for(:title, "#{@guide.title} — Guides — Rocketbox") %>
+<% content_for(:title, "#{@guide.title} — #{@vertical.label} — Rocketbox") %>
 <% first_chapter = @guide.first_chapter %>
 
 <article class="pb-16 pt-4 lg:pb-24 lg:pt-2">
   <p class="text-sm font-semibold uppercase tracking-wide text-ink-500">
-    <%= link_to "Guides", guides_path, class: "text-ink-500 hover:text-ink-900" %>
+    <%= link_to @vertical.label, vertical_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
+    <span class="text-ink-300">/</span>
+    <%= link_to "Guides", vertical_guides_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
   </p>
 
   <%# Promo hero — cover + pitch before any chapter reading %>
   <header class="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
     <div class="mx-auto w-full max-w-72 sm:max-w-80 lg:mx-0">
       <% if first_chapter && @guide.open? %>
-        <%= link_to guide_chapter_path(@guide, first_chapter), class: "block no-underline", aria: { label: "Start reading #{@guide.title}" } do %>
+        <%= link_to vertical_guide_chapter_path(@vertical, @guide, first_chapter), class: "block no-underline", aria: { label: "Start reading #{@guide.title}" } do %>
           <%= render "guides/cover", guide: @guide, size: :hero %>
         <% end %>
       <% else %>
@@ -41,7 +43,7 @@
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <% if first_chapter && @guide.open? %>
-          <%= link_to "Start reading →", guide_chapter_path(@guide, first_chapter), class: "rb-btn-primary" %>
+          <%= link_to "Start reading →", vertical_guide_chapter_path(@vertical, @guide, first_chapter), class: "rb-btn-primary" %>
         <% end %>
         <%= link_to "Contents", "#contents", class: "rb-btn-ghost" %>
       </div>
@@ -55,7 +57,7 @@
     <ol class="mt-6 divide-y divide-ink-900/10 border-y border-ink-900/10">
       <% @guide.chapters.each_with_index do |chapter, index| %>
         <li>
-          <%= link_to guide_chapter_path(@guide, chapter), class: "flex items-baseline justify-between gap-4 py-4 no-underline hover:text-rocket" do %>
+          <%= link_to vertical_guide_chapter_path(@vertical, @guide, chapter), class: "flex items-baseline justify-between gap-4 py-4 no-underline hover:text-rocket" do %>
             <span class="flex min-w-0 items-baseline gap-3">
               <span class="font-mono text-sm text-ink-400"><%= format("%02d", index + 1) %></span>
               <span class="font-manrope text-lg font-bold tracking-tight text-ink-900"><%= chapter.title %></span>

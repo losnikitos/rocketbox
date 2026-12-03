@@ -1,7 +1,7 @@
 <%# locals: guide:, chapter:, chapter_url: (optional → chapter path), button_class: %>
 <% previous = chapter.previous_chapter %>
 <% following = chapter.next_chapter %>
-<% chapter_url ||= ->(sibling) { guide_chapter_path(guide, sibling) } %>
+<% chapter_url ||= ->(sibling) { vertical_guide_chapter_path(guide.vertical_slug, guide, sibling) } %>
 <% button_class = local_assigns.fetch(:button_class, "rb-btn-ghost") %>
 <% base_class = "#{button_class} flex-1 gap-1.5 px-3 py-2 text-sm" %>
 

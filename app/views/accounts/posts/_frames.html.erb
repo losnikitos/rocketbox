@@ -53,7 +53,7 @@
           <h3 class="text-sm font-semibold text-ink-900">v<%= position %></h3>
           <% if rule %>
             <p class="mt-1 text-xs">
-              <%= link_to guide_chapter_path(rule.guide, rule.chapter, account: nil, anchor: rule.fragment),
+              <%= link_to vertical_guide_chapter_path(rule.guide.vertical_slug, rule.guide, rule.chapter, anchor: rule.fragment),
                     target: "_blank", rel: "noopener",
                     class: "inline-flex items-center gap-1 text-ink-500 hover:text-ink-900" do %>
                 #<%= rule.number %> · <%= rule.title %>

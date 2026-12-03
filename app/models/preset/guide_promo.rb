@@ -9,7 +9,7 @@ class Preset::GuidePromo < Preset
   NAME = "Guide promo"
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
-  CTA_HREF = "/guides/barbershop"
+  CTA_HREF = "/barbershops/guides/barbershop"
 
   # GSAP overlay params (Studio authoring + Ferrum MP4 scrub).
   # Studio timeline UI exports this shape for agents to hardcode later.
