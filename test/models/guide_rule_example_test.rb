@@ -53,5 +53,26 @@ class GuideRuleExampleTest < ActiveSupport::TestCase
     assert_equal "example-#{second.id}", second.fragment
     assert_equal "example-#{second.id}-before", second.before_fragment
     assert_equal "example-#{second.id}-after", second.after_fragment
+    assert_equal "photo", first.frame
+    assert_not first.phone_frame?
+  end
+
+  test "phone frame is allowed and marked" do
+    example = @rule.examples.create!(
+      frame: "phone",
+      before_image: { io: file_fixture("logo.png").open, filename: "b.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "a.png", content_type: "image/png" }
+    )
+
+    assert_equal "phone", example.frame
+    assert example.phone_frame?
+
+    bad = @rule.examples.new(
+      frame: "tablet",
+      before_image: { io: file_fixture("logo.png").open, filename: "b.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "a.png", content_type: "image/png" }
+    )
+    assert_not bad.valid?
+    assert_includes bad.errors[:frame], "is not included in the list"
   end
 end
