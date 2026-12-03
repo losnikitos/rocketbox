@@ -3,24 +3,24 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
-      "fingerprint": "7b0ac48206137baa4fdc2d02de812938545cd9d5f36b9eef687a9a49fae7c1d0",
+      "fingerprint": "9625505e32e845eeffd50c14532725380c109623514f507cfd8663cdba63cd4d",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
       "file": "app/views/accounts/articles/show.html.erb",
-      "line": 41,
+      "line": 40,
       "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to(Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, :class => \"text-rocket hover:underline\", :target => \"_blank\", :rel => \"noopener noreferrer\")",
+      "code": "link_to(Article.for_vertical(@vertical.slug).includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, Article.for_vertical(@vertical.slug).includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url, :class => \"text-rocket hover:underline\", :target => \"_blank\", :rel => \"noopener noreferrer\")",
       "render_path": null,
       "location": {
         "type": "template",
         "template": "accounts/articles/show"
       },
-      "user_input": "Article.includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url",
+      "user_input": "Article.for_vertical(@vertical.slug).includes(:topics).with_attached_images.with_attached_original.friendly.find(params[:slug]).source_url",
       "confidence": "Weak",
       "cwe_id": [
         79
       ],
-      "note": "Article validates source_url format as http(s) only."
+      "note": "Article validates source_url format as http(s) only. Fingerprint refreshed after for_vertical scope landed in the show lookup."
     },
     {
       "warning_type": "Cross-Site Scripting",
@@ -88,7 +88,31 @@
         22
       ],
       "note": "Type.find only matches a code-defined type's slug; original is that class's fixed file under the app."
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "6694caadbd6c4c516e440602b68fbe9bd80d3ce0cf02eef35e0250aad40197e4",
+      "check_name": "Evaluation",
+      "message": "Dynamic code evaluation",
+      "file": "app/services/mcp_tools/run_ruby.rb",
+      "line": 122,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "Object.new.instance_eval do\n binding\n end.eval(code, \"(mcp run_ruby)\", 1)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "McpTools::RunRuby::Run",
+        "method": "self.capture_eval"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Intentional admin-OAuth MCP ops tool (run_ruby); same trust model as Kamal rails runner. Audited; no dry-run by design."
     }
   ],
-  "brakeman_version": "8.0.6"
+  "brakeman_version": "8.1.1"
 }
