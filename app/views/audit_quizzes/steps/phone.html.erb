@@ -1,0 +1,16 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "What’s your WhatsApp number?",
+      lede: "We’ll text a short code on WhatsApp to confirm it’s you — no app install steps."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "phone"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_phone", "Mobile number", class: tw_label_classes %>
+      <%= telephone_field_tag "audit[phone]", session[:audit_phone],
+            required: true, autocomplete: "tel",
+            placeholder: "+44 7700 900123",
+            class: tw_input_classes, autofocus: true %>
+      <p class="mt-2 text-sm text-ink-500">Include country code (UK numbers can start with 0 or +44).</p>
+    </div>
+    <%= render "audit_quizzes/actions", label: "Continue" %>
+  <% end %>
+<% end %>

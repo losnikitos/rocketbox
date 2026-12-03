@@ -1,0 +1,14 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "What’s your email?",
+      lede: "We’ll send a short code so we know it’s yours — then your audit updates land here."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "email"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_email", "Email", class: tw_label_classes %>
+      <%= email_field_tag "audit[email]", @user.email.presence || session[:audit_email],
+            required: true, autocomplete: "email",
+            class: tw_input_classes, autofocus: true %>
+    </div>
+    <%= render "audit_quizzes/actions", label: "Continue" %>
+  <% end %>
+<% end %>

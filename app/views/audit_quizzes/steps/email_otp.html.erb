@@ -1,0 +1,20 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "Check your email",
+      lede: "We sent a 6-digit code to #{@pending_email}."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "email_otp"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_otp", "Confirmation code", class: tw_label_classes %>
+      <%= text_field_tag "audit[otp]", @otp_code,
+            required: true, autofocus: true, autocomplete: "one-time-code",
+            inputmode: "numeric", pattern: "[0-9]*", maxlength: 6,
+            class: tw_input_classes %>
+    </div>
+    <p class="text-sm text-ink-500">
+      Wrong address?
+      <%= link_to "Use a different email", vertical_audit_quiz_step_path(@vertical, "email"),
+            class: "font-medium text-ink-900 underline underline-offset-2" %>.
+    </p>
+    <%= render "audit_quizzes/actions", label: "Verify" %>
+  <% end %>
+<% end %>

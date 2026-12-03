@@ -1,0 +1,23 @@
+<%= render layout: "audit_quizzes/shell", locals: {
+      title: "Enter the WhatsApp code",
+      lede: "We sent a 6-digit code to +#{@pending_phone}."
+    } do %>
+  <%= form_with url: vertical_audit_quiz_step_path(@vertical, "phone_otp"), method: :patch, class: "space-y-6" do %>
+    <div>
+      <%= label_tag "audit_otp", "Confirmation code", class: tw_label_classes %>
+      <%= text_field_tag "audit[otp]", @otp_code,
+            required: true, autofocus: true, autocomplete: "one-time-code",
+            inputmode: "numeric", pattern: "[0-9]*", maxlength: 6,
+            class: tw_input_classes %>
+    </div>
+    <p class="text-sm text-ink-500">
+      Wrong number?
+      <%= link_to "Use a different number", vertical_audit_quiz_step_path(@vertical, "phone"),
+            class: "font-medium text-ink-900 underline underline-offset-2" %>.
+    </p>
+    <p class="text-sm font-medium text-ink-600">
+      By clicking <%= submit_label %> you agree to receive email and WhatsApp updates about your business audit and related tips.
+    </p>
+    <%= render "audit_quizzes/actions", label: submit_label %>
+  <% end %>
+<% end %>

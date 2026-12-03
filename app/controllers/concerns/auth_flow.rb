@@ -13,8 +13,20 @@ module AuthFlow
       challenge
     end
 
+    def issue_whatsapp_otp!(phone)
+      challenge = PhoneChallenge.issue_and_deliver!(phone)
+      return challenge if challenge == :throttled || challenge == :invalid
+
+      session[:phone_otp_preview] = challenge[:code] if Rails.env.development?
+      challenge
+    end
+
     def otp_preview_code
       session[:otp_preview] if Rails.env.development?
+    end
+
+    def phone_otp_preview_code
+      session[:phone_otp_preview] if Rails.env.development?
     end
 
     def start_session!(user)
@@ -25,6 +37,7 @@ module AuthFlow
 
     def clear_otp_preview!
       session.delete(:otp_preview)
+      session.delete(:phone_otp_preview)
     end
 
     # Resume an in-progress Studio MCP OAuth authorize after sign-in.

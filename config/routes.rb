@@ -208,7 +208,6 @@ Rails.application.routes.draw do
       constraints: { step: Regexp.union(AuditQuizzesController::STEPS) }
     patch ":vertical/audit/quiz/:step", to: "audit_quizzes#update",
       constraints: { step: Regexp.union(AuditQuizzesController::STEPS) }
-    post ":vertical/audit/quiz/submit", to: "audit_quizzes#submit", as: :vertical_audit_quiz_submit
   end
 
   get ":vertical", to: "verticals#show", as: :vertical,
