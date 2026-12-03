@@ -12,7 +12,7 @@ class GuideChaptersController < ApplicationController
       rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } }
     ).friendly.find(params[:slug])
   rescue ActiveRecord::RecordNotFound
-    redirect_to vertical_guides_path(@vertical), alert: "That chapter could not be found."
+    redirect_to vertical_path(@vertical), alert: "That chapter could not be found."
   end
 
   private

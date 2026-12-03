@@ -28,6 +28,7 @@ module Accounts
       else
         @vertical = Vertical.find(@page)
         @landing = @vertical.landing
+        @guide = Guide.published.for_vertical(@vertical.slug).order(:title).first
         render :vertical, layout: "application"
       end
     end

@@ -23,7 +23,7 @@ Open locally while signed in as admin. Example: http://localhost:3003/studio/bar
 
 ## Guides
 
-Public HTML lives under each vertical hub: [`/:vertical/guides`](/barbershops/guides) ([controller](/app/controllers/guides_controller.rb)). Studio browse (admin, app frame + outline tree): `/studio/:vertical/guides` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershops`, `language-schools`). Legacy `/guides` and `/guides/:slug` 301 to the vertical path.
+One published guide per vertical. The cloth cover sits on the vertical hub ([`/:vertical`](/barbershops), [controller](/app/controllers/verticals_controller.rb)); promo + contents at [`/:vertical/guides/:slug`](/barbershops/guides/barbershop) ([controller](/app/controllers/guides_controller.rb)). `/:vertical/guides` 301s to the hub. Studio browse (admin, app frame + outline tree): `/studio/:vertical/guides` ([controller](/app/controllers/accounts/guides_controller.rb)) — read-only; same chapter/rule body as public. No Studio create/edit forms — edit via ActiveAdmin, `bin/rails runner`, or agents. Each guide has a `vertical_slug` (`barbershops`, `language-schools`). Legacy `/guides` 301s to the default hub; `/guides/:slug` 301s to the vertical guide path.
 
 Agent Markdown at the public path plus `.md`. No auth. Example:
 

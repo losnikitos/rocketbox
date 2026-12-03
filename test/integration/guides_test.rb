@@ -3,32 +3,32 @@
 require "test_helper"
 
 class GuidesTest < ActionDispatch::IntegrationTest
-  test "vertical guides index lists that vertical's published guides" do
+  test "vertical guides index redirects to the vertical hub" do
     get vertical_guides_path("barbershops")
 
+    assert_redirected_to "/barbershops"
+    assert_equal 301, response.status
+  end
+
+  test "vertical hub shows that vertical's published guide cover" do
+    get vertical_path("barbershops")
+
     assert_response :success
-    assert_select "h1", text: "Guides"
-    assert_select "a[href='#{vertical_path("barbershops")}']", text: "Barbershops"
+    assert_select "#guide-heading", text: "Guide"
     assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Rocketbox Guide/
     assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Barbershop/
     assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}']", text: /Free/
     assert_select "a[href='#{vertical_guide_path("barbershops", guides(:barbershop))}'] figure.bg-teal-800"
     assert_select "a[href='#{vertical_guide_path("barbershops", guides(:language_school))}']", count: 0
+    assert_no_match(/group-hover:rotate/, response.body)
     assert_select "nav[aria-label='Primary'] a[href='#{vertical_guides_path("barbershops")}']", count: 0
     assert_select "nav[aria-label='Product'] a", text: "Guides", count: 0
   end
 
-  test "vertical hub links to its guides" do
-    get vertical_path("barbershops")
-
-    assert_response :success
-    assert_select "a[href='#{vertical_guides_path("barbershops")}']", text: /Browse guides/
-  end
-
-  test "legacy /guides index redirects to default vertical" do
+  test "legacy /guides index redirects to default vertical hub" do
     get "/guides"
 
-    assert_redirected_to "/barbershops/guides"
+    assert_redirected_to "/barbershops"
     assert_equal 301, response.status
   end
 
@@ -73,10 +73,10 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "figure img[aria-hidden='true']"
   end
 
-  test "wrong vertical for a guide redirects to that vertical's guides index" do
+  test "wrong vertical for a guide redirects to that vertical's hub" do
     get vertical_guide_path("language-schools", guides(:barbershop))
 
-    assert_redirected_to vertical_guides_path("language-schools")
+    assert_redirected_to vertical_path("language-schools")
   end
 
   test "chapter show lists numbered rules, important callouts, and before/after examples" do
