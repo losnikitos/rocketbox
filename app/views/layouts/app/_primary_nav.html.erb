@@ -29,91 +29,97 @@
   <ul class="flex flex-col gap-0.5">
     <% current_folder = @folder || @media&.folder || @prompt&.folder %>
     <li>
-      <% folder_counts = [ Current.account.library_media, Prompt.where(user_id: [ nil, Current.account.id ]), Current.account.reviews.active ]
-           .map { it.group(:folder_id).count }.reduce(:merge) %>
-      <ul aria-label="Folder tree">
-        <li>
-          <%= link_to recent_path,
-                class: "flex min-w-0 flex-1 items-center gap-2 rounded-xl py-1.5 pr-3 pl-3 text-sm font-medium text-ink-500 transition hover:bg-ink-900/5 aria-[current=page]:bg-ink-900/5 aria-[current=page]:text-ink-900",
-                aria: { current: ("page" if section == :recent) } do %>
-            <%= heroicon "clock", variant: :micro, options: { class: "size-4 shrink-0 text-ink-400", "aria-hidden": true } %>
-            <span class="truncate">Recent</span>
-          <% end %>
-        </li>
-        <% sidebar_roots.each do |root| %>
+      <details class="group" <%= "open" if section.in?(%i[recent folders workflows layers schedule]) %>>
+        <summary class="flex w-full cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 [&::-webkit-details-marker]:hidden">
+          SMM
+          <%= heroicon "chevron-right", variant: :mini, options: { class: "ml-auto size-4 shrink-0 text-ink-400 group-open:rotate-90", "aria-hidden": true } %>
+        </summary>
+        <ul class="flex flex-col gap-0.5">
           <li>
-            <details class="group" <%= "open" if current_folder&.root == root %>>
-              <summary class="flex cursor-pointer list-none items-center rounded-xl [&::-webkit-details-marker]:hidden">
-                <%= render "layouts/app/folder_link", folder: root, current_folder:, count: folder_counts[root.id] %>
-                <% if root.children.any? %>
-                  <%= heroicon "chevron-right", variant: :mini, options: { class: "mx-1 size-6 shrink-0 rounded-lg p-1 text-ink-400 transition hover:bg-ink-900/5 group-open:rotate-90", "aria-hidden": true } %>
+            <% folder_counts = [ Current.account.library_media, Prompt.where(user_id: [ nil, Current.account.id ]), Current.account.reviews.active ]
+                 .map { it.group(:folder_id).count }.reduce(:merge) %>
+            <ul aria-label="Folder tree">
+              <li>
+                <%= link_to recent_path,
+                      class: "flex min-w-0 flex-1 items-center gap-2 rounded-xl py-1.5 pr-3 pl-3 text-sm font-medium text-ink-500 transition hover:bg-ink-900/5 aria-[current=page]:bg-ink-900/5 aria-[current=page]:text-ink-900",
+                      aria: { current: ("page" if section == :recent) } do %>
+                  <%= heroicon "clock", variant: :micro, options: { class: "size-4 shrink-0 text-ink-400", "aria-hidden": true } %>
+                  <span class="truncate">Recent</span>
                 <% end %>
-              </summary>
-              <ul>
-                <% root.children.each do |folder| %>
-                  <li><%= render "layouts/app/folder_link", folder:, current_folder:, count: folder_counts[folder.id] %></li>
-                <% end %>
-              </ul>
-            </details>
-          </li>
-        <% end %>
-      </ul>
-    </li>
-    <li class="mt-2">
-      <ol>
-        <% if Current.user&.admin? %>
-          <li>
-            <% current_workflow = @workflow if @workflow&.persisted? %>
-            <details class="group" <%= "open" if section == :workflows %>>
-              <summary class="flex cursor-pointer list-none items-center rounded-xl [&::-webkit-details-marker]:hidden">
-                <%= link_to workflows_path,
-                      class: "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
-                      aria: { selected: section == :workflows && !current_workflow } do %>
-                  <%= lucide_icon("workflow", class: "size-5 shrink-0", "stroke-width": 1.5, "aria-hidden": true) %>
-                  Workflows
-                <% end %>
-                <%= heroicon "chevron-right", variant: :mini, options: { class: "mx-1 size-6 shrink-0 rounded-lg p-1 text-ink-400 transition hover:bg-ink-900/5 group-open:rotate-90", "aria-hidden": true } %>
-              </summary>
-              <ul>
-                <% Workflow.sidebar.each do |workflow| %>
-                  <li>
-                    <%= link_to workflow_path(workflow),
-                          class: "flex min-w-0 items-center gap-1 rounded-xl py-1.5 pr-3 pl-10 text-sm font-medium text-ink-500 transition hover:bg-ink-900/5 aria-[current=page]:bg-ink-900/5 aria-[current=page]:text-ink-900",
-                          aria: { current: ("page" if workflow == current_workflow) } do %>
-                      <span class="truncate"><%= workflow.name %></span>
-                      <% if workflow.built_in? %>
-                        <%= lucide_icon "pin", class: "size-3 shrink-0 text-ink-400", "aria-hidden": true %>
+              </li>
+              <% sidebar_roots.each do |root| %>
+                <li>
+                  <details class="group" <%= "open" if current_folder&.root == root %>>
+                    <summary class="flex cursor-pointer list-none items-center rounded-xl [&::-webkit-details-marker]:hidden">
+                      <%= render "layouts/app/folder_link", folder: root, current_folder:, count: folder_counts[root.id] %>
+                      <% if root.children.any? %>
+                        <%= heroicon "chevron-right", variant: :mini, options: { class: "mx-1 size-6 shrink-0 rounded-lg p-1 text-ink-400 transition hover:bg-ink-900/5 group-open:rotate-90", "aria-hidden": true } %>
                       <% end %>
-                    <% end %>
-                  </li>
-                <% end %>
-              </ul>
-            </details>
+                    </summary>
+                    <ul>
+                      <% root.children.each do |folder| %>
+                        <li><%= render "layouts/app/folder_link", folder:, current_folder:, count: folder_counts[folder.id] %></li>
+                      <% end %>
+                    </ul>
+                  </details>
+                </li>
+              <% end %>
+            </ul>
           </li>
+          <% if Current.user&.admin? %>
+            <li>
+              <% current_workflow = @workflow if @workflow&.persisted? %>
+              <details class="group" <%= "open" if section == :workflows %>>
+                <summary class="flex cursor-pointer list-none items-center rounded-xl [&::-webkit-details-marker]:hidden">
+                  <%= link_to workflows_path,
+                        class: "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
+                        aria: { selected: section == :workflows && !current_workflow } do %>
+                    <%= lucide_icon("workflow", class: "size-5 shrink-0", "stroke-width": 1.5, "aria-hidden": true) %>
+                    Workflows
+                  <% end %>
+                  <%= heroicon "chevron-right", variant: :mini, options: { class: "mx-1 size-6 shrink-0 rounded-lg p-1 text-ink-400 transition hover:bg-ink-900/5 group-open:rotate-90", "aria-hidden": true } %>
+                </summary>
+                <ul>
+                  <% Workflow.sidebar.each do |workflow| %>
+                    <li>
+                      <%= link_to workflow_path(workflow),
+                            class: "flex min-w-0 items-center gap-1 rounded-xl py-1.5 pr-3 pl-10 text-sm font-medium text-ink-500 transition hover:bg-ink-900/5 aria-[current=page]:bg-ink-900/5 aria-[current=page]:text-ink-900",
+                            aria: { current: ("page" if workflow == current_workflow) } do %>
+                        <span class="truncate"><%= workflow.name %></span>
+                        <% if workflow.built_in? %>
+                          <%= lucide_icon "pin", class: "size-3 shrink-0 text-ink-400", "aria-hidden": true %>
+                        <% end %>
+                      <% end %>
+                    </li>
+                  <% end %>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <%= link_to layers_path,
+                    class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
+                    aria: { selected: section == :layers } do %>
+                <%= heroicon "square-3-stack-3d", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
+                Layers
+              <% end %>
+            </li>
+          <% end %>
           <li>
-            <%= link_to layers_path,
+            <%= link_to rubrics_path,
                   class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
-                  aria: { selected: section == :layers } do %>
-              <%= heroicon "square-3-stack-3d", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
-              Layers
+                  aria: { selected: section == :schedule } do %>
+              <%= heroicon "calendar", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
+              Schedule
             <% end %>
           </li>
-        <% end %>
-        <li>
-          <%= link_to rubrics_path,
-                class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
-                aria: { selected: section == :schedule } do %>
-            <%= heroicon "calendar", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
-            Schedule
-          <% end %>
-        </li>
-      </ol>
+        </ul>
+      </details>
     </li>
     <li class="mt-2 border-t border-ink-900/10 pt-2">
       <details class="group" <%= "open" if !Current.user&.admin? || business_sections.any? { |_, _, key| key == section } %>>
-        <summary class="flex w-full cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-900/5 [&::-webkit-details-marker]:hidden">
+        <summary class="flex w-full cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 [&::-webkit-details-marker]:hidden">
           Business
-          <%= heroicon "chevron-right", variant: :mini, options: { class: "ml-auto size-4 shrink-0 text-ink-400 transition group-open:rotate-90", "aria-hidden": true } %>
+          <%= heroicon "chevron-right", variant: :mini, options: { class: "ml-auto size-4 shrink-0 text-ink-400 group-open:rotate-90", "aria-hidden": true } %>
         </summary>
         <ul class="flex flex-col gap-0.5">
           <% business_sections.each do |label, path, key, icon| %>
