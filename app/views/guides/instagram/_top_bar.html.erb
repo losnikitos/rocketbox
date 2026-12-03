@@ -1,21 +1,24 @@
 <%# locals: (username:, verified: false, own: false) %>
-<div class="flex items-center justify-between px-3 pb-1.5 pt-3">
+<div class="flex items-center justify-between px-3 pb-1 pt-2.5">
   <% if own %>
-    <span class="text-[12px] font-semibold tracking-tight"><%= username %></span>
-    <div class="flex items-center gap-2.5 text-ink-900">
-      <%= heroicon "plus", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
-      <%= heroicon "bars-3", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    <span class="inline-flex items-center gap-1 text-[15px] font-bold tracking-tight">
+      <%= username %>
+      <%= heroicon "chevron-down", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+    </span>
+    <div class="flex items-center gap-3 text-ink-900">
+      <%= heroicon "plus", variant: :mini, options: { class: "size-5", "aria-hidden": true } %>
+      <%= heroicon "bars-3", variant: :mini, options: { class: "size-5", "aria-hidden": true } %>
     </div>
   <% else %>
-    <span class="text-ink-900" aria-hidden="true"><%= heroicon "chevron-left", variant: :mini, options: { class: "size-4" } %></span>
-    <span class="inline-flex items-center gap-1 text-[12px] font-semibold tracking-tight">
+    <span class="text-ink-900" aria-hidden="true"><%= heroicon "chevron-left", variant: :mini, options: { class: "size-5" } %></span>
+    <span class="inline-flex items-center gap-1 text-[14px] font-bold tracking-tight">
       <%= username %>
       <% if verified %>
-        <span class="inline-flex size-3 items-center justify-center rounded-full bg-sky-500 text-white" aria-label="Verified">
+        <span class="inline-flex size-3.5 items-center justify-center rounded-full bg-sky-500 text-white" aria-label="Verified">
           <%= lucide_icon "check", class: "size-2", "stroke-width": 3, "aria-hidden": true %>
         </span>
       <% end %>
     </span>
-    <span class="text-ink-900" aria-hidden="true"><%= heroicon "ellipsis-horizontal", variant: :mini, options: { class: "size-4" } %></span>
+    <span class="text-ink-900" aria-hidden="true"><%= heroicon "ellipsis-horizontal", variant: :mini, options: { class: "size-5" } %></span>
   <% end %>
 </div>

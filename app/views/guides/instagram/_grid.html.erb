@@ -1,5 +1,5 @@
 <%# locals: (tiles:) %>
-<div class="grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-px bg-ink-900/10">
+<div class="grid grid-cols-3 gap-px bg-ink-900/10">
   <% Array(tiles).first(9).each do |tile| %>
     <%= render "guides/instagram/tile", tile: tile %>
   <% end %>

@@ -1,2 +1,12 @@
-<%# Rule #100 — no Instagram; other apps only %>
-<%= render "guides/instagram/apps_home", instagram: false %>
+<%# Rule #100 — Instagram exists but unfinished (no fake “other apps” home) %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut_temp",
+      stories: false,
+      initials: "BC",
+      posts: "0",
+      followers: "4",
+      following: "11",
+      name: "bridge cut",
+      lines: [ "new page" ],
+      actions: :follow,
+      empty_message: "No Posts Yet" %>

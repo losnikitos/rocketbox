@@ -1,19 +1,17 @@
-<%# Rule #106 — silent then dump (mostly empty, then stacked same day) %>
+<%# Rule #106 — quiet for ages, then three same-day dump posts (real photos, no white tiles) %>
 <%= render "guides/instagram/profile",
       username: "bridgecut.se1",
       stories: false,
       avatar: "/barbershops/account/avatar.jpg",
-      posts: "9",
+      posts: "3",
       followers: "410",
       following: "90",
       name: "Bridge Cut",
       category: "Barber Shop",
-      lines: [ "Quiet for two weeks, then a dump" ],
+      lines: [ "Quiet for two weeks, then three posts in one night" ],
       actions: :follow,
       tiles: [
-        { empty: true }, { empty: true }, { empty: true },
-        { empty: true }, { empty: true }, { empty: true },
-        { src: "/barbershops/account/01.jpg", label: "Sun" },
-        { src: "/barbershops/account/01.jpg", label: "Sun" },
-        { src: "/barbershops/account/01.jpg", label: "Sun" }
+        { src: "/barbershops/account/01.jpg" },
+        { src: "/barbershops/account/01.jpg" },
+        { src: "/barbershops/account/01.jpg" }
       ] %>

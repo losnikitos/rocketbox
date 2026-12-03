@@ -1,9 +1,9 @@
 <%# locals: (active: :home) %>
 <% active = local_assigns.fetch(:active, :home) %>
-<div class="mt-auto flex items-center justify-around border-t border-ink-900/10 px-2 py-1.5 text-ink-900">
-  <span class="<%= active == :home ? "" : "text-ink-900/40" %>" aria-hidden="true"><%= heroicon "home", variant: :mini, options: { class: "size-4" } %></span>
-  <span class="<%= active == :search ? "" : "text-ink-900/40" %>" aria-hidden="true"><%= heroicon "magnifying-glass", variant: :mini, options: { class: "size-4" } %></span>
-  <span class="<%= active == :create ? "" : "text-ink-900/40" %>" aria-hidden="true"><%= heroicon "plus", variant: :mini, options: { class: "size-4" } %></span>
-  <span class="<%= active == :reels ? "" : "text-ink-900/40" %>" aria-hidden="true"><%= heroicon "play", variant: :mini, options: { class: "size-4" } %></span>
-  <span class="<%= active == :profile ? "" : "text-ink-900/40" %>" aria-hidden="true"><%= heroicon "user-circle", variant: :mini, options: { class: "size-4" } %></span>
+<div class="mt-auto flex items-center justify-around border-t border-ink-900/10 px-2 pb-2 pt-1.5 text-ink-900">
+  <span class="<%= active == :home ? "" : "text-ink-900/35" %>" aria-hidden="true"><%= heroicon "home", variant: :mini, options: { class: "size-5" } %></span>
+  <span class="<%= active == :search ? "" : "text-ink-900/35" %>" aria-hidden="true"><%= heroicon "magnifying-glass", variant: :mini, options: { class: "size-5" } %></span>
+  <span class="<%= active == :create ? "" : "text-ink-900/35" %>" aria-hidden="true"><%= heroicon "plus", variant: :mini, options: { class: "size-5" } %></span>
+  <span class="<%= active == :reels ? "" : "text-ink-900/35" %>" aria-hidden="true"><%= heroicon "play", variant: :mini, options: { class: "size-5" } %></span>
+  <span class="<%= active == :profile ? "" : "text-ink-900/35" %>" aria-hidden="true"><%= heroicon "user-circle", variant: :mini, options: { class: "size-5" } %></span>
 </div>

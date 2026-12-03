@@ -1,12 +1,13 @@
-<%# Rule #110 — stacked spam promo posts %>
+<%# Rule #110 — same promo photo stacked nine times (real photo, not orange CTA tiles) %>
 <%= render "guides/instagram/profile",
       username: "barbershop_grid",
       stories: false,
-      initials: "BG",
+      avatar: "/barbershops/account/avatar.jpg",
       posts: "40",
       followers: "620",
       following: "88",
       name: "Your Barbershop",
-      lines: [ "Same promo sticker every day" ],
+      category: "Barber Shop",
+      lines: [ "Same promo every day" ],
       actions: :follow,
-      tiles: 9.times.map { { tone: "bg-orange-500", label: "BOOK NOW", reel: false } } %>
+      tiles: 9.times.map { { src: "/barbershops/account/06.jpg", reel: true } } %>

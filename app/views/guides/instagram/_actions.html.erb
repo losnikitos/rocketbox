@@ -1,21 +1,27 @@
-<%# locals: (variant: :follow) %>
+<%# Visitor/own profile action rows matching iPhone Instagram.
+   :follow Blue Follow + gray Message + person-add
+   :edit   Edit profile + Share profile + person-add
+   :none   hide
+   Booking belongs in the bio link — no invented Book | Call | Direction row. %>
 <% variant = local_assigns.fetch(:variant, :follow) %>
+<% variant = :follow if variant == :pro %>
 <% unless variant == :none %>
-  <div class="mt-2 flex gap-1.5 px-3">
-    <% if variant == :pro %>
-      <span class="flex-1 rounded-md bg-ink-900 py-1 text-center text-[9px] font-semibold text-white">Book now</span>
-      <span class="flex-1 rounded-md bg-ink-900/8 py-1 text-center text-[9px] font-semibold">Call</span>
-      <span class="rounded-md bg-ink-900/8 px-2 py-1 text-center text-[9px] font-semibold">
-        <%= heroicon "map-pin", variant: :mini, options: { class: "mx-auto size-3", "aria-hidden": true } %>
-      </span>
-    <% elsif variant == :edit %>
-      <span class="flex-1 rounded-md bg-ink-900/8 py-1 text-center text-[9px] font-semibold">Edit profile</span>
-      <span class="rounded-md bg-ink-900/8 px-2 py-1">
-        <%= heroicon "user-plus", variant: :mini, options: { class: "size-3", "aria-hidden": true } %>
+  <% btn = "rounded-lg py-[7px] text-center text-[12px] font-semibold leading-none" %>
+  <% follow = "#{btn} bg-[#0095F6] text-white" %>
+  <% secondary = "#{btn} bg-[#EFEFEF] text-ink-900" %>
+  <div class="mt-2.5 flex gap-1.5 px-3">
+    <% if variant == :edit %>
+      <span class="flex-1 <%= secondary %>">Edit profile</span>
+      <span class="flex-1 <%= secondary %>">Share profile</span>
+      <span class="<%= secondary %> px-2.5">
+        <%= heroicon "user-plus", variant: :mini, options: { class: "mx-auto size-3.5", "aria-hidden": true } %>
       </span>
     <% else %>
-      <span class="flex-1 rounded-md bg-ink-900 py-1 text-center text-[9px] font-semibold text-white">Follow</span>
-      <span class="flex-1 rounded-md bg-ink-900/8 py-1 text-center text-[9px] font-semibold">Message</span>
+      <span class="flex-1 <%= follow %>">Follow</span>
+      <span class="flex-1 <%= secondary %>">Message</span>
+      <span class="<%= secondary %> px-2.5">
+        <%= heroicon "user-plus", variant: :mini, options: { class: "mx-auto size-3.5", "aria-hidden": true } %>
+      </span>
     <% end %>
   </div>
 <% end %>

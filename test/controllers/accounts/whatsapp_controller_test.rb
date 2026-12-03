@@ -125,7 +125,9 @@ class Accounts::WhatsappControllerTest < ActionDispatch::IntegrationTest
       perform_enqueued_jobs(only: ReplyWhatsappMessageJob)
     end
 
-    assert_includes reply_streams.sole.to_html, "What's the business called?"
+    # Reply may also kick a second audit-intake WhatsApp text → multiple replace broadcasts.
+    reply_html = reply_streams.map(&:to_html).join
+    assert_includes reply_html, "What's the business called?"
     assert OutgoingMessage.exists?(channel: "whatsapp", body: "What's the business called?")
   ensure
     WhatsappCloud.define_singleton_method(:request!, original_request)
