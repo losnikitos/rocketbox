@@ -10,7 +10,7 @@ class Vertical
   attribute :name, :string
   attribute :guide_slug, :string
 
-  # Public marketing landings at /:vertical (demos, proof panels).
+  # Demo / proof content for parked SMM hubs (`/app/storybook/:vertical`) and audit landing demos.
   LANDINGS = {
     "barbershops" => {
       headline: "Post the cut while you’re still finishing the fade.",

@@ -1,4 +1,4 @@
-<% content_for(:title, "Rocketbox — Marketing for your business") %>
+<% content_for(:title, "Rocketbox") %>
 
 <% content_for :background do %>
   <div
@@ -10,19 +10,21 @@
   </div>
 <% end %>
 
-<section class="pb-12 pt-4 lg:pb-16 lg:pt-2">
+<section class="pb-16 pt-4 lg:pb-24 lg:pt-2">
   <p class="text-sm font-medium text-ink-500">
     From the creators of
     <%= link_to "TADAAA!", "https://tadaaa.co.uk", target: "_blank", rel: "noopener", class: "font-semibold text-rocket hover:text-rocket-hover" %>
   </p>
   <h1 class="mt-6 font-manrope text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink-900 text-balance">
-    We handle marketing for you<br class="hidden sm:block" />
-    while you work.
+    Rocketbox
   </h1>
   <p class="mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-ink-500">
-    Instagram for your business — Reels, Stories, and posts — without you doing the marketing.
+    Marketing for your business — more soon.
   </p>
   <%= render "shared/get_started_cta", container_class: "mt-8 flex flex-wrap items-center gap-3" %>
-</section>
 
-<%= render "home/proof" %>
+  <p class="mt-10 flex flex-wrap gap-x-4 gap-y-2">
+    <%= link_to "Barbershops", vertical_path("barbershops"), class: "rb-text-link text-[15px] font-medium" %>
+    <%= link_to "Language schools", vertical_path("language-schools"), class: "rb-text-link text-[15px] font-medium" %>
+  </p>
+</section>

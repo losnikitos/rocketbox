@@ -1,0 +1,89 @@
+<%# Parked public vertical hub (SMM pitch). Live `/:vertical` is a half-empty shell. %>
+<% content_for(:title, "Storybook — #{@vertical.label} (SMM)") %>
+
+<p class="pt-4 text-sm font-medium text-ink-500">
+  <%= link_to "← Storybook", storybook_path, class: "rb-text-link" %>
+  · Parked SMM hub
+</p>
+
+<section class="pb-12 pt-4 lg:pb-16 lg:pt-2">
+  <p class="text-sm font-medium text-ink-500"><%= @vertical.label %></p>
+  <h1 class="mt-3 max-w-3xl font-manrope text-[clamp(2rem,5vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink-900 text-balance">
+    <%= @landing[:headline] %>
+  </h1>
+  <p class="mt-6 max-w-xl text-[17px] font-medium leading-relaxed text-ink-500">
+    <%= @landing[:lede] %>
+  </p>
+  <%= render "shared/get_started_cta", container_class: "mt-8 flex flex-wrap items-center gap-3" %>
+</section>
+
+<% if @landing[:demos].present? || @landing[:account] || @landing[:maps] || @landing[:contact_card] %>
+  <section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="demo-heading">
+    <h2 id="demo-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+      You send a photo. We make the reel.
+    </h2>
+    <p class="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-ink-500">
+      Same workflow for every school and shop: a still from the floor becomes a short video ready for your socials.
+    </p>
+
+    <div class="mt-10 space-y-14">
+      <% @landing[:demos].each do |demo| %>
+        <%= render "verticals/demo_pair", demo: demo %>
+      <% end %>
+      <% if @landing[:account] %>
+        <%= render "verticals/instagram_account", account: @landing[:account] %>
+      <% end %>
+      <% if @landing[:maps] %>
+        <%= render "verticals/google_maps_listing", maps: @landing[:maps] %>
+      <% end %>
+      <% if @landing[:contact_card] %>
+        <%= render "verticals/contact_card", contact_card: @landing[:contact_card] %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="how-heading">
+  <h2 id="how-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+    How it works
+  </h2>
+  <ol class="mt-8 grid gap-8 sm:grid-cols-3">
+    <li>
+      <p class="text-sm font-medium text-ink-500">1</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">Send the media</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">Photo or clip from the chair, the classroom, or the floor. No shoot day.</p>
+    </li>
+    <li>
+      <p class="text-sm font-medium text-ink-500">2</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">We edit and post</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">Cut, caption, and publish to your socials on a cadence that fits the business.</p>
+    </li>
+    <li>
+      <p class="text-sm font-medium text-ink-500">3</p>
+      <h3 class="mt-2 font-manrope text-lg font-extrabold tracking-[-0.02em] text-ink-900">You keep working</h3>
+      <p class="mt-2 text-[15px] font-medium leading-relaxed text-ink-500">Stay on the craft. Marketing runs in the background without another hire.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="border-t border-ink-900/10 py-12 lg:py-16" aria-labelledby="guides-heading">
+  <h2 id="guides-heading" class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+    Guides
+  </h2>
+  <p class="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-ink-500">
+    Practical handbooks for <%= @vertical.label.downcase %> — brand, look, and day-to-day standards.
+  </p>
+  <div class="mt-8">
+    <%= link_to "Browse guides →", vertical_guides_path(@vertical), class: "rb-btn-ghost" %>
+  </div>
+</section>
+
+<section class="border-t border-ink-900/10 py-12 lg:pb-16 lg:pt-12">
+  <h2 class="font-manrope text-2xl font-extrabold tracking-[-0.03em] text-ink-900 sm:text-3xl">
+    Ready when you are
+  </h2>
+  <p class="mt-3 max-w-xl text-[15px] font-medium leading-relaxed text-ink-500">
+    Start with <%= @vertical.label.downcase %>. Expand when the next location opens.
+  </p>
+  <%= render "shared/get_started_cta", container_class: "mt-8 flex flex-wrap items-center gap-3" %>
+</section>

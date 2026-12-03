@@ -55,6 +55,8 @@ module AppHelper
       [ :admin, "Admin", [] ]
     when "accounts/transcript"
       [ :transcript, "Transcript", [] ]
+    when "accounts/storybook"
+      [ :storybook, "Storybook", [] ]
     when "accounts/prompts"
       [ :folders, @prompt&.folder&.name || "Prompts", [] ]
     when "accounts/layers"

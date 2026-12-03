@@ -7,26 +7,21 @@ class HomeCtaTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "h1", text: /handle marketing/i
+    assert_select "h1", text: /\ARocketbox\z/
     assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
     assert_select "a[href='#{new_subscribe_path}']", count: 0
     assert_select "form[action='#{subscription_checkout_path}']", count: 0
   end
 
-  test "home shows barbershop proof demos" do
+  test "home is a half-empty shell without SMM proof demos" do
     get root_path
 
     assert_response :success
-    assert_select "section[aria-labelledby='proof-heading']"
-    assert_select "#demo-heading", text: "Demo"
-    assert_select "#deliverables-heading", text: "Deliverables"
-    assert_select "[data-controller='demo']"
-    assert_select "input[data-demo-target='scrubber'][type='range']"
-    assert_select "img[src='/barbershops/alan.jpg']"
-    assert_select "img[src='/barbershops/bob.jpg']"
-    assert_select "video[src='/barbershops/alan.mp4']"
-    assert_select "video[src='/barbershops/bob.mp4']"
-    assert_select "[aria-label='Fade House Google Maps listing']"
-    assert_select "[aria-label='Fade House Instagram profile']"
+    assert_select "section[aria-labelledby='proof-heading']", count: 0
+    assert_select "#demo-heading", count: 0
+    assert_select "#deliverables-heading", count: 0
+    assert_select "[data-controller='demo']", count: 0
+    assert_select "a[href='#{vertical_path("barbershops")}']", text: "Barbershops"
+    assert_select "a[href='#{vertical_path("language-schools")}']", text: "Language schools"
   end
 end
