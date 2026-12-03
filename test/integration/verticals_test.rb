@@ -50,8 +50,8 @@ class VerticalsTest < ActionDispatch::IntegrationTest
   test "reserved paths are not captured as verticals" do
     get pricing_path
 
-    assert_response :success
-    assert_select "h1", text: "Pricing"
+    assert_redirected_to "/"
+    assert_equal 301, response.status
   end
 
   test "primary nav lists vertical links for guests" do

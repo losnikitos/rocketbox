@@ -20,7 +20,8 @@ Rails.application.routes.draw do
   end
   root "home#index"
 
-  get "pricing", to: "pricing#show", as: :pricing
+  # Public SMM pricing page paused (no subscriptions sold yet); keep Stripe billing internals.
+  get "pricing", to: redirect("/", status: 301), as: :pricing
 
   # Legacy public guide URLs → vertical-scoped paths (SEO 301s).
   get "guides", to: redirect("/#{Vertical::DEFAULT_SLUG}/guides", status: 301)
@@ -187,7 +188,7 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Public vertical hubs last among marketing paths so /app, /studio, /pricing, auth, etc. win first.
+  # Public vertical hubs last among marketing paths so /app, /studio, auth, etc. win first.
   # Guides nest under every vertical hub (/barbershops/guides/...).
   scope path: ":vertical", constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
     get "guides", to: "guides#index", as: :vertical_guides

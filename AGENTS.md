@@ -14,7 +14,7 @@ Rocketbox handles marketing for small businesses while owners keep doing their c
 
 **Not the homepage story:** Setup/run mechanics stay off the public marketing surface. Ads target specific verticals (barbershops, salons, etc.); the site speaks to “your business.”
 
-**Current go-to-market:** Primary product is the barbershop **business audit** (`Product::AUDIT` on [`User#product_intent`](/app/models/user.rb); see [AUDIT.md](./docs/AUDIT.md)). Public CTA “Get started for free” goes to [`/barbershops/audit`](/app/controllers/audits_controller.rb) (landing + web quiz); `/sign_up?product_intent=audit` remains for the WhatsApp path. SMM onboarding is paused as the primary CTA. Public pricing lives at `/pricing` ([tiers](/app/controllers/pricing_controller.rb)).
+**Current go-to-market:** Primary product is the barbershop **business audit** (`Product::AUDIT` on [`User#product_intent`](/app/models/user.rb); see [AUDIT.md](./docs/AUDIT.md)). Public CTA “Get started for free” goes to [`/barbershops/audit`](/app/controllers/audits_controller.rb) (landing + web quiz); `/sign_up?product_intent=audit` remains for the WhatsApp path. SMM onboarding and public pricing are paused (no SMM subscriptions sold yet); `/pricing` 301s to `/`. Stripe billing internals stay for later.
 
 **Proof / examples:** Vertical hubs at `/:vertical` for `barbershops` and `language-schools` ([Vertical](/app/models/vertical.rb), [controller](/app/controllers/verticals_controller.rb)); Studio stays at `/studio/:vertical`. Real barbershop demos are reused on the home page.
 
