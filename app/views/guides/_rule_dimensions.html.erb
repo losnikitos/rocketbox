@@ -1,0 +1,26 @@
+<%# locals: (rule:) — optional priority / money / time meters; omit entirely when all blank. %>
+<% if rule.dimensions? %>
+  <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-500" data-guide-rule-dimensions>
+    <% if rule.priority.present? %>
+      <span role="img" aria-label="Priority: <%= rule.priority %> of 3" title="Priority: <%= rule.priority %>" class="inline-flex shrink-0 items-center gap-0.5">
+        <% rule.priority.times do %>
+          <%= heroicon "star", variant: :micro, options: { class: "size-4 text-ink-700", "aria-hidden": true } %>
+        <% end %>
+      </span>
+    <% end %>
+    <% if rule.money_cost.present? %>
+      <span role="img" aria-label="Money cost: <%= rule.money_cost %> of 3" title="Money cost: <%= rule.money_cost %>" class="inline-flex shrink-0 items-center gap-0.5">
+        <% rule.money_cost.times do %>
+          <%= heroicon "currency-dollar", variant: :micro, options: { class: "size-4 text-ink-700", "aria-hidden": true } %>
+        <% end %>
+      </span>
+    <% end %>
+    <% if rule.time_cost.present? %>
+      <span role="img" aria-label="Time cost: <%= rule.time_cost %> of 3" title="Time cost: <%= rule.time_cost %>" class="inline-flex shrink-0 items-center gap-0.5">
+        <% rule.time_cost.times do %>
+          <%= heroicon "clock", variant: :micro, options: { class: "size-4 text-ink-700", "aria-hidden": true } %>
+        <% end %>
+      </span>
+    <% end %>
+  </div>
+<% end %>

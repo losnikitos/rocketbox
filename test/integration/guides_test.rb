@@ -82,7 +82,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
   test "chapter show lists numbered rules, important callouts, and before/after examples" do
     chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)
-    rule.update!(prompt: "Clear the facade glass.")
+    rule.update!(prompt: "Clear the facade glass.", priority: 3, money_cost: 1, time_cost: 2)
     callout = chapter.callouts.create!(
       kind: "important",
       title: "Glass first",
@@ -108,6 +108,9 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "section#rule-10"
     assert_select "h2", text: "Keep the facade clear"
     assert_select "*", text: /Rule #10/
+    assert_select "[data-guide-rule-dimensions] [aria-label='Priority: 3 of 3']"
+    assert_select "[data-guide-rule-dimensions] [aria-label='Money cost: 1 of 3']"
+    assert_select "[data-guide-rule-dimensions] [aria-label='Time cost: 2 of 3']"
     assert_select "img[alt='Clear facade']"
     assert_select "img[alt='Sticker clutter']"
     example = rule.examples.ordered.first
@@ -125,6 +128,18 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", text: /Clear the facade glass/
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-] a[href=?]", admin_guide_rule_path(rule), text: /Admin/
+  end
+
+  test "chapter show omits blank rule dimensions" do
+    chapter = guide_chapters(:interior_and_exterior)
+    rule = guide_rules(:facade)
+    rule.update!(priority: nil, money_cost: nil, time_cost: nil)
+
+    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
+
+    assert_response :success
+    assert_select "section#rule-10"
+    assert_select "[data-guide-rule-dimensions]", count: 0
   end
 
   test "phone-framed examples wrap images in the shared phone shell" do
@@ -160,7 +175,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
       after_description: "Address, hours, book link"
     )
 
-    get guide_chapter_path(guides(:barbershop), chapter)
+    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
 
     assert_response :success
     assert_match(/aspect-\[9\/19\.5\]/, response.body)
@@ -197,7 +212,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     guide = guides(:barbershop)
     chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)
-    rule.update!(prompt: "Clear the facade glass.")
+    rule.update!(prompt: "Clear the facade glass.", priority: 2, money_cost: 3, time_cost: 1)
     rule.examples.create!(
       before_description: "Sticker clutter",
       after_description: "Clear facade",
@@ -213,6 +228,9 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Vertical: `barbershops`"
     assert_includes response.body, "## Chapter 1 — #{chapter.title}"
     assert_includes response.body, "### Rule ##{rule.number} — #{rule.title}"
+    assert_includes response.body, "Priority: ★★"
+    assert_includes response.body, "Money cost: $$$"
+    assert_includes response.body, "Time cost: 1 clock"
     assert_includes response.body, "Clear the facade glass."
     assert_includes response.body, "One sign on the facade."
     assert_includes response.body, "Sticker clutter"

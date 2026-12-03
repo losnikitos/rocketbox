@@ -9,6 +9,7 @@
     <%= link_to href, class: "min-w-0 flex-1 block text-ink-900 no-underline hover:text-ink-900" do %>
       <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
       <h2 id="<%= rule.fragment %>-title"><%= rule.title %></h2>
+      <%= render "guides/rule_dimensions", rule: rule %>
     <% end %>
     <div class="mt-1 shrink-0">
       <%= render "shared/admin_links/guide_rule", guide_rule: rule %>

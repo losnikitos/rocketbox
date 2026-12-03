@@ -3,7 +3,8 @@
 ActiveAdmin.register GuideRule do
   menu label: "Guide Rules", priority: 34
 
-  permit_params :guide_chapter_id, :number, :title, :body, :prompt, :position
+  permit_params :guide_chapter_id, :number, :title, :body, :prompt, :position,
+    :priority, :money_cost, :time_cost
 
   config.sort_order = "number_asc"
 
@@ -11,6 +12,9 @@ ActiveAdmin.register GuideRule do
   filter :chapter
   filter :number
   filter :title
+  filter :priority
+  filter :money_cost
+  filter :time_cost
   filter :created_at
 
   index do
@@ -20,6 +24,9 @@ ActiveAdmin.register GuideRule do
     column :chapter
     column :number
     column :title
+    column(:priority) { |r| "★" * r.priority.to_i if r.priority }
+    column(:money_cost) { |r| "$" * r.money_cost.to_i if r.money_cost }
+    column(:time_cost) { |r| "#{r.time_cost} clock#{"s" if r.time_cost != 1}" if r.time_cost }
     column :position
     column :updated_at
     actions
@@ -34,6 +41,9 @@ ActiveAdmin.register GuideRule do
       row :title
       row :body
       row :prompt
+      row(:priority) { |r| "★" * r.priority.to_i if r.priority }
+      row(:money_cost) { |r| "$" * r.money_cost.to_i if r.money_cost }
+      row(:time_cost) { |r| "#{r.time_cost} clock#{"s" if r.time_cost != 1}" if r.time_cost }
       row :position
       row :created_at
       row :updated_at
@@ -49,6 +59,12 @@ ActiveAdmin.register GuideRule do
       f.input :title
       f.input :body, as: :text
       f.input :prompt, as: :text, hint: "Image prompt for Studio posts / agents"
+      f.input :priority, as: :select, collection: { "★" => 1, "★★" => 2, "★★★" => 3 }, include_blank: "—",
+        hint: "Optional 1–3 stars; blank hides on public/audit displays"
+      f.input :money_cost, as: :select, collection: { "$" => 1, "$$" => 2, "$$$" => 3 }, include_blank: "—",
+        hint: "Optional 1–3 $; blank hides"
+      f.input :time_cost, as: :select, collection: { "1 clock" => 1, "2 clocks" => 2, "3 clocks" => 3 }, include_blank: "—",
+        hint: "Optional 1–3 clocks; blank hides"
       f.input :position, hint: "Shared with callouts in the chapter — lower comes first"
     end
     f.actions

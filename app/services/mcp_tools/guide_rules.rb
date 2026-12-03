@@ -14,6 +14,9 @@ module McpTools
         body: rule.body,
         prompt: rule.prompt,
         position: rule.position,
+        priority: rule.priority,
+        money_cost: rule.money_cost,
+        time_cost: rule.time_cost,
         examples_count: rule.examples.size
       }
     end
@@ -79,7 +82,7 @@ module McpTools
 
     class Create < Base
       tool_name "create_guide_rule"
-      description "Create a guide rule in a chapter."
+      description "Create a guide rule in a chapter. Optional priority / money_cost / time_cost are 1–3 or omit."
 
       input_schema(
         properties: {
@@ -88,17 +91,24 @@ module McpTools
           title: { type: "string" },
           body: { type: "string" },
           prompt: { type: "string" },
-          position: { type: "integer" }
+          position: { type: "integer" },
+          priority: { type: "integer", description: "1–3 stars; omit or null to leave blank" },
+          money_cost: { type: "integer", description: "1–3 $; omit or null to leave blank" },
+          time_cost: { type: "integer", description: "1–3 clocks; omit or null to leave blank" }
         },
         required: [ "guide_chapter_id", "number", "title" ]
       )
 
       class << self
-        def call(guide_chapter_id:, number:, title:, body: "", prompt: "", position: nil, server_context:)
+        def call(guide_chapter_id:, number:, title:, body: "", prompt: "", position: nil,
+                 priority: nil, money_cost: nil, time_cost: nil, server_context:)
           with_admin(server_context) do
             chapter = GuideChapter.find(guide_chapter_id)
             position ||= (chapter.rules.maximum(:position) || 0) + 1
-            rule = chapter.rules.create!(number:, title:, body: body.to_s, prompt: prompt.to_s, position:)
+            rule = chapter.rules.create!(
+              number:, title:, body: body.to_s, prompt: prompt.to_s, position:,
+              priority:, money_cost:, time_cost:
+            )
             json(GuideRules.serialize(rule))
           end
         end
@@ -107,7 +117,7 @@ module McpTools
 
     class Update < Base
       tool_name "update_guide_rule"
-      description "Update a guide rule."
+      description "Update a guide rule. Pass priority / money_cost / time_cost as 1–3, or 0 to clear."
 
       input_schema(
         properties: {
@@ -117,16 +127,24 @@ module McpTools
           body: { type: "string" },
           prompt: { type: "string" },
           position: { type: "integer" },
-          guide_chapter_id: { type: "integer" }
+          guide_chapter_id: { type: "integer" },
+          priority: { type: "integer", description: "1–3 stars, or 0 to clear" },
+          money_cost: { type: "integer", description: "1–3 $, or 0 to clear" },
+          time_cost: { type: "integer", description: "1–3 clocks, or 0 to clear" }
         },
         required: [ "id" ]
       )
 
       class << self
-        def call(id:, number: nil, title: nil, body: nil, prompt: nil, position: nil, guide_chapter_id: nil, server_context:)
+        def call(id:, number: nil, title: nil, body: nil, prompt: nil, position: nil, guide_chapter_id: nil,
+                 priority: nil, money_cost: nil, time_cost: nil, server_context:)
           with_admin(server_context) do
             rule = GuideRule.find(id)
-            rule.update!({ number:, title:, body:, prompt:, position:, guide_chapter_id: }.compact)
+            attrs = { number:, title:, body:, prompt:, position:, guide_chapter_id: }.compact
+            attrs[:priority] = priority.zero? ? nil : priority if priority
+            attrs[:money_cost] = money_cost.zero? ? nil : money_cost if money_cost
+            attrs[:time_cost] = time_cost.zero? ? nil : time_cost if time_cost
+            rule.update!(attrs)
             json(GuideRules.serialize(rule))
           end
         end
