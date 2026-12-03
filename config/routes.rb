@@ -126,11 +126,7 @@ Rails.application.routes.draw do
       post "onboarding/reset", to: "onboarding#reset", as: :onboarding_reset
       post "onboarding/ask", to: "onboarding#ask", as: :onboarding_ask
       post "onboarding/dashboard_link", to: "onboarding#dashboard_link", as: :onboarding_dashboard_link
-      scope path: "audit" do
-        resource :inputs, only: %i[show update], controller: "audit_inputs", as: :audit_inputs do
-          post :ready
-        end
-      end
+      resource :audit, only: :show, controller: "audits"
 
     end
 
@@ -166,6 +162,9 @@ Rails.application.routes.draw do
       resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
         get ":chapter_slug", to: "guide_chapters#show", as: :chapter, on: :member
         get ":chapter_slug/rules/:number", to: "guide_rules#show", as: :chapter_rule, on: :member
+      end
+      resources :guide_requests, only: %i[index show update] do
+        post :ready, on: :member
       end
       resources :posts do
         member do

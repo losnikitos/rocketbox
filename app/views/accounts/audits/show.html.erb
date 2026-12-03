@@ -1,0 +1,48 @@
+<% content_for(:title, "Audit — Rocketbox") %>
+<% content_for(:header_actions) { render "shared/admin_links/user", user: Current.account } %>
+<% content_for(:bare, "true") %>
+
+<%
+  audit = @audit
+  preparing = !audit.ready? && !audit.unlocked?
+  status_copy = {
+    "intake" => "Your audit is being prepared",
+    "awaiting_admin" => "Your audit is being prepared",
+    "generating" => "Your audit is being prepared",
+    "review" => "Your audit is being prepared",
+    "ready" => "Your audit is ready to preview",
+    "unlocked" => "Your audit"
+  }
+%>
+
+<% if preparing %>
+  <section class="flex min-h-[60vh] flex-col items-center justify-center rounded-2xl border border-ink-900/10 bg-white px-6 py-16 text-center">
+    <%= heroicon "arrow-path", options: {
+          class: "size-12 animate-spin text-ink-400",
+          role: "img",
+          "aria-label": "Preparing"
+        } %>
+    <h2 class="mt-6 font-manrope text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+      <%= status_copy.fetch(audit.status, "Your audit is being prepared") %>
+    </h2>
+    <p class="mt-2 max-w-md text-sm text-ink-500">
+      We’re building your barbershop guide from what you sent. This page will unlock when it’s ready.
+    </p>
+  </section>
+<% elsif audit.ready? %>
+  <section class="rounded-2xl border border-ink-900/10 bg-white p-6">
+    <h2 class="font-manrope text-base font-bold text-ink-900">Audit preview</h2>
+    <p class="mt-1 text-sm text-ink-500"><%= status_copy.fetch("ready") %></p>
+    <div class="mt-6 rounded-xl border border-dashed border-ink-900/15 bg-ink-900/[0.02] px-4 py-10 text-center">
+      <p class="text-sm text-ink-500">Teaser content lands here in a later milestone (first rule clear; rest blurred).</p>
+    </div>
+  </section>
+<% else %>
+  <section class="rounded-2xl border border-ink-900/10 bg-white p-6">
+    <h2 class="font-manrope text-base font-bold text-ink-900">Your audit</h2>
+    <p class="mt-1 text-sm text-ink-500"><%= status_copy.fetch("unlocked") %></p>
+    <div class="mt-6 rounded-xl border border-dashed border-ink-900/15 bg-ink-900/[0.02] px-4 py-10 text-center">
+      <p class="text-sm text-ink-500">Full unlocked guide lands here after purchase.</p>
+    </div>
+  </section>
+<% end %>

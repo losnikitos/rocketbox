@@ -1,0 +1,32 @@
+<% content_for(:title, "Guide requests — Rocketbox") %>
+
+<% if @audits.empty? %>
+  <p class="text-sm text-ink-500">No guide requests for <%= @vertical.name %> yet.</p>
+<% else %>
+  <ul class="space-y-3">
+    <% @audits.each do |audit| %>
+      <% user = audit.user %>
+      <li>
+        <%= link_to guide_request_path(audit),
+              class: "block rounded-2xl border border-ink-900/10 bg-white p-6 hover:border-ink-900/20" do %>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-manrope text-lg font-bold tracking-tight text-ink-900">
+              <%= user.account_label %>
+            </h2>
+            <span class="rounded-lg bg-ink-900/5 px-2.5 py-1 text-xs font-medium text-ink-700"><%= audit.status.humanize %></span>
+          </div>
+          <p class="mt-2 text-sm text-ink-500">
+            <% if audit.submitted_at %>
+              Submitted <%= audit.submitted_at.strftime("%d %b %Y %H:%M") %>
+            <% else %>
+              Not submitted
+            <% end %>
+            <% if user.email.present? %>
+              · <%= user.email %>
+            <% end %>
+          </p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

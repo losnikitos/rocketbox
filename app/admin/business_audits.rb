@@ -15,8 +15,8 @@ ActiveAdmin.register BusinessAudit do
     column :inputs_ready_at
     column :paid_at
     column :created_at
-    column "Inputs" do |audit|
-      link_to "Open in app", audit_inputs_path(account: audit.user_id)
+    column "Guide request" do |audit|
+      link_to "Open", guide_request_path(audit, vertical: audit.vertical_slug)
     end
     actions
   end
@@ -32,7 +32,7 @@ ActiveAdmin.register BusinessAudit do
     attributes_table do
       row :id
       row :user
-      row(:inputs) { |audit| link_to "Open inputs in app", audit_inputs_path(account: audit.user_id) }
+      row(:guide_request) { |audit| link_to "Open guide request", guide_request_path(audit, vertical: audit.vertical_slug) }
       row :vertical_slug
       row :status
       row :wishes
