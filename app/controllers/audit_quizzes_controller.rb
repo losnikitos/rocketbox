@@ -34,12 +34,7 @@ class AuditQuizzesController < ApplicationController
   def submit
     return redirect_to_status unless @audit.intake?
 
-    unless marketing_consent_checked?
-      @step = "contact"
-      flash.now[:alert] = "Please confirm you agree to receive updates about your audit."
-      return render_contact(status: :unprocessable_entity)
-    end
-
+    # Submitting this step is marketing consent (button copy names the CTA; no checkbox param).
     unless save_contact_fields
       @step = "contact"
       flash.now[:alert] = @error
@@ -196,10 +191,6 @@ class AuditQuizzesController < ApplicationController
     rescue ActiveRecord::RecordInvalid => e
       @error = e.record.errors.full_messages.to_sentence
       false
-    end
-
-    def marketing_consent_checked?
-      ActiveModel::Type::Boolean.new.cast(params.dig(:audit, :marketing_consent))
     end
 
     def submit_gate_message

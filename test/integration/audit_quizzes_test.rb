@@ -62,16 +62,24 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "https://wa.me/#{WhatsappCloud.display_phone}?text=START_#{user.reload.whatsapp_link_code}"
   end
 
+  test "contact step names Get my guide in consent copy and has no consent checkbox" do
+    get vertical_audit_quiz_path(@vertical)
+    get vertical_audit_quiz_step_path(@vertical, "contact")
+
+    assert_response :success
+    assert_select "input[name='audit[marketing_consent]']", count: 0
+    assert_select "input[type=checkbox]", count: 0
+    assert_select "input[type=submit][value='Get my guide']"
+    assert_match(/By clicking Get my guide you agree to receive email and WhatsApp updates/i, response.body)
+  end
+
   test "submit without email is rejected" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
     user.update!(whatsapp_phone: "447700900123")
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
-      audit: {
-        email: "",
-        marketing_consent: "1"
-      }
+      audit: { email: "" }
     }
 
     assert_response :unprocessable_entity
@@ -84,10 +92,7 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     user = User.order(:id).last
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
-      audit: {
-        email: "owner@fadehouse.test",
-        marketing_consent: "1"
-      }
+      audit: { email: "owner@fadehouse.test" }
     }
 
     assert_response :unprocessable_entity
@@ -97,33 +102,13 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_match(/WhatsApp/i, flash[:alert] || response.body)
   end
 
-  test "submit without marketing consent is rejected" do
-    get vertical_audit_quiz_path(@vertical)
-    user = User.order(:id).last
-    user.update!(whatsapp_phone: "447700900123")
-
-    post vertical_audit_quiz_submit_path(@vertical), params: {
-      audit: {
-        email: "owner@fadehouse.test",
-        marketing_consent: "0"
-      }
-    }
-
-    assert_response :unprocessable_entity
-    assert_equal "intake", user.open_business_audit.reload.status
-    assert_nil user.reload.email
-  end
-
   test "submit with email and proven WhatsApp phone moves audit to awaiting_admin" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
     user.update!(business_name: "Fade House", whatsapp_phone: "447700900123")
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
-      audit: {
-        email: "owner@fadehouse.test",
-        marketing_consent: "1"
-      }
+      audit: { email: "owner@fadehouse.test" }
     }
 
     assert_redirected_to vertical_audit_quiz_step_path(@vertical, "contact")
@@ -186,7 +171,7 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Skip", count: 0
 
     get vertical_audit_quiz_step_path(@vertical, "contact")
-    assert_select "input[type=submit][value='Submit audit request']"
+    assert_select "input[type=submit][value='Get my guide']"
     assert_select "a", text: "Skip", count: 0
   end
 
