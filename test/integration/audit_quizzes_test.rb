@@ -50,6 +50,18 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_equal 1, user.library_media.where(folder: folders(:logo)).count
   end
 
+  test "contact step shows WhatsApp link instead of a typed phone field" do
+    get vertical_audit_quiz_path(@vertical)
+    user = User.order(:id).last
+
+    get vertical_audit_quiz_step_path(@vertical, "contact")
+
+    assert_response :success
+    assert_select "input[name='audit[email]']"
+    assert_select "input[name='audit[phone]']", count: 0
+    assert_select "a[href=?]", "https://wa.me/#{WhatsappCloud.display_phone}?text=START_#{user.reload.whatsapp_link_code}"
+  end
+
   test "submit without email is rejected" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
@@ -58,7 +70,6 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     post vertical_audit_quiz_submit_path(@vertical), params: {
       audit: {
         email: "",
-        phone: "447700900123",
         marketing_consent: "1"
       }
     }
@@ -68,31 +79,32 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_match(/email/i, flash[:alert] || response.body)
   end
 
-  test "submit without phone is rejected" do
+  test "submit without WhatsApp phone proof is rejected" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
       audit: {
         email: "owner@fadehouse.test",
-        phone: "",
         marketing_consent: "1"
       }
     }
 
     assert_response :unprocessable_entity
     assert_equal "intake", user.open_business_audit.reload.status
-    assert_match(/phone/i, flash[:alert] || response.body)
+    assert_equal "owner@fadehouse.test", user.reload.email
+    assert_nil user.whatsapp_phone
+    assert_match(/WhatsApp/i, flash[:alert] || response.body)
   end
 
   test "submit without marketing consent is rejected" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
+    user.update!(whatsapp_phone: "447700900123")
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
       audit: {
         email: "owner@fadehouse.test",
-        phone: "+44 7700 900123",
         marketing_consent: "0"
       }
     }
@@ -102,15 +114,14 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_nil user.reload.email
   end
 
-  test "submit with email and phone moves audit to awaiting_admin and stays signed in" do
+  test "submit with email and proven WhatsApp phone moves audit to awaiting_admin" do
     get vertical_audit_quiz_path(@vertical)
     user = User.order(:id).last
-    user.update!(business_name: "Fade House")
+    user.update!(business_name: "Fade House", whatsapp_phone: "447700900123")
 
     post vertical_audit_quiz_submit_path(@vertical), params: {
       audit: {
         email: "owner@fadehouse.test",
-        phone: "+44 7700 900123",
         marketing_consent: "1"
       }
     }

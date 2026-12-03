@@ -23,4 +23,12 @@ class SignupsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal Product::AUDIT, session[:product_intent]
   end
+
+  test "sign up with vertical=barbershops stores vertical and audit intent" do
+    get sign_up_path(vertical: "barbershops")
+
+    assert_response :success
+    assert_equal Product::AUDIT, session[:product_intent]
+    assert_equal "barbershops", session[:vertical]
+  end
 end

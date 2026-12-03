@@ -26,12 +26,15 @@ class ReplyWhatsappMessage
         next
       end
 
-      # Unknown phone → new account. The agent asks for whatever the brief is missing.
-      user ||= User.create!(whatsapp_phone: from)
+      # Unknown phone → new audit-intent account. The agent asks for whatever the brief is missing.
+      created = user.nil?
+      user ||= User.create!(whatsapp_phone: from, product_intent: Product::AUDIT)
       # Stored before this account existed, so the transcript can replay it.
       if (external_id = message["id"].to_s.presence)
         IncomingMessage.where(channel: "whatsapp", external_id:, user_id: nil).update_all(user_id: user.id)
       end
+      # Only ensure on create — submit runs via SaveBusiness / link! / post-reply sync when gates flip.
+      BusinessAudit.sync_intake!(user) if created
 
       if (decision = text.strip.match(/\Aapproval:(approve|reject):(\d+)\z/))
         handle_approval!(user, decision[1], decision[2].to_i, phone_number_id, from, message["id"])
@@ -49,10 +52,31 @@ class ReplyWhatsappMessage
         next
       end
 
+      audit = user.open_business_audit
+      if audit && !audit.intake?
+        WhatsappCloud.send_text(
+          phone_number_id:,
+          to: from,
+          body: "We’re already preparing your audit. We’ll message you here when it’s ready."
+        ) if from.present?
+        next
+      end
+
+      was_intake = audit.nil? || audit.intake?
       response = RocketboxAgent.reply(user, text)
 
       reply = response.content.to_s.truncate(WHATSAPP_MAX_LENGTH)
       WhatsappCloud.send_text(phone_number_id:, to: from, body: reply) if from.present? && reply.present?
+
+      # Email may have been saved via the agent this turn — submit when gates met.
+      audit = BusinessAudit.sync_intake!(user)
+      if was_intake && audit&.awaiting_admin?
+        WhatsappCloud.send_text(
+          phone_number_id:,
+          to: from,
+          body: "Thanks — we’ve got your email and WhatsApp. We’re preparing your audit."
+        ) if from.present?
+      end
     end
   end
 

@@ -37,22 +37,22 @@ class AuditQuizzesController < ApplicationController
     unless marketing_consent_checked?
       @step = "contact"
       flash.now[:alert] = "Please confirm you agree to receive updates about your audit."
-      return render_step(status: :unprocessable_entity)
+      return render_contact(status: :unprocessable_entity)
     end
 
     unless save_contact_fields
       @step = "contact"
       flash.now[:alert] = @error
-      return render_step(status: :unprocessable_entity)
+      return render_contact(status: :unprocessable_entity)
     end
 
-    unless @audit.ready_to_submit?
+    @audit = BusinessAudit.sync_intake!(@user) || @audit
+    unless @audit.awaiting_admin?
       @step = "contact"
       flash.now[:alert] = submit_gate_message
-      return render_step(status: :unprocessable_entity)
+      return render_contact(status: :unprocessable_entity)
     end
 
-    @audit.submit!
     redirect_to vertical_audit_quiz_step_path(@vertical, "contact"), notice: "Thanks — we’re preparing your audit."
   end
 
@@ -74,6 +74,7 @@ class AuditQuizzesController < ApplicationController
       @user = Current.user
       @user.update!(product_intent: Product::AUDIT) unless @user.audit?
       @audit = BusinessAudit.ensure_for!(@user, vertical_slug: @vertical.slug)
+      prepare_whatsapp_link! if @audit.intake?
     end
 
     def ensure_signed_in_audit_user!
@@ -81,6 +82,11 @@ class AuditQuizzesController < ApplicationController
 
       user = User.create!(product_intent: Product::AUDIT)
       start_session!(user)
+    end
+
+    def prepare_whatsapp_link!
+      @user.regenerate_whatsapp_link_code if @user.whatsapp_link_code.blank?
+      @whatsapp_url = "https://wa.me/#{WhatsappCloud.display_phone}?text=START_#{@user.whatsapp_link_code}"
     end
 
     def set_step
@@ -92,6 +98,11 @@ class AuditQuizzesController < ApplicationController
 
     def render_step(**options)
       render template: "audit_quizzes/steps/#{@step}", **options
+    end
+
+    def render_contact(**options)
+      prepare_whatsapp_link!
+      render_step(**options)
     end
 
     def next_step_path
@@ -165,16 +176,9 @@ class AuditQuizzesController < ApplicationController
 
     def save_contact_fields
       email = LoginChallenge.normalize(params.dig(:audit, :email))
-      phone = params.dig(:audit, :phone).to_s
 
       if email.blank? || email !~ URI::MailTo::EMAIL_REGEXP
         @error = "Enter a valid email."
-        return false
-      end
-
-      digits = phone.gsub(/\D/, "")
-      if digits.blank?
-        @error = "Enter a phone number we can reach you on WhatsApp."
         return false
       end
 
@@ -184,13 +188,8 @@ class AuditQuizzesController < ApplicationController
         return false
       end
 
-      owner = User.find_by(whatsapp_phone: digits)
-      if owner && owner != @user
-        @error = "That phone number is already linked to another account."
-        return false
-      end
-
-      @user.update!(email:, whatsapp_phone: digits, phone: digits.presence || @user.phone)
+      # Phone ownership is proven by messaging START_<code> from WhatsApp — not by typing a number.
+      @user.update!(email:)
       true
     rescue ActiveRecord::RecordInvalid => e
       @error = e.record.errors.full_messages.to_sentence
@@ -202,10 +201,10 @@ class AuditQuizzesController < ApplicationController
     end
 
     def submit_gate_message
-      missing = []
-      missing << "email" if @user.email.blank?
-      missing << "phone" if @user.whatsapp_phone.blank?
-      "Add your #{missing.to_sentence} before submitting."
+      return "Connect WhatsApp with the link below so we can prove your number, then submit again." if @user.whatsapp_phone.blank?
+      return "Add your email before submitting." if @user.email.blank?
+
+      "Finish email and WhatsApp before submitting."
     end
 
     def store_photo!(upload, folder_slug)

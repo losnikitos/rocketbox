@@ -5,7 +5,8 @@ require "test_helper"
 class ReplyWhatsappMessageTest < ActiveSupport::TestCase
   test "START and any other text are answered by the agent" do
     user = users(:lazaro_nixon)
-    user.update!(whatsapp_phone: "15551234567")
+    # Email cleared so sync_intake! does not submit mid-conversation.
+    user.update!(whatsapp_phone: "15551234567", email: nil, product_intent: Product::AUDIT)
     sent = []
 
     original = WhatsappCloud.method(:send_text)
@@ -23,7 +24,7 @@ class ReplyWhatsappMessageTest < ActiveSupport::TestCase
     RocketboxAgent.define_singleton_method(:reply, original_reply)
   end
 
-  test "text from an unknown phone creates a user and asks the agent" do
+  test "text from an unknown phone creates an audit user and asks the agent" do
     sent = []
 
     original = WhatsappCloud.method(:send_text)
@@ -39,8 +40,54 @@ class ReplyWhatsappMessageTest < ActiveSupport::TestCase
 
     user = User.find_by!(whatsapp_phone: "15551234567")
     assert_equal user, incoming.reload.user
+    assert_equal Product::AUDIT, user.product_intent
+    assert_equal "intake", user.open_business_audit.status
     assert_equal [ "What's the business called?" ], sent
     assert_nil user.whatsapp_pending_question
+  ensure
+    WhatsappCloud.define_singleton_method(:send_text, original)
+    RocketboxAgent.define_singleton_method(:reply, original_reply)
+  end
+
+  test "saving email via the agent submits the audit once gates are met" do
+    user = User.create!(whatsapp_phone: "15551234567", product_intent: Product::AUDIT)
+    BusinessAudit.ensure_for!(user)
+    sent = []
+
+    original = WhatsappCloud.method(:send_text)
+    original_reply = RocketboxAgent.method(:reply)
+    WhatsappCloud.define_singleton_method(:send_text) { |**args| sent << args[:body] }
+    RocketboxAgent.define_singleton_method(:reply) do |u, _|
+      SaveBusiness.new(user: u).execute(email: "wa-owner@example.com")
+      Struct.new(:content).new("Got it — thanks.")
+    end
+
+    ReplyWhatsappMessage.call(text_payload(from: "15551234567", body: "wa-owner@example.com"))
+
+    assert_predicate user.open_business_audit.reload, :awaiting_admin?
+    assert_equal "wa-owner@example.com", user.reload.email
+    assert_includes sent, "Got it — thanks."
+    assert_includes sent, "Thanks — we’ve got your email and WhatsApp. We’re preparing your audit."
+  ensure
+    WhatsappCloud.define_singleton_method(:send_text, original)
+    RocketboxAgent.define_singleton_method(:reply, original_reply)
+  end
+
+  test "messages after submit get a preparing ack without calling the agent" do
+    user = User.create!(email: "done@example.com", whatsapp_phone: "15551234567", product_intent: Product::AUDIT)
+    BusinessAudit.sync_intake!(user)
+    sent = []
+    called = false
+
+    original = WhatsappCloud.method(:send_text)
+    original_reply = RocketboxAgent.method(:reply)
+    WhatsappCloud.define_singleton_method(:send_text) { |**args| sent << args[:body] }
+    RocketboxAgent.define_singleton_method(:reply) { called = true; Struct.new(:content).new("nope") }
+
+    ReplyWhatsappMessage.call(text_payload(from: "15551234567", body: "any update?"))
+
+    assert_not called
+    assert_equal [ "We’re already preparing your audit. We’ll message you here when it’s ready." ], sent
   ensure
     WhatsappCloud.define_singleton_method(:send_text, original)
     RocketboxAgent.define_singleton_method(:reply, original_reply)

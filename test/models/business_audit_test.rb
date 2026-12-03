@@ -82,5 +82,32 @@ class BusinessAuditTest < ActiveSupport::TestCase
 
     assert_equal first, second
   end
+
+  test "sync_intake! ensures audit and submits when gates met" do
+    user = User.create!(email: "sync@example.com", whatsapp_phone: "447700900997", product_intent: Product::AUDIT)
+
+    audit = BusinessAudit.sync_intake!(user)
+
+    assert_predicate audit, :awaiting_admin?
+    assert_equal audit, user.open_business_audit
+  end
+
+  test "sync_intake! is a no-op for smm intent" do
+    user = User.create!(email: "smm@example.com", whatsapp_phone: "447700900996", product_intent: Product::SMM)
+
+    assert_nil BusinessAudit.sync_intake!(user)
+    assert_nil user.open_business_audit
+  end
+
+  test "sync_intake! does not double-submit" do
+    user = User.create!(email: "once@example.com", whatsapp_phone: "447700900995", product_intent: Product::AUDIT)
+    first = BusinessAudit.sync_intake!(user)
+    submitted_at = first.submitted_at
+
+    second = BusinessAudit.sync_intake!(user)
+
+    assert_equal first, second
+    assert_equal submitted_at.to_i, second.submitted_at.to_i
+  end
 end
 
