@@ -40,6 +40,19 @@ class BusinessAudit < ApplicationRecord
     raise ArgumentError, "Audit is not ready to submit" unless ready_to_submit?
 
     update!(status: :awaiting_admin, submitted_at: Time.current)
+    notify_admins!
+  end
+
+  # Admin gate into generation. Enqueues GenerateBusinessAuditJob (stub until M5).
+  def inputs_ready!
+    raise ArgumentError, "Audit is not awaiting admin review" unless awaiting_admin?
+
+    update!(
+      status: :generating,
+      inputs_ready_at: Time.current,
+      generating_started_at: Time.current
+    )
+    GenerateBusinessAuditJob.perform_later(id)
   end
 
   def self.ensure_for!(user, vertical_slug: "barbershops")
@@ -53,6 +66,12 @@ class BusinessAudit < ApplicationRecord
     audit = ensure_for!(user, vertical_slug:)
     audit.submit! if audit.ready_to_submit?
     audit
+  end
+
+  def notify_admins!
+    User.where(role: "admin").where.not(email: [ nil, "" ]).find_each do |admin|
+      BusinessAuditMailer.with(audit: self, to: admin.email).submitted.deliver_later
+    end
   end
 
   private

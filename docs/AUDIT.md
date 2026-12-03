@@ -7,7 +7,14 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 - [`Product`](/app/models/product.rb) — code constants (`audit` / `smm`); public entry `Product::AUDIT_PATH` → `/barbershops/audit`.
 - [`User#product_intent`](/app/models/user.rb) — what the owner is onboarding toward (default `audit`).
 - [`BusinessAudit`](/app/models/business_audit.rb) — one open audit per user (`intake` → `awaiting_admin` → `generating` → `review` → `ready` → `unlocked`); barbershops-only `vertical_slug`. Timestamps: `submitted_at`, `inputs_ready_at`, `generating_started_at`, `approved_at`, `paid_at`. Free-form `wishes` / `notes`. Submit requires user **email + WhatsApp phone** (`ready_to_submit?` / `submit!`). Shared converge helper: `BusinessAudit.sync_intake!` (ensure open audit + submit when gates met).
-- ActiveAdmin: [`business_audits`](/app/admin/business_audits.rb).
+- ActiveAdmin: [`business_audits`](/app/admin/business_audits.rb) — queue/filter + deep-link into `/app/audit/inputs` (enrich happens there, not in AA forms).
+
+## Inputs page (M4)
+
+- [`GET /app/audit/inputs`](/app/controllers/accounts/audit_inputs_controller.rb) — account-scoped checklist under Business in `/app` (not SMM onboarding): contact, profile, links/crawls, inbox media folders, wishes/notes, status strip.
+- Owner: same URL for status / gap-fill while `intake` / `awaiting_admin`; read-mostly after `inputs_ready`.
+- Admin (account switcher): edit gaps; **Mark inputs ready** → `inputs_ready!` sets `inputs_ready_at`, status `generating`, enqueues [`GenerateBusinessAuditJob`](/app/jobs/generate_business_audit_job.rb) (stub until M5).
+- New `submit!` emails every admin via [`BusinessAuditMailer`](/app/mailers/business_audit_mailer.rb).
 
 ## Web intake (M2)
 
@@ -27,4 +34,4 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 Canon [`GuideRule`](/app/models/guide_rule.rb) may carry optional `priority` / `money_cost` / `time_cost` (each 1–3 or blank). Audits read through the linked rule; blank dimensions are omitted from public guide / teaser / unlocked displays ([`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb)). Edit in ActiveAdmin → Guide Rules or MCP `update_guide_rule`.
 
-Not in this doc yet: admin enrich (M4), generation, Stripe Purchase unlock, teaser.
+Not in this doc yet: generation (M5), admin hide/approve (M6), Stripe Purchase unlock / teaser (M7).

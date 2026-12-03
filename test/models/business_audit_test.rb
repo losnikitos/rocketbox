@@ -3,6 +3,9 @@
 require "test_helper"
 
 class BusinessAuditTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include ActionMailer::TestHelper
+
   setup { @user = users(:admin_user) }
 
   test "defaults to intake for barbershops" do
@@ -58,11 +61,13 @@ class BusinessAuditTest < ActiveSupport::TestCase
     assert_predicate audit, :ready_to_submit?
   end
 
-  test "submit! moves to awaiting_admin" do
+  test "submit! moves to awaiting_admin and emails admins" do
     user = User.create!(email: "ready@example.com", whatsapp_phone: "447700900998", product_intent: Product::AUDIT)
     audit = user.business_audits.create!
 
-    audit.submit!
+    assert_enqueued_emails 1 do
+      audit.submit!
+    end
 
     assert_predicate audit, :awaiting_admin?
     assert_not_nil audit.submitted_at
@@ -73,6 +78,27 @@ class BusinessAuditTest < ActiveSupport::TestCase
     audit = user.business_audits.create!
 
     assert_raises(ArgumentError) { audit.submit! }
+    assert_predicate audit.reload, :intake?
+  end
+
+  test "inputs_ready! moves to generating and enqueues stub job" do
+    user = User.create!(email: "gen@example.com", whatsapp_phone: "447700900994", product_intent: Product::AUDIT)
+    audit = user.business_audits.create!(status: :awaiting_admin, submitted_at: Time.current)
+
+    assert_enqueued_with(job: GenerateBusinessAuditJob, args: [ audit.id ]) do
+      audit.inputs_ready!
+    end
+
+    assert_predicate audit, :generating?
+    assert_not_nil audit.inputs_ready_at
+    assert_not_nil audit.generating_started_at
+  end
+
+  test "inputs_ready! raises unless awaiting_admin" do
+    user = User.create!(email: "early@example.com", whatsapp_phone: "447700900993", product_intent: Product::AUDIT)
+    audit = user.business_audits.create!
+
+    assert_raises(ArgumentError) { audit.inputs_ready! }
     assert_predicate audit.reload, :intake?
   end
 

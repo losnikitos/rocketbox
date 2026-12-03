@@ -51,6 +51,8 @@ module AppHelper
         [ onboarding_path, "Steps", params[:tab] != "media" ],
         [ onboarding_path(tab: "media"), "Media", params[:tab] == "media" ]
       ] ]
+    when "accounts/audit_inputs"
+      [ :audit_inputs, "Audit inputs", [] ]
     when "accounts/admin"
       [ :admin, "Admin", [] ]
     when "accounts/transcript"
@@ -102,6 +104,7 @@ module AppHelper
 
   # [label, path, section, icon] rows of the sidebar's Business group, also listed in the command panel.
   def business_sections = [
+    [ "Audit inputs", audit_inputs_path, :audit_inputs, "clipboard-document-list" ],
     [ "WhatsApp", whatsapp_path, :whatsapp, "brands/whatsapp.svg" ],
     [ "Instagram", instagram_profile_path, :instagram, "brands/instagram.svg" ],
     [ "Business", business_path, :business, "building-storefront" ],
