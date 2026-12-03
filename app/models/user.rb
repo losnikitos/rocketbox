@@ -26,17 +26,23 @@ class User < ApplicationRecord
   has_many :prompts, dependent: :destroy
   has_many :services, dependent: :destroy
   has_one :subscription, dependent: :destroy, inverse_of: :user
+  has_many :business_audits, dependent: :destroy
   has_one_attached :instagram_avatar
 
   store_accessor :instagram_profile, :username, prefix: :instagram
 
   enum :brand_voice, %w[classic bold wild].index_by(&:itself), validate: { allow_nil: true }
+  enum :product_intent, Product::KEYS.index_by(&:itself), validate: true
 
   after_create :create_default_subscription
 
   validates :email, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_nil: true
   validates :role, inclusion: { in: ROLES }
   validates :studio_vertical_slug, inclusion: { in: Vertical::SLUGS }, allow_nil: true
+
+  def open_business_audit
+    business_audits.open.order(created_at: :desc).first
+  end
 
   def studio_vertical
     Vertical.find_by_slug(studio_vertical_slug) || Vertical.default

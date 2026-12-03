@@ -1,0 +1,7 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+lazaro_intake:
+  user: lazaro_nixon
+  vertical_slug: barbershops
+  status: intake
+  wishes: Want more walk-ins on Saturdays

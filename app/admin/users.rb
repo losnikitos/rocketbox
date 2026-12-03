@@ -1,6 +1,6 @@
 ActiveAdmin.register User do
-  permit_params :email, :name, :business_name, :role, :verified, :instagram_user_id, :instagram_access_token,
-                :telegram_user_id, :whatsapp_phone
+  permit_params :email, :name, :business_name, :role, :verified, :product_intent,
+                :instagram_user_id, :instagram_access_token, :telegram_user_id, :whatsapp_phone
 
   index do
     selectable_column
@@ -9,6 +9,7 @@ ActiveAdmin.register User do
     column :name
     column :business_name
     column :role
+    column :product_intent
     column :verified
     column :created_at
     actions
@@ -16,6 +17,7 @@ ActiveAdmin.register User do
 
   filter :email
   filter :role, as: :select, collection: User::ROLES
+  filter :product_intent, as: :select, collection: Product::KEYS
   filter :verified
   filter :created_at
 
@@ -44,6 +46,7 @@ ActiveAdmin.register User do
       f.input :name
       f.input :business_name
       f.input :role, as: :select, collection: User::ROLES
+      f.input :product_intent, as: :select, collection: Product::KEYS
       f.input :verified
       f.input :instagram_user_id
       f.input :instagram_access_token
