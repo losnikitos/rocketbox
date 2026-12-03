@@ -25,7 +25,10 @@ Rails.application.routes.draw do
   get "guides/:guide_slug/:slug", to: "guide_chapters#show", as: :guide_chapter
 
 
-  get "use-cases/:slug", to: "use_cases#show", as: :use_case
+  # Legacy marketing URLs → vertical hubs (kept slugs only; dropped niches 404).
+  get "use-cases/:slug", to: redirect { |params, _| "/#{params[:slug]}" },
+    constraints: { slug: Vertical::SLUG_CONSTRAINT }
+
   resources :documents, only: [ :show ], param: :slug
 
 
@@ -124,9 +127,9 @@ Rails.application.routes.draw do
   # Admin Studio — scoped by vertical (/studio/barbershops/..., /studio/language-schools/...).
   get "studio", to: "studio/homes#show", as: :studio
   get "studio/:vertical", to: "studio/verticals#show", as: :studio_vertical,
-    constraints: { vertical: Regexp.union(Vertical::SLUGS) }
+    constraints: { vertical: Vertical::SLUG_CONSTRAINT }
 
-  scope path: "studio/:vertical", module: :accounts, constraints: { vertical: Regexp.union(Vertical::SLUGS) } do
+  scope path: "studio/:vertical", module: :accounts, constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
     resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
     resources :articles, only: %i[index show destroy], param: :slug
     resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
@@ -163,6 +166,10 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # Public vertical hubs last among marketing paths so /app, /studio, /pricing, auth, etc. win first.
+  get ":vertical", to: "verticals#show", as: :vertical,
+    constraints: { vertical: Vertical::SLUG_CONSTRAINT }
 
   constraints ->(request) { Session.find_by(id: request.cookie_jar.signed[:session_token])&.user&.admin? } do
     mount MissionControl::Jobs::Engine, at: "/jobs"

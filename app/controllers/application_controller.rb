@@ -40,9 +40,11 @@ class ApplicationController < ActionController::Base
 
     # Admins always carry the viewed business in /app URLs so links are shareable.
     # Studio lives under /studio/:vertical — no ?account=; vertical comes from the path (and cookie).
+    # Controllers that also exist outside Studio (e.g. public VerticalsController) must not be
+    # listed by controller_name alone — use the /studio path prefix for those.
     STUDIO_CONTROLLERS = %w[
       posts media_banks articles guides guide_chapters guide_rules presets
-      post_renders post_transitions homes verticals
+      post_renders post_transitions homes
     ].freeze
 
     def admin_in_app?
@@ -89,7 +91,7 @@ class ApplicationController < ActionController::Base
     def allow_public_access?
       return true if request.path == "/" && (request.get? || request.head?)
       return true if controller_name == "documents" && action_name == "show" && (request.get? || request.head?)
-      return true if controller_name == "use_cases" && action_name == "show" && (request.get? || request.head?)
+      return true if controller_name == "verticals" && action_name == "show" && (request.get? || request.head?)
       return true if controller_name == "pricing" && action_name == "show" && (request.get? || request.head?)
       return true if controller_name == "guides" && %w[index show].include?(action_name) && (request.get? || request.head?)
       return true if controller_name == "guide_chapters" && action_name == "show" && (request.get? || request.head?)

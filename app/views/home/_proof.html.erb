@@ -1,4 +1,4 @@
-<% barbershops = UseCasesController::REGISTRY.fetch("barbershops") %>
+<% barbershops = Vertical.find("barbershops").landing %>
 <% demos = barbershops.fetch(:demos) %>
 <% account = barbershops.fetch(:account) %>
 
@@ -17,7 +17,8 @@
         maps: barbershops.fetch(:maps),
         contact_card: barbershops.fetch(:contact_card) %>
 
-  <p class="mt-10">
-    <%= link_to "More examples", use_case_path("barbershops"), class: "rb-text-link text-[15px] font-medium" %>
+  <p class="mt-10 flex flex-wrap gap-x-4 gap-y-2">
+    <%= link_to "Barbershops", vertical_path("barbershops"), class: "rb-text-link text-[15px] font-medium" %>
+    <%= link_to "Language schools", vertical_path("language-schools"), class: "rb-text-link text-[15px] font-medium" %>
   </p>
 </section>

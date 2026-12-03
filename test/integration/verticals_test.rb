@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class VerticalsTest < ActionDispatch::IntegrationTest
+  test "guest can view barbershops hub" do
+    get vertical_path("barbershops")
+
+    assert_response :success
+    assert_select "h1", text: /fade/
+    assert_select "a[href='#{sign_up_path}']", text: "Get started for free"
+    assert_select "a[href='#{new_subscribe_path}']", count: 0
+    assert_select "[aria-label='Fade House Google Maps listing']"
+  end
+
+  test "guest can view language-schools hub" do
+    get vertical_path("language-schools")
+
+    assert_response :success
+    assert_select "h1", text: /lesson/
+    assert_select "a[href='#{sign_up_path}']", text: "Get started for free"
+  end
+
+  test "unknown vertical returns not found" do
+    get "/nail-salons"
+
+    assert_response :not_found
+  end
+
+  test "legacy use-case URL redirects to vertical hub" do
+    get "/use-cases/barbershops"
+
+    assert_redirected_to "/barbershops"
+    assert_equal 301, response.status
+  end
+
+  test "legacy use-case URL for language-schools redirects" do
+    get "/use-cases/language-schools"
+
+    assert_redirected_to "/language-schools"
+    assert_equal 301, response.status
+  end
+
+  test "dropped use-case URL returns not found" do
+    get "/use-cases/nail-salons"
+
+    assert_response :not_found
+  end
+
+  test "reserved paths are not captured as verticals" do
+    get pricing_path
+
+    assert_response :success
+    assert_select "h1", text: "Pricing"
+  end
+
+  test "primary nav lists vertical links for guests" do
+    get root_path
+
+    assert_response :success
+    assert_select "button[popovertarget='use-cases-menu']", count: 0
+    Vertical.slugs.each do |slug|
+      assert_select "a[href='#{vertical_path(slug)}']"
+    end
+  end
+end
