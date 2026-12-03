@@ -29,6 +29,7 @@
 !/tmp/storage/.keep
 
 /public/assets
+/public/ig-preview
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key

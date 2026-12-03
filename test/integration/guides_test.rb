@@ -181,7 +181,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_match(/aspect-\[9\/19\.5\]/, response.body)
     assert_select "##{example.fragment}"
     assert_match(/DM for prices only/, response.body)
-    assert_match(/Book appointment/, response.body)
+    assert_match(/book\.peckhamcuts\.uk/, response.body)
     assert_match(/peckhamcuts\.uk/, response.body)
     assert_select "img[alt='DM for prices only']", count: 0
   end

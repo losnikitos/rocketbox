@@ -9,7 +9,7 @@
       name: "Chopz",
       category: "Barber Shop",
       lines: [ "Walk-ins welcome · Camberwell" ],
-      link: "Book now",
+      link: "book.chopz.uk",
       actions: :follow,
       highlights: [
         { emoji: "⭐", label: "Reviews" },
@@ -18,4 +18,4 @@
         { emoji: "📍", label: "Location" },
         { emoji: "🕒", label: "Hours" }
       ],
-      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } + [ { empty: true }, { empty: true }, { empty: true } ] %>
+      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>

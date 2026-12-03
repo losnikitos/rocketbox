@@ -9,7 +9,7 @@
       name: "Chopz",
       category: "Barber Shop",
       lines: [ "Walk-ins welcome" ],
-      link: "Book now",
+      link: "book.chopz.uk",
       actions: :follow,
       highlights: [
         { emoji: "🔥" },
@@ -18,4 +18,4 @@
         { emoji: "🔥" },
         { emoji: "👑" }
       ],
-      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } + [ { empty: true }, { empty: true }, { empty: true } ] %>
+      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>

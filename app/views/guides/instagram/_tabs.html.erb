@@ -1,13 +1,13 @@
 <%# locals: (active: :grid) %>
 <% active = local_assigns.fetch(:active, :grid) %>
-<div class="mt-2.5 flex border-b border-ink-900/10">
-  <div class="flex flex-1 items-center justify-center pb-1.5 <%= active == :grid ? "border-b border-ink-900" : "text-ink-900/30" %>">
-    <%= heroicon "squares-2x2", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+<div class="mt-2 flex border-t border-ink-900/10">
+  <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :grid ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
+    <%= heroicon "squares-2x2", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
   </div>
-  <div class="flex flex-1 items-center justify-center pb-1.5 <%= active == :reels ? "border-b border-ink-900" : "text-ink-900/30" %>">
-    <%= heroicon "play", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+  <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :reels ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
+    <%= heroicon "play", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
   </div>
-  <div class="flex flex-1 items-center justify-center pb-1.5 <%= active == :tagged ? "border-b border-ink-900" : "text-ink-900/30" %>">
-    <%= heroicon "user", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+  <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :tagged ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
+    <%= heroicon "user", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
   </div>
 </div>

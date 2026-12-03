@@ -17,11 +17,11 @@
     </div>
     <%= heroicon "ellipsis-horizontal", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
   </div>
-  <div class="relative aspect-square bg-ink-200">
+  <div class="relative aspect-[4/5] bg-ink-200">
     <% if src.present? %>
       <%= image_tag src, alt: "", class: "absolute inset-0 size-full object-cover", loading: "lazy" %>
     <% else %>
-      <div class="absolute inset-0 bg-gradient-to-br from-ink-300 to-ink-500"></div>
+      <div class="absolute inset-0 bg-gradient-to-br from-stone-200 via-stone-300 to-stone-400"></div>
     <% end %>
   </div>
   <div class="flex items-center gap-3 px-3 py-2 text-ink-900">

@@ -1,13 +1,13 @@
-<%# Rule #101 — DM for prices only %>
+<%# Rule #101 — weak bio: emoji fluff, no place/hours/book link %>
 <%= render "guides/instagram/profile",
       username: "thebarber_",
       own: true,
+      stories: false,
       initials: "TB",
       posts: "12",
-      followers: "0",
-      following: "0",
+      followers: "86",
+      following: "40",
       name: "The Barber",
-      lines: [ "⚔️ Cuts & Fades", "💈 Clean & Sharp", "🤝 Good Vibes", "📍 Coming Soon" ],
-      link: "link soon",
+      lines: [ "⚔️ Cuts & Fades", "💈 Clean & Sharp", "🤝 Good Vibes", "DM for prices" ],
       actions: :edit,
-      empty_message: "Nothing here yet." %>
+      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } %>
