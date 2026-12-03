@@ -71,6 +71,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "##{example.before_fragment}-lightbox[popover]"
     assert_select "button[popovertarget='#{example.after_fragment}-lightbox']"
     assert_select "##{example.after_fragment}-lightbox[popover]"
+    assert_match(/aspect-3\/4/, response.body)
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", count: 0
     assert_select "*", text: /Clear the facade glass/, count: 0
 
@@ -80,6 +81,28 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-]", text: /Clear the facade glass/
     assert_select "[id^=guide-rule-admin-links-#{rule.id}-] a[href=?]", admin_guide_rule_path(rule), text: /Admin/
+  end
+
+  test "phone-framed examples wrap images in the shared phone shell" do
+    chapter = guide_chapters(:interior_and_exterior)
+    rule = guide_rules(:facade)
+    rule.examples.destroy_all
+    example = rule.examples.create!(
+      frame: "phone",
+      before_description: "Empty profile",
+      after_description: "Active Stories ring",
+      before_image: { io: file_fixture("logo.png").open, filename: "before.png", content_type: "image/png" },
+      after_image: { io: file_fixture("logo.png").open, filename: "after.png", content_type: "image/png" }
+    )
+
+    get guide_chapter_path(guides(:barbershop), chapter)
+
+    assert_response :success
+    assert_match(/aspect-\[9\/19\.5\]/, response.body)
+    assert_no_match(/aspect-3\/4/, response.body)
+    assert_select "img[alt='Empty profile']"
+    assert_select "img[alt='Active Stories ring']"
+    assert_select "##{example.fragment}"
   end
 
   test "chapter show offers prev/next chapter navigation" do

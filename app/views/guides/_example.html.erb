@@ -4,6 +4,7 @@
   guide = example.guide_rule.guide
   before_lightbox = "#{example.before_fragment}-lightbox"
   after_lightbox = "#{example.after_fragment}-lightbox"
+  phone = example.phone_frame?
 %>
 <div id="<%= example.fragment %>" class="not-prose grid gap-4 sm:grid-cols-2" data-controller="gallery-lightbox">
   <figure id="<%= example.before_fragment %>" class="scroll-mt-24">
@@ -13,11 +14,22 @@
       <span><%= example.before_label %></span>
     <% end %>
     <% if example.before_image.attached? %>
-      <button type="button" popovertarget="<%= before_lightbox %>" aria-label="View <%= example.before_label %>" class="relative block w-full cursor-zoom-in overflow-hidden">
-        <%= image_tag example.before_image, alt: example.before_label, class: "aspect-3/4 w-full object-cover" %>
-        <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
-          <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
-        </svg>
+      <button type="button" popovertarget="<%= before_lightbox %>" aria-label="View <%= example.before_label %>" class="<%= phone ? "block w-full cursor-zoom-in" : "relative block w-full cursor-zoom-in overflow-hidden" %>">
+        <% if phone %>
+          <%= render layout: "shared/iphone_shell" do %>
+            <div class="relative h-full w-full">
+              <%= image_tag example.before_image, alt: example.before_label, class: "size-full object-cover object-top" %>
+              <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
+                <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+              </svg>
+            </div>
+          <% end %>
+        <% else %>
+          <%= image_tag example.before_image, alt: example.before_label, class: "aspect-3/4 w-full object-cover" %>
+          <svg class="pointer-events-none absolute inset-0 size-full text-signal-red" aria-hidden="true">
+            <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+          </svg>
+        <% end %>
       </button>
       <div id="<%= before_lightbox %>" popover data-gallery-lightbox-target="panel" class="size-full bg-black/90 p-4">
         <button type="button" popovertarget="<%= before_lightbox %>" popovertargetaction="hide" aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">
@@ -36,7 +48,13 @@
     <% end %>
     <% if example.after_image.attached? %>
       <button type="button" popovertarget="<%= after_lightbox %>" aria-label="View <%= example.after_label %>" class="block w-full cursor-zoom-in">
-        <%= image_tag example.after_image, alt: example.after_label, class: "aspect-3/4 w-full object-cover" %>
+        <% if phone %>
+          <%= render layout: "shared/iphone_shell" do %>
+            <%= image_tag example.after_image, alt: example.after_label, class: "size-full object-cover object-top" %>
+          <% end %>
+        <% else %>
+          <%= image_tag example.after_image, alt: example.after_label, class: "aspect-3/4 w-full object-cover" %>
+        <% end %>
       </button>
       <div id="<%= after_lightbox %>" popover data-gallery-lightbox-target="panel" class="size-full bg-black/90 p-4">
         <button type="button" popovertarget="<%= after_lightbox %>" popovertargetaction="hide" aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">

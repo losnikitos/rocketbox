@@ -69,7 +69,7 @@ Image prompt: _(empty — write one from the rule body before generating)_
   after_file = example.after_image.attached? ? "[#{example.after_image.filename}](#{rails_blob_url(example.after_image)})" : "missing"
 %>
 
-<%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>**
+<%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>** (frame: `<%= example.frame %>`)
 - Before: <%= before_file %>
 - After: <%= after_file %>
 <% end %>

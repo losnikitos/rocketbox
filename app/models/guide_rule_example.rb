@@ -2,7 +2,10 @@
 
 # A before/after (or don't/do) image pair for a GuideRule. Presentation is up to the view —
 # side-by-side today; a movable split can reuse the same attachments and captions later.
+# `frame` picks chrome: photo (default crop) or phone (bezel via shared/iphone_shell).
 class GuideRuleExample < ApplicationRecord
+  FRAMES = %w[photo phone].freeze
+
   belongs_to :guide_rule, inverse_of: :examples
 
   has_one_attached :before_image do |image|
@@ -13,6 +16,7 @@ class GuideRuleExample < ApplicationRecord
   end
 
   validates :position, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :frame, inclusion: { in: FRAMES }
   validates :before_image, :after_image, presence: true
 
   before_validation :assign_position, on: :create
@@ -21,6 +25,7 @@ class GuideRuleExample < ApplicationRecord
 
   def before_label = before_description.presence || "Before"
   def after_label = after_description.presence || "After"
+  def phone_frame? = frame == "phone"
 
   def fragment = "example-#{id}"
   def before_fragment = "#{fragment}-before"

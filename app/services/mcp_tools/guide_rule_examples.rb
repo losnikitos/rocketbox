@@ -9,6 +9,7 @@ module McpTools
         id: example.id,
         guide_rule_id: example.guide_rule_id,
         position: example.position,
+        frame: example.frame,
         before_description: example.before_description,
         after_description: example.after_description,
         before_image_url: Base.blob_url(example.before_image),
@@ -56,19 +57,21 @@ module McpTools
           after_description: { type: "string" },
           before_image: { type: "string", description: "https URL or data URI" },
           after_image: { type: "string", description: "https URL or data URI" },
-          position: { type: "integer" }
+          position: { type: "integer" },
+          frame: { type: "string", description: "photo (default) or phone" }
         },
         required: [ "guide_rule_id", "before_image", "after_image" ]
       )
 
       class << self
-        def call(guide_rule_id:, before_image:, after_image:, before_description: "", after_description: "", position: nil, server_context:)
+        def call(guide_rule_id:, before_image:, after_image:, before_description: "", after_description: "", position: nil, frame: nil, server_context:)
           with_admin(server_context) do
             rule = GuideRule.find(guide_rule_id)
             example = rule.examples.new(
               before_description: before_description.to_s,
               after_description: after_description.to_s,
-              position:
+              position:,
+              frame: frame.presence || "photo"
             )
             attach_image!(example, :before_image, before_image)
             attach_image!(example, :after_image, after_image)
@@ -81,7 +84,7 @@ module McpTools
 
     class Update < Base
       tool_name "update_guide_rule_example"
-      description "Update example captions and/or replace before/after images."
+      description "Update example captions, frame, and/or replace before/after images."
 
       input_schema(
         properties: {
@@ -90,16 +93,17 @@ module McpTools
           after_description: { type: "string" },
           before_image: { type: "string" },
           after_image: { type: "string" },
-          position: { type: "integer" }
+          position: { type: "integer" },
+          frame: { type: "string", description: "photo or phone" }
         },
         required: [ "id" ]
       )
 
       class << self
-        def call(id:, before_description: nil, after_description: nil, before_image: nil, after_image: nil, position: nil, server_context:)
+        def call(id:, before_description: nil, after_description: nil, before_image: nil, after_image: nil, position: nil, frame: nil, server_context:)
           with_admin(server_context) do
             example = GuideRuleExample.find(id)
-            example.assign_attributes({ before_description:, after_description:, position: }.compact)
+            example.assign_attributes({ before_description:, after_description:, position:, frame: }.compact)
             attach_image!(example, :before_image, before_image)
             attach_image!(example, :after_image, after_image)
             example.save!
