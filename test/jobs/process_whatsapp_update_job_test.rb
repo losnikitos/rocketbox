@@ -3,7 +3,7 @@
 require "test_helper"
 
 class ProcessWhatsappUpdateJobTest < ActiveJob::TestCase
-  test "text from a new number creates a user and starts onboarding" do
+  test "text from a new number creates an audit user and starts onboarding" do
     sent = capture_texts do
       assert_difference -> { User.count }, 1 do
         ProcessWhatsappUpdateJob.perform_now(text_payload("Hey"))
@@ -11,6 +11,8 @@ class ProcessWhatsappUpdateJobTest < ActiveJob::TestCase
     end
 
     user = User.find_by!(whatsapp_phone: "15551234567")
+    assert_equal Product::AUDIT, user.product_intent
+    assert_equal "intake", user.open_business_audit.status
     assert_nil user.whatsapp_pending_question
     assert_equal [ "What's the business called?" ], sent
   end
@@ -32,6 +34,8 @@ class ProcessWhatsappUpdateJobTest < ActiveJob::TestCase
 
   test "START_<code> links the phone to the existing account, once" do
     user = users(:lazaro_nixon)
+    user.update!(email: nil, whatsapp_phone: nil, product_intent: Product::AUDIT)
+    BusinessAudit.ensure_for!(user)
     user.regenerate_whatsapp_link_code
     code = user.whatsapp_link_code
 
@@ -45,10 +49,28 @@ class ProcessWhatsappUpdateJobTest < ActiveJob::TestCase
     assert_equal "15551234567", user.whatsapp_phone
     assert_not_equal code, user.whatsapp_link_code
     assert_nil user.whatsapp_pending_question
+    assert_equal "intake", user.open_business_audit.status
     assert_equal [ "WhatsApp connected.", "What's the business called?" ], sent
 
     sent = capture_texts { ProcessWhatsappUpdateJob.perform_now(text_payload("START_#{code}")) }
     assert_match(/expired/, sent.sole)
+  end
+
+  test "START_<code> from web quiz account submits audit when email already set" do
+    user = users(:lazaro_nixon)
+    user.update!(email: "web@fadehouse.test", whatsapp_phone: nil, product_intent: Product::AUDIT)
+    BusinessAudit.ensure_for!(user)
+    user.regenerate_whatsapp_link_code
+    code = user.whatsapp_link_code
+
+    sent = capture_texts do
+      ProcessWhatsappUpdateJob.perform_now(text_payload("START_#{code}"))
+    end
+
+    user.reload
+    assert_equal "15551234567", user.whatsapp_phone
+    assert_predicate user.open_business_audit, :awaiting_admin?
+    assert_equal [ "WhatsApp connected.", "Thanks — we’re preparing your audit. We’ll message you here when it’s ready." ], sent
   end
 
   test "START_<code> refuses a phone that belongs to another account" do

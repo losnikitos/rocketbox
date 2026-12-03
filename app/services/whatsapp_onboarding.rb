@@ -64,6 +64,7 @@ module WhatsappOnboarding
   module_function
 
   # Attaches the sender's phone to the account the code belongs to instead of creating a new one.
+  # Proves phone ownership for web quiz → WhatsApp converge (Product = audit).
   def link!(phone, code)
     user = User.find_by(whatsapp_link_code: code)
     owner = User.find_by(whatsapp_phone: phone)
@@ -78,9 +79,15 @@ module WhatsappOnboarding
     else
       user.update!(whatsapp_phone: phone)
       user.regenerate_whatsapp_link_code
+      user.update!(product_intent: Product::AUDIT) unless user.audit?
+      audit = BusinessAudit.sync_intake!(user)
       send!(user, "WhatsApp connected.")
-      body = RocketboxAgent.reply(user, "WhatsApp just connected.").content.to_s
-      send!(user, body) if body.present?
+      if audit&.awaiting_admin?
+        send!(user, "Thanks — we’re preparing your audit. We’ll message you here when it’s ready.")
+      else
+        body = RocketboxAgent.reply(user, "WhatsApp just connected.").content.to_s
+        send!(user, body) if body.present?
+      end
     end
   end
 

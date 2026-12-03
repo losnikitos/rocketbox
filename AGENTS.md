@@ -106,5 +106,5 @@ Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `Pos
 Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Call `set_vertical` once per session; tools scope to that vertical (optional `vertical=` override). `run_ruby` evals Ruby in the live Rails process like Kamal `rails runner` — **full production side effects**, no dry-run; admin OAuth; audited in `mcp_ruby_runs`.
 
 ### [AUDIT.md](./docs/AUDIT.md)
-Business audit product (`Product::AUDIT`): `User#product_intent`, `BusinessAudit` status machine, ActiveAdmin stub. Landing/quiz/paywall land in later milestones.
+Business audit product (`Product::AUDIT`): `User#product_intent`, `BusinessAudit` status machine, web quiz + WhatsApp dual intake (`BusinessAudit.sync_intake!`), ActiveAdmin stub. Generation/paywall land in later milestones.
 

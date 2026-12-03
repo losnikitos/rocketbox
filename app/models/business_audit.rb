@@ -46,6 +46,15 @@ class BusinessAudit < ApplicationRecord
     user.open_business_audit || user.business_audits.create!(vertical_slug:)
   end
 
+  # Shared web + WhatsApp converge: one open audit for audit-intent users, submit when email + WA phone are set.
+  def self.sync_intake!(user, vertical_slug: "barbershops")
+    return unless user&.audit?
+
+    audit = ensure_for!(user, vertical_slug:)
+    audit.submit! if audit.ready_to_submit?
+    audit
+  end
+
   private
 
     def one_open_audit_per_user

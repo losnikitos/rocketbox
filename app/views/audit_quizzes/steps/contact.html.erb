@@ -1,6 +1,6 @@
 <%= render layout: "audit_quizzes/shell", locals: {
       title: "How do we reach you?",
-      lede: "Email and phone are required. We’ll use WhatsApp on this number for updates about your audit."
+      lede: "Email is required. Prove your phone by connecting WhatsApp — we’ll use that number for audit updates."
     } do %>
   <%= form_with url: vertical_audit_quiz_submit_path(@vertical), method: :post, class: "space-y-6" do %>
     <div>
@@ -9,13 +9,30 @@
             required: true, autocomplete: "email",
             class: tw_input_classes, autofocus: true %>
     </div>
-    <div>
-      <%= label_tag "audit_phone", "Mobile / WhatsApp", class: tw_label_classes %>
-      <%= telephone_field_tag "audit[phone]", @user.whatsapp_phone.presence || @user.phone,
-            required: true, autocomplete: "tel",
-            placeholder: "+44 …",
-            class: tw_input_classes %>
+
+    <div class="rounded-2xl border border-ink-900/10 bg-ink-50/60 p-5">
+      <% if @user.whatsapp_phone.present? %>
+        <p class="inline-flex items-center gap-2 text-sm font-semibold text-ink-900">
+          <%= heroicon "check-circle", variant: :mini, options: { class: "size-5 text-signal-green", "aria-hidden": true } %>
+          WhatsApp connected: +<%= @user.whatsapp_phone %>
+        </p>
+        <p class="mt-1 text-sm text-ink-600">Phone ownership is verified. You can submit your audit request.</p>
+      <% else %>
+        <h2 class="text-sm font-semibold text-ink-900">Connect WhatsApp</h2>
+        <p class="mt-1 text-sm text-ink-600">
+          Send the prefilled message from the phone you’ll use. That proves you own the number — typing it isn’t enough.
+        </p>
+        <div class="mt-4">
+          <%= render "shared/whatsapp_qr", url: @whatsapp_url %>
+        </div>
+        <p class="mt-4 text-sm text-ink-600">
+          After you send it,
+          <%= link_to "refresh this page", vertical_audit_quiz_step_path(@vertical, "contact"), class: "font-medium text-ink-900 underline underline-offset-2" %>
+          to continue.
+        </p>
+      <% end %>
     </div>
+
     <label class="flex items-start gap-3 text-sm font-medium text-ink-700">
       <%= check_box_tag "audit[marketing_consent]", "1", false,
             required: true,
