@@ -16,7 +16,7 @@ Rocketbox handles marketing for small businesses while owners keep doing their c
 
 **Current go-to-market:** Primary product is the barbershop **business audit** (`Product::AUDIT` on [`User#product_intent`](/app/models/user.rb); see [AUDIT.md](./docs/AUDIT.md)). Public CTA “Get started for free” goes to [`/barbershops/audit`](/app/controllers/audits_controller.rb) (landing + web quiz); `/sign_up?product_intent=audit` remains for the WhatsApp path. SMM onboarding and public pricing are paused (no SMM subscriptions sold yet); `/pricing` 301s to `/`. Stripe billing internals stay for later.
 
-**Proof / examples:** Vertical hubs at `/:vertical` for `barbershops` and `language-schools` ([Vertical](/app/models/vertical.rb), [controller](/app/controllers/verticals_controller.rb)); Studio stays at `/studio/:vertical`. Real barbershop demos are reused on the home page.
+**Public landings:** `/` and `/:vertical` are half-empty shells (audit GTM; keep guide links + audit CTA). Parked SMM home/hub content lives in the admin storybook at `/app/storybook` ([controller](/app/controllers/accounts/storybook_controller.rb)). Vertical hubs: `barbershops`, `language-schools` ([Vertical](/app/models/vertical.rb)). Studio stays at `/studio/:vertical`.
 
 **SMM media pipeline:** How SMM media gets produced: workflows read media from folders, run it through transformation steps and land the results in folders (Ready by default).
 

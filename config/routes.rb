@@ -127,6 +127,9 @@ Rails.application.routes.draw do
       post "onboarding/dashboard_link", to: "onboarding#dashboard_link", as: :onboarding_dashboard_link
       get "admin", to: "admin#show", as: :admin
       get "transcript", to: "transcript#show", as: :transcript
+      get "storybook", to: "storybook#index", as: :storybook
+      get "storybook/:page", to: "storybook#show", as: :storybook_page,
+        constraints: { page: Regexp.union(%w[home] + Vertical::SLUGS) }
     end
 
     scope path: "subscription", as: "subscription" do
