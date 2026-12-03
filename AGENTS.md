@@ -16,7 +16,7 @@ Rocketbox handles marketing for small businesses while owners keep doing their c
 
 **Current go-to-market:** Public CTA is “Get started for free” at `/sign_up` ([signups](/app/controllers/signups_controller.rb)), which starts onboarding in WhatsApp. Public pricing lives at `/pricing` ([tiers](/app/controllers/pricing_controller.rb)); plan CTAs also go to `/sign_up`.
 
-**Proof / examples:** Use-case pages under `/use-cases/:slug` ([registry](/app/controllers/use_cases_controller.rb)), with real barbershop demos reused on the home page.
+**Proof / examples:** Vertical hubs at `/:vertical` for `barbershops` and `language-schools` ([Vertical](/app/models/vertical.rb), [controller](/app/controllers/verticals_controller.rb)); Studio stays at `/studio/:vertical`. Real barbershop demos are reused on the home page.
 
 **SMM media pipeline:** How SMM media gets produced: workflows read media from folders, run it through transformation steps and land the results in folders (Ready by default).
 
