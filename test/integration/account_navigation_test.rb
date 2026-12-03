@@ -8,7 +8,7 @@ class AccountNavigationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", sign_in_path, minimum: 1
-    assert_select "a[href=?]", sign_up_path(product_intent: Product::AUDIT), text: /Get started for free/
+    assert_select "a[href=?]", Product::AUDIT_PATH, text: /Get started for free/
   end
 
   test "logged in landing header links to dashboard" do
