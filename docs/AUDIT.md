@@ -13,6 +13,7 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 - Landing: [`GET /barbershops/audit`](/app/controllers/audits_controller.rb) — marketing page (vertical demos + sample guide examples).
 - Quiz: [`/barbershops/audit/quiz/:step`](/app/controllers/audit_quizzes_controller.rb) — multi-step form writing `User` fields, `Link`s, inbox media (`exterior` / `interior` / `logo`), and `BusinessAudit#wishes`. Creates a signed-in draft user on first visit; `product_intent=audit`.
+- Skippable steps (website, social, photos, wishes) show a **Skip** link beside **Continue** ([`_actions`](/app/views/audit_quizzes/_actions.html.erb)); business name stays required; contact has no Skip.
 - Contact step requires email + **WhatsApp phone proof** (`START_<whatsapp_link_code>` QR / link — not typing a number). Marketing consent is **copy-only** (checkbox, no DB column). Submit → `awaiting_admin` (via `sync_intake!`) and leaves the session signed in for `/app`.
 
 ## WhatsApp path (M3)

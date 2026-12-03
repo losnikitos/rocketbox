@@ -164,4 +164,41 @@ class AuditQuizzesTest < ActionDispatch::IntegrationTest
     assert_includes urls, "https://www.instagram.com/fadehouse"
     assert_includes urls, "https://maps.google.com/?cid=1"
   end
+
+  test "skippable steps show Skip beside Continue; business and contact do not" do
+    get vertical_audit_quiz_path(@vertical)
+
+    {
+      "website" => "social",
+      "social" => "photos",
+      "photos" => "wishes",
+      "wishes" => "contact"
+    }.each do |step, next_step|
+      get vertical_audit_quiz_step_path(@vertical, step)
+      assert_response :success
+      assert_select "input[type=submit][value=Continue]"
+      assert_select "a", text: "Skip", count: 1
+      assert_select "a[href=?]", vertical_audit_quiz_step_path(@vertical, next_step), text: "Skip"
+    end
+
+    get vertical_audit_quiz_step_path(@vertical, "business")
+    assert_select "input[type=submit][value=Continue]"
+    assert_select "a", text: "Skip", count: 0
+
+    get vertical_audit_quiz_step_path(@vertical, "contact")
+    assert_select "input[type=submit][value='Submit audit request']"
+    assert_select "a", text: "Skip", count: 0
+  end
+
+  test "Skip advances without saving optional fields" do
+    get vertical_audit_quiz_path(@vertical)
+    user = User.order(:id).last
+
+    get vertical_audit_quiz_step_path(@vertical, "website")
+    get vertical_audit_quiz_step_path(@vertical, "social")
+
+    assert_response :success
+    assert_nil user.reload.homepage_url
+    assert_select "h1", text: /Instagram and Google Maps/i
+  end
 end

@@ -1,0 +1,10 @@
+<%# locals: (label: "Continue", skippable: false) %>
+<% label = local_assigns.fetch(:label, "Continue") %>
+<% skippable = local_assigns.fetch(:skippable, false) %>
+<div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+  <%= submit_tag label, class: skippable ? "rb-btn-primary" : tw_btn_primary_classes %>
+  <% if skippable %>
+    <%= link_to "Skip", next_step_path,
+          class: "text-sm font-semibold text-ink-600 underline underline-offset-2 hover:text-ink-900" %>
+  <% end %>
+</div>

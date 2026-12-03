@@ -15,6 +15,6 @@
       <%= label_tag "audit_logo", "Logo or sign", class: tw_label_classes %>
       <%= file_field_tag "audit[logo]", accept: "image/*", class: tw_input_classes %>
     </div>
-    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+    <%= render "audit_quizzes/actions", skippable: true %>
   <% end %>
 <% end %>
