@@ -20,7 +20,7 @@
   label = local_assigns.fetch(:label, "#{name} Instagram profile")
 %>
 <%= render layout: "guides/instagram/screen", locals: { label: label } do %>
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
     <%= render "guides/instagram/top_bar", username: username, verified: verified, own: own %>
     <%= render "guides/instagram/avatar_stats", posts: posts, followers: followers, following: following, stories: stories, avatar: avatar, initials: initials %>
     <%= render "guides/instagram/bio", name: name, category: category, lines: lines, link: link %>
@@ -36,5 +36,4 @@
       <%= render "guides/instagram/grid", tiles: tiles %>
     <% end %>
   </div>
-  <%= render "guides/instagram/bottom_nav", active: :profile %>
 <% end %>

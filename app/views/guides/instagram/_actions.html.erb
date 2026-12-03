@@ -6,7 +6,7 @@
 <% variant = local_assigns.fetch(:variant, :follow) %>
 <% variant = :follow if variant == :pro %>
 <% unless variant == :none %>
-  <% btn = "rounded-lg py-[7px] text-center text-[12px] font-semibold leading-none" %>
+  <% btn = "flex items-center justify-center rounded-lg py-1.5 text-[12px] font-semibold leading-none" %>
   <% follow = "#{btn} bg-[#0095F6] text-white" %>
   <% secondary = "#{btn} bg-[#EFEFEF] text-ink-900" %>
   <div class="mt-2.5 flex gap-1.5 px-3">
@@ -14,13 +14,13 @@
       <span class="flex-1 <%= secondary %>">Edit profile</span>
       <span class="flex-1 <%= secondary %>">Share profile</span>
       <span class="<%= secondary %> px-2.5">
-        <%= heroicon "user-plus", variant: :mini, options: { class: "mx-auto size-3.5", "aria-hidden": true } %>
+        <%= heroicon "user-plus", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
       </span>
     <% else %>
       <span class="flex-1 <%= follow %>">Follow</span>
       <span class="flex-1 <%= secondary %>">Message</span>
       <span class="<%= secondary %> px-2.5">
-        <%= heroicon "user-plus", variant: :mini, options: { class: "mx-auto size-3.5", "aria-hidden": true } %>
+        <%= heroicon "user-plus", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
       </span>
     <% end %>
   </div>

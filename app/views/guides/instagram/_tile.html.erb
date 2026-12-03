@@ -1,6 +1,6 @@
 <%# locals: (tile: {}) %>
 <% tile = local_assigns.fetch(:tile, {}) %>
-<div class="relative aspect-square overflow-hidden bg-ink-100">
+<div class="relative aspect-4/5 overflow-hidden bg-ink-100">
   <% if tile[:src].present? %>
     <%= image_tag tile[:src], alt: "", class: "absolute inset-0 size-full object-cover", loading: "lazy" %>
   <% else %>

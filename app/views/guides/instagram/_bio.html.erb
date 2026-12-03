@@ -4,11 +4,11 @@
   <% if category.present? %>
     <p class="mt-px text-[11px] font-medium text-ink-500"><%= category %></p>
   <% end %>
-  <% Array(lines).each do |line| %>
-    <p class="mt-0.5 text-[12px] leading-snug text-ink-900"><%= line %></p>
+  <% if lines = Array(lines).presence %>
+    <p class="mt-0.5 text-[12px] leading-tight text-ink-900"><%= safe_join(lines, tag.br) %></p>
   <% end %>
   <% if link.present? %>
-    <p class="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#0095F6]">
+    <p class="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold leading-tight text-[#0095F6]">
       <%= heroicon "link", variant: :mini, options: { class: "size-3", "aria-hidden": true } %>
       <span><%= link %></span>
     </p>

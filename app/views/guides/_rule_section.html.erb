@@ -15,7 +15,7 @@
       <%= render "shared/admin_links/guide_rule", guide_rule: rule %>
     </div>
   </div>
-  <div class="mt-4 [&_a]:font-medium [&_a]:text-rocket [&_a]:underline">
+  <div class="rb-markdown mt-4">
     <%= render_markdown(rule.body) %>
   </div>
   <% if rule.examples.any? %>

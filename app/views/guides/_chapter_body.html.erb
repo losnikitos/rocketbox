@@ -6,10 +6,7 @@
   rule_href_for = local_assigns.fetch(:rule_href_for, nil)
 %>
 <div class="guide-body max-w-3xl space-y-16 text-[17px] font-medium leading-relaxed text-ink-600
-  [&_h2]:scroll-mt-24 [&_h2]:font-manrope [&_h2]:text-3xl [&_h2]:font-extrabold [&_h2]:tracking-[-0.035em] [&_h2]:text-ink-900
-  [&_p]:mt-4 [&_p]:first:mt-0
-  [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5
-  [&_strong]:font-semibold [&_strong]:text-ink-900">
+  [&_h2]:scroll-mt-24 [&_h2]:font-manrope [&_h2]:text-3xl [&_h2]:font-extrabold [&_h2]:tracking-[-0.035em] [&_h2]:text-ink-900">
   <% chapter.entries.each do |entry| %>
     <% if entry.is_a?(GuideRule) %>
       <%= render "guides/rule_section",
