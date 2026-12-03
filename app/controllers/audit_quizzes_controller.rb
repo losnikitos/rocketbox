@@ -1,16 +1,19 @@
 # frozen_string_literal: true
 
-# Multi-step web intake for Product = audit. Writes User fields + inbox media, then submits BusinessAudit.
+# Multi-step web intake for Product = audit. Writes User fields + inbox media, then
+# verifies email + WhatsApp phone via OTP and submits BusinessAudit.
 class AuditQuizzesController < ApplicationController
   include AuthFlow
 
-  STEPS = %w[business website social photos wishes contact].freeze
+  STEPS = %w[business website social photos wishes email email_otp phone phone_otp].freeze
+  SUBMIT_LABEL = "Get my guide"
 
   skip_before_action :authenticate
 
   before_action :set_vertical
   before_action :ensure_intake!
   before_action :set_step, only: %i[show update]
+  before_action :gate_verification_steps!, only: %i[show update]
 
   def show
     if !@audit.intake?
@@ -31,32 +34,7 @@ class AuditQuizzesController < ApplicationController
     end
   end
 
-  def submit
-    return redirect_to_status unless @audit.intake?
-
-    unless marketing_consent_checked?
-      @step = "contact"
-      flash.now[:alert] = "Please confirm you agree to receive updates about your audit."
-      return render_contact(status: :unprocessable_entity)
-    end
-
-    unless save_contact_fields
-      @step = "contact"
-      flash.now[:alert] = @error
-      return render_contact(status: :unprocessable_entity)
-    end
-
-    @audit = BusinessAudit.sync_intake!(@user) || @audit
-    unless @audit.awaiting_admin?
-      @step = "contact"
-      flash.now[:alert] = submit_gate_message
-      return render_contact(status: :unprocessable_entity)
-    end
-
-    redirect_to vertical_audit_quiz_step_path(@vertical, "contact"), notice: "Thanks — we’re preparing your audit."
-  end
-
-  helper_method :next_step_path
+  helper_method :next_step_path, :submit_label
 
   private
 
@@ -76,7 +54,6 @@ class AuditQuizzesController < ApplicationController
       @user = Current.user
       @user.update!(product_intent: Product::AUDIT) unless @user.audit?
       @audit = BusinessAudit.ensure_for!(@user, vertical_slug: @vertical.slug)
-      prepare_whatsapp_link! if @audit.intake?
     end
 
     def ensure_signed_in_audit_user!
@@ -86,11 +63,6 @@ class AuditQuizzesController < ApplicationController
       start_session!(user)
     end
 
-    def prepare_whatsapp_link!
-      @user.regenerate_whatsapp_link_code if @user.whatsapp_link_code.blank?
-      @whatsapp_url = "https://wa.me/#{WhatsappCloud.display_phone}?text=START_#{@user.whatsapp_link_code}"
-    end
-
     def set_step
       @step = params[:step].presence || STEPS.first
       return if STEPS.include?(@step)
@@ -98,13 +70,32 @@ class AuditQuizzesController < ApplicationController
       redirect_to vertical_audit_quiz_step_path(@vertical, STEPS.first)
     end
 
-    def render_step(**options)
-      render template: "audit_quizzes/steps/#{@step}", **options
+    def gate_verification_steps!
+      return unless @audit.intake?
+      return if performed?
+
+      case @step
+      when "email_otp"
+        return if session[:audit_email].present?
+
+        redirect_to vertical_audit_quiz_step_path(@vertical, "email")
+      when "phone"
+        return if @user.email.present?
+
+        redirect_to vertical_audit_quiz_step_path(@vertical, "email")
+      when "phone_otp"
+        return if session[:audit_phone].present?
+
+        redirect_to vertical_audit_quiz_step_path(@vertical, "phone")
+      end
     end
 
-    def render_contact(**options)
-      prepare_whatsapp_link!
-      render_step(**options)
+    def render_step(**options)
+      @otp_code = otp_preview_code if @step == "email_otp"
+      @otp_code = phone_otp_preview_code if @step == "phone_otp"
+      @pending_email = pending_email if @step == "email_otp"
+      @pending_phone = pending_phone if @step == "phone_otp"
+      render template: "audit_quizzes/steps/#{@step}", **options
     end
 
     def next_step_path
@@ -114,7 +105,11 @@ class AuditQuizzesController < ApplicationController
     end
 
     def redirect_to_status
-      redirect_to vertical_audit_quiz_step_path(@vertical, "contact")
+      redirect_to vertical_audit_quiz_step_path(@vertical, "phone_otp")
+    end
+
+    def submit_label
+      SUBMIT_LABEL
     end
 
     def save_step
@@ -124,7 +119,10 @@ class AuditQuizzesController < ApplicationController
       when "social" then save_social
       when "photos" then save_photos
       when "wishes" then save_wishes
-      when "contact" then save_contact_fields
+      when "email" then save_email
+      when "email_otp" then verify_email_otp
+      when "phone" then save_phone
+      when "phone_otp" then verify_phone_otp_and_submit
       else false
       end
     end
@@ -176,7 +174,7 @@ class AuditQuizzesController < ApplicationController
       true
     end
 
-    def save_contact_fields
+    def save_email
       email = LoginChallenge.normalize(params.dig(:audit, :email))
 
       if email.blank? || email !~ URI::MailTo::EMAIL_REGEXP
@@ -190,20 +188,122 @@ class AuditQuizzesController < ApplicationController
         return false
       end
 
-      # Phone ownership is proven by messaging START_<code> from WhatsApp — not by typing a number.
+      challenge = issue_email_otp!(email)
+      if challenge == :throttled
+        @error = "Wait a minute before requesting another code."
+        return false
+      end
+
+      session[:audit_email] = email
+      true
+    end
+
+    def verify_email_otp
+      email = pending_email
+      if email.blank?
+        @error = "Enter your email first."
+        return false
+      end
+
+      unless LoginChallenge.verify_code!(email, params.dig(:audit, :otp))
+        @error = "That code is invalid or expired."
+        return false
+      end
+
+      existing = User.find_by(email:)
+      if existing && existing != @user
+        @error = "That email already has an account. Sign in first, then continue the quiz."
+        return false
+      end
+
+      # email_changed? clears verified on update — set the address first, then mark verified.
       @user.update!(email:)
+      @user.update!(verified: true)
+      session.delete(:audit_email)
+      clear_otp_preview!
       true
     rescue ActiveRecord::RecordInvalid => e
       @error = e.record.errors.full_messages.to_sentence
       false
     end
 
-    def marketing_consent_checked?
-      ActiveModel::Type::Boolean.new.cast(params.dig(:audit, :marketing_consent))
+    def save_phone
+      phone = PhoneChallenge.normalize(params.dig(:audit, :phone))
+
+      unless PhoneChallenge.plausible?(phone)
+        @error = "Enter a valid mobile number with country code."
+        return false
+      end
+
+      existing = User.find_by(whatsapp_phone: phone)
+      if existing && existing != @user
+        @error = "That WhatsApp number is already linked to another account."
+        return false
+      end
+
+      challenge = issue_whatsapp_otp!(phone)
+      if challenge == :throttled
+        @error = "Wait a minute before requesting another code."
+        return false
+      end
+      if challenge == :invalid
+        @error = "Enter a valid mobile number with country code."
+        return false
+      end
+
+      session[:audit_phone] = phone
+      true
+    rescue WhatsappCloud::Error => e
+      @error = "Couldn’t send a WhatsApp code right now. Try again in a moment."
+      Rails.logger.warn("[AuditQuizzes] WhatsApp OTP failed: #{e.message}")
+      false
+    end
+
+    def verify_phone_otp_and_submit
+      phone = pending_phone
+      if phone.blank?
+        @error = "Enter your phone number first."
+        return false
+      end
+
+      unless PhoneChallenge.verify_code!(phone, params.dig(:audit, :otp))
+        @error = "That code is invalid or expired."
+        return false
+      end
+
+      existing = User.find_by(whatsapp_phone: phone)
+      if existing && existing != @user
+        @error = "That WhatsApp number is already linked to another account."
+        return false
+      end
+
+      # Submitting Get my guide is marketing consent (copy names the CTA; no checkbox param).
+      @user.update!(whatsapp_phone: phone)
+      session.delete(:audit_phone)
+      clear_otp_preview!
+
+      @audit = BusinessAudit.sync_intake!(@user) || @audit
+      unless @audit.awaiting_admin?
+        @error = submit_gate_message
+        return false
+      end
+
+      true
+    rescue ActiveRecord::RecordInvalid => e
+      @error = e.record.errors.full_messages.to_sentence
+      false
+    end
+
+    def pending_email
+      session[:audit_email].presence
+    end
+
+    def pending_phone
+      session[:audit_phone].presence
     end
 
     def submit_gate_message
-      return "Connect WhatsApp with the link below so we can prove your number, then submit again." if @user.whatsapp_phone.blank?
+      return "Verify your WhatsApp number before submitting." if @user.whatsapp_phone.blank?
       return "Add your email before submitting." if @user.email.blank?
 
       "Finish email and WhatsApp before submitting."

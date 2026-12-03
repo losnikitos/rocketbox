@@ -13,14 +13,14 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 - Landing: [`GET /barbershops/audit`](/app/controllers/audits_controller.rb) — marketing page (vertical demos + sample guide examples).
 - Quiz: [`/barbershops/audit/quiz/:step`](/app/controllers/audit_quizzes_controller.rb) — multi-step form writing `User` fields, `Link`s, inbox media (`exterior` / `interior` / `logo`), and `BusinessAudit#wishes`. Creates a signed-in draft user on first visit; `product_intent=audit`.
-- Skippable steps (website, social, photos, wishes) show a **Skip** link beside **Continue** ([`_actions`](/app/views/audit_quizzes/_actions.html.erb)); business name stays required; contact has no Skip.
-- Contact step requires email + **WhatsApp phone proof** (`START_<whatsapp_link_code>` QR / link — not typing a number). Marketing consent is **copy-only** (checkbox, no DB column). Submit → `awaiting_admin` (via `sync_intake!`) and leaves the session signed in for `/app`.
+- Skippable steps (website, social, photos, wishes) show a **Skip** link beside **Continue** ([`_actions`](/app/views/audit_quizzes/_actions.html.erb)); business name stays required; email / OTP / phone steps have no Skip.
+- After wishes: **email → email OTP → phone → WhatsApp OTP** ([`LoginChallenge`](/app/services/login_challenge.rb) + [`PhoneChallenge`](/app/services/phone_challenge.rb)). Phone OTP is a WhatsApp text code (no “Connect WhatsApp” QR). Final CTA **Get my guide** implies marketing consent (“By clicking Get my guide…”, no checkbox / DB column) and submits → `awaiting_admin` (via `sync_intake!`), session stays signed in for `/app`.
 
 ## WhatsApp path (M3)
 
 - `/sign_up` (optional `?product_intent=audit` / `?vertical=barbershops`) seeds session intent; WA-created users default to `product_intent=audit` and get an open `BusinessAudit`.
 - Cold WA text → [`ReplyWhatsappMessage`](/app/services/reply_whatsapp_message.rb) creates the user, ensures the audit, and lets [`RocketboxAgent`](/app/agents/rocketbox_agent.rb) collect profile (audit brief + instructions). Email is saved via [`SaveBusiness`](/app/tools/save_business.rb); when email + WhatsApp phone are both present, `sync_intake!` → `awaiting_admin`.
-- Web → WA link: contact-step / `/app/whatsapp` `START_<code>` → [`WhatsappOnboarding.link!`](/app/services/whatsapp_onboarding.rb) attaches the phone to the same user/audit and submits when email is already set.
+- Web quiz attaches WhatsApp via phone OTP on the quiz itself. Dashboard `/app/whatsapp` still uses `START_<code>` → [`WhatsappOnboarding.link!`](/app/services/whatsapp_onboarding.rb) for linking/reconnect; that path also submits when email is already set.
 - Dual paths converge on **one** open `BusinessAudit` (no doubles).
 
 ## Guide rule dimensions
