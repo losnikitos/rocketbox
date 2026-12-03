@@ -103,5 +103,5 @@ Studio articles (research markdown + attachments). Curl `/studio/:vertical/artic
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.
 
 ### [MCP.md](./docs/MCP.md)
-Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Call `set_vertical` once per session; tools scope to that vertical (optional `vertical=` override).
+Studio MCP at `https://rocketbox.plus/mcp` (Streamable HTTP + OAuth). Call `set_vertical` once per session; tools scope to that vertical (optional `vertical=` override). `run_ruby` evals Ruby in the live Rails process like Kamal `rails runner` — **full production side effects**, no dry-run; admin OAuth; audited in `mcp_ruby_runs`.
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_164554) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_104000) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -313,6 +313,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_164554) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_mcp_oauth_applications_on_client_id", unique: true
+  end
+
+  create_table "mcp_ruby_runs", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "code", null: false
+    t.integer "code_bytes", default: 0, null: false
+    t.string "status", null: false
+    t.string "error_class"
+    t.text "error_message"
+    t.integer "stdout_bytes", default: 0, null: false
+    t.integer "stderr_bytes", default: 0, null: false
+    t.integer "result_bytes", default: 0, null: false
+    t.string "output_digest"
+    t.integer "duration_ms", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_mcp_ruby_runs_on_created_at"
+    t.index ["status"], name: "index_mcp_ruby_runs_on_status"
+    t.index ["user_id"], name: "index_mcp_ruby_runs_on_user_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -772,6 +790,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_164554) do
   add_foreign_key "mcp_access_tokens", "users"
   add_foreign_key "mcp_authorization_codes", "mcp_oauth_applications"
   add_foreign_key "mcp_authorization_codes", "users"
+  add_foreign_key "mcp_ruby_runs", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "outgoing_messages", "users"
   add_foreign_key "post_frames", "posts"

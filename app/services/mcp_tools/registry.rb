@@ -6,6 +6,7 @@ module McpTools
 
     def tools
       [
+        RunRuby::Run,
         Verticals::List,
         Verticals::Get,
         Verticals::Set,

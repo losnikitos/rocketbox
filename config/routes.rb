@@ -180,7 +180,7 @@ Rails.application.routes.draw do
     name: "rocketbox_studio",
     title: "Rocketbox Studio",
     version: "1.0.0",
-    instructions: "CRUD tools for Rocketbox Studio guides, media bank, posts, and scenes, scoped by vertical. Call set_vertical (barbershops or language-schools) once per session; optional vertical= overrides a call. Admin OAuth required.",
+    instructions: "CRUD tools for Rocketbox Studio guides, media bank, posts, and scenes, scoped by vertical. Call set_vertical (barbershops or language-schools) once per session; optional vertical= overrides a call. Also run_ruby: full production rails-runner eval (no dry-run; mutates live data; audited). Admin OAuth required.",
     tools: McpTools::Registry.tools
   )
   mcp_transport = MCP::Server::Transports::StreamableHTTPTransport.new(
