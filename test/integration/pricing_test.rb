@@ -3,28 +3,17 @@
 require "test_helper"
 
 class PricingTest < ActionDispatch::IntegrationTest
-  test "pricing page is public and shows tiers with get started CTAs" do
+  test "pricing redirects home and is not linked from header or footer" do
     get pricing_path
 
-    assert_response :success
-    assert_select "h1", text: "Pricing"
-    assert_select "h3", text: "Starter"
-    assert_select "h3", text: "Pro"
-    assert_select "h3", text: "Growth"
-    assert_select "p", text: /£29/
-    assert_select "p", text: /£59/
-    assert_select "p", text: /£119/
-    assert_select "span", text: "+VAT", count: 3
-    assert_select "a[href='#{Product::AUDIT_PATH}']", text: "Get started for free"
-    assert_select "a[href='#{new_subscribe_path}']", count: 0
-    assert_select "form[action='#{subscription_checkout_path}']", count: 0
-  end
+    assert_redirected_to "/"
+    assert_equal 301, response.status
 
-  test "pricing is linked from header and footer" do
-    get pricing_path
+    get root_path
 
     assert_response :success
-    assert_select "nav[aria-label='Primary'] a[href='#{pricing_path}']", text: "Pricing"
-    assert_select "nav[aria-label='Product'] a[href='#{pricing_path}']", text: "Pricing"
+    assert_select "a[href='#{pricing_path}']", count: 0
+    assert_select "nav[aria-label='Primary']", text: /Pricing/, count: 0
+    assert_select "nav[aria-label='Product']", count: 0
   end
 end
