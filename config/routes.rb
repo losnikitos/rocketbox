@@ -126,6 +126,12 @@ Rails.application.routes.draw do
       post "onboarding/reset", to: "onboarding#reset", as: :onboarding_reset
       post "onboarding/ask", to: "onboarding#ask", as: :onboarding_ask
       post "onboarding/dashboard_link", to: "onboarding#dashboard_link", as: :onboarding_dashboard_link
+      scope path: "audit" do
+        resource :inputs, only: %i[show update], controller: "audit_inputs", as: :audit_inputs do
+          post :ready
+        end
+      end
+
     end
 
     scope path: "subscription", as: "subscription" do

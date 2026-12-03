@@ -1,0 +1,9 @@
+A barbershop submitted a business audit request.
+
+<%= @user.account_label %>
+<% if @user.email.present? %>Email: <%= @user.email %>
+<% end %><% if @user.whatsapp_phone.present? %>WhatsApp: +<%= @user.whatsapp_phone %>
+<% end %>Status: <%= @audit.status %>
+Submitted: <%= @audit.submitted_at&.utc&.iso8601 %>
+
+Open audit inputs: <%= @inputs_url %>
