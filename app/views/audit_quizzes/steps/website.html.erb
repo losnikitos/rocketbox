@@ -9,6 +9,6 @@
             autocomplete: "url", placeholder: "https://",
             class: tw_input_classes, autofocus: true %>
     </div>
-    <%= submit_tag "Continue", class: tw_btn_primary_classes %>
+    <%= render "audit_quizzes/actions", skippable: true %>
   <% end %>
 <% end %>

@@ -56,6 +56,8 @@ class AuditQuizzesController < ApplicationController
     redirect_to vertical_audit_quiz_step_path(@vertical, "contact"), notice: "Thanks — we’re preparing your audit."
   end
 
+  helper_method :next_step_path
+
   private
 
     def set_vertical
