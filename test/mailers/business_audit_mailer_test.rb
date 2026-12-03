@@ -12,7 +12,8 @@ class BusinessAuditMailerTest < ActionMailer::TestCase
 
     assert_equal [ "admin@example.com" ], mail.to
     assert_match user.account_label, mail.subject
-    assert_match "Open audit inputs", mail.body.encoded
-    assert_match %r{/app/audit/inputs}, mail.body.encoded
+    assert_match "Open guide request", mail.body.encoded
+    assert_match %r{/internal/guide_requests/#{audit.id}}, mail.body.encoded
+    assert_match "vertical=barbershops", mail.body.encoded
   end
 end

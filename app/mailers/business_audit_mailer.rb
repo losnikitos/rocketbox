@@ -4,7 +4,7 @@ class BusinessAuditMailer < ApplicationMailer
   def submitted
     @audit = params[:audit]
     @user = @audit.user
-    @inputs_url = audit_inputs_url(account: @user.id)
+    @guide_request_url = guide_request_url(@audit, vertical: @audit.vertical_slug)
 
     mail(
       to: params[:to],

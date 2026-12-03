@@ -62,7 +62,7 @@
   <ul class="flex flex-col gap-0.5">
     <% if on_internal && admin %>
       <li>
-        <details class="group" <%= "open" if section.in?(%i[studio media_bank articles guides posts presets]) %>>
+        <details class="group" <%= "open" if section.in?(%i[studio media_bank articles guides guide_requests posts presets]) %>>
           <summary class="flex w-full cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 [&::-webkit-details-marker]:hidden">
             Studio
             <span class="truncate text-xs font-normal text-ink-400"><%= v.name %></span>
@@ -91,6 +91,14 @@
                     aria: { selected: section == :guides } do %>
                 <%= heroicon "book-open", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
                 Guides
+              <% end %>
+            </li>
+            <li>
+              <%= link_to guide_requests_path(vertical: v),
+                    class: "inline-flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-900/5 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
+                    aria: { selected: section == :guide_requests } do %>
+                <%= heroicon "inbox", options: { class: "size-5 shrink-0", "aria-hidden": true } %>
+                Guide requests
               <% end %>
             </li>
             <li>
