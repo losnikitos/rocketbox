@@ -38,7 +38,7 @@ MCP clients usually stay on one vertical for a day or two:
 4. Optional `vertical=` on a call overrides the session for that call only
 5. `get_vertical` — read the session vertical (or pass `slug` to inspect one)
 
-List/get payloads always include `vertical` (slug) so the client can see which market it is on. Studio HTML URLs are `/studio/:vertical/...`.
+List/get payloads always include `vertical` (slug) so the client can see which market it is on. Studio HTML URLs are `/internal/...?vertical=...`.
 
 ## Tools
 

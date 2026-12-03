@@ -14,7 +14,7 @@ module McpTools
         lede: chapter.lede,
         position: chapter.position,
         vertical: chapter.guide.vertical_slug,
-        studio_url: Base.studio_url(chapter.guide.vertical_slug, "guides", chapter.guide.slug, chapter.slug)
+        studio_url: Base.studio_url("guides", chapter.guide.slug, chapter.slug, vertical: chapter.guide.vertical_slug)
       }
     end
 

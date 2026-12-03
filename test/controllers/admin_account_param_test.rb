@@ -44,57 +44,76 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", reviews_path
   end
 
-  test "Studio lives under /studio/:vertical without account in the path" do
+  test "Internal Studio lives under /internal with ?vertical= and without account" do
     sign_in_as(users(:admin_user))
     customer = users(:lazaro_nixon)
     v = Vertical.default
     Post.ensure_defaults!(v.slug)
     post_row = Post.for_vertical(v.slug).find_by!(preset_slug: "guide-promo")
 
-    get posts_url(v)
+    get posts_url(vertical: v)
     assert_response :success
-    assert_match %r{\A/studio/#{v.slug}/}, path
-    assert_nil request.params[:account]
-    assert_select "nav[aria-label='Primary'] a[href=?]", posts_path(v)
-    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(v)
-    assert_select "nav[aria-label='Primary'] a[href=?]", articles_path(v)
-    assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path(v)
-    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path(v, "guide-promo")
+    assert_match %r{\A/internal/posts}, path
+    assert_equal v.slug, request.params[:vertical]
+    assert_select "nav[aria-label='Workspace'] a[aria-current=page]", text: "Internal"
+    assert_select "select#account_user_id", count: 0
+    assert_select "select#internal_vertical"
+    assert_select "nav[aria-label='Primary'] a[href=?]", posts_path(vertical: v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(vertical: v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", articles_path(vertical: v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path(vertical: v)
+    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path("guide-promo", vertical: v)
 
-    get posts_url(v, account: customer.id)
+    get posts_url(vertical: v, account: customer.id)
     assert_response :success
-    assert_match %r{\A/studio/#{v.slug}/posts}, path
+    assert_match %r{\A/internal/posts}, path
+    assert_select "select#account_user_id", count: 0
 
-    get media_banks_url(v, tag_id: 1)
-    assert_response :success
-
-    get articles_url(v)
-    assert_response :success
-
-    get studio_guides_url(v)
+    get media_banks_url(vertical: v, tag_id: 1)
     assert_response :success
 
-    get preset_url(v, "guide-promo")
+    get articles_url(vertical: v)
     assert_response :success
 
-    get post_url(v, post_row, view: "preview")
+    get studio_guides_url(vertical: v)
+    assert_response :success
+
+    get preset_url("guide-promo", vertical: v)
+    assert_response :success
+
+    get post_url(post_row, vertical: v, view: "preview")
     assert_response :success
   end
 
-  test "Studio vertical switcher links to the other path hub without ?vertical=" do
+  test "Internal vertical switcher uses ?vertical= on the same path" do
     sign_in_as(users(:admin_user))
     schools = Vertical.find("language-schools")
     shops = Vertical.find("barbershops")
 
-    get studio_vertical_url(schools)
+    get internal_url(vertical: schools)
     assert_response :success
-    assert_select "nav[aria-label='Primary'] a[href=?]", studio_vertical_path(shops), text: /Switch to #{shops.name}/
-    assert_select "nav[aria-label='Primary'] a[href=?]", "/studio?vertical=#{schools.slug}", count: 0
-    assert_select "a[href=?]", studio_vertical_path(shops), text: "Switch to #{shops.name}"
+    assert_select "select#internal_vertical option[selected][value=?]", schools.slug
+    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(vertical: schools)
 
-    get studio_vertical_url(shops)
+    get internal_url(vertical: shops)
     assert_response :success
-    assert_select "nav[aria-label='Primary'] a[href=?]", studio_vertical_path(schools), text: /Switch to #{schools.name}/
-    assert_select "nav[aria-label='Primary'] a[href=?]", "/studio?vertical=#{shops.slug}", count: 0
+    assert_select "select#internal_vertical option[selected][value=?]", shops.slug
+    assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(vertical: shops)
+  end
+
+  test "admin App sidebar puts Business before SMM Beta and links Internal first" do
+    sign_in_as(users(:admin_user))
+
+    get recent_url
+    assert_redirected_to recent_url(account: users(:admin_user).id)
+
+    get recent_url(account: users(:admin_user).id)
+    assert_response :success
+    assert_select "nav[aria-label='Workspace'] a[href=?]", internal_path(vertical: Vertical.default)
+    assert_select "nav[aria-label='Workspace'] a[aria-current=page]", text: "App"
+    assert_select "nav[aria-label='Primary'] summary", text: /Business/
+    assert_select "nav[aria-label='Primary'] summary", text: /SMM/
+    assert_select "nav[aria-label='Primary'] summary span", text: "Beta"
+    assert_select "nav[aria-label='Primary'] summary", text: /Studio/, count: 0
   end
 end

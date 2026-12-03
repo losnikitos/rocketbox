@@ -16,7 +16,7 @@ Rocketbox handles marketing for small businesses while owners keep doing their c
 
 **Current go-to-market:** Primary product is the barbershop **business audit** (`Product::AUDIT` on [`User#product_intent`](/app/models/user.rb); see [AUDIT.md](./docs/AUDIT.md)). Public CTA “Get started for free” goes to [`/barbershops/audit`](/app/controllers/audits_controller.rb) (landing + web quiz); `/sign_up?product_intent=audit` remains for the WhatsApp path. SMM onboarding and public pricing are paused (no SMM subscriptions sold yet); `/pricing` 301s to `/`. Stripe billing internals stay for later.
 
-**Public landings:** `/` and `/:vertical` are half-empty shells (audit GTM; keep guide links + audit CTA). Parked SMM home/hub content lives in the admin storybook at `/app/storybook` ([controller](/app/controllers/accounts/storybook_controller.rb)). Vertical hubs: `barbershops`, `language-schools` ([Vertical](/app/models/vertical.rb)). Studio stays at `/studio/:vertical`.
+**Public landings:** `/` and `/:vertical` are half-empty shells (audit GTM; keep guide links + audit CTA). Parked SMM home/hub content lives in the admin storybook at `/internal/storybook` ([controller](/app/controllers/accounts/storybook_controller.rb)). Vertical hubs: `barbershops`, `language-schools` ([Vertical](/app/models/vertical.rb)). Admin Studio lives at `/internal/...?vertical=`.
 
 **SMM media pipeline:** How SMM media gets produced: workflows read media from folders, run it through transformation steps and land the results in folders (Ready by default).
 
@@ -94,10 +94,10 @@ How AI models get their £ / ££ / £££ price band: per-image and per-second 
 Heroicons: `heroicon "name"` — no variant or size unless needed.
 
 ### [PRESET.md](./docs/PRESET.md)
-Admin Studio under `/studio/:vertical` (barbershops, language-schools): media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: one per vertical; cover on `/:vertical`, promo at `/:vertical/guides/:slug` (`/:vertical/guides` 301s to the hub); Studio browse at `/studio/:vertical/guides` (read-only outline); curl `/:vertical/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
+Admin Studio under `/internal` with `?vertical=` (barbershops, language-schools): media bank + coded presets + Posts (scene preview, Ferrum stills, MP4). Guides: one per vertical; cover on `/:vertical`, promo at `/:vertical/guides/:slug` (`/:vertical/guides` 301s to the hub); Studio browse at `/internal/guides?vertical=` (read-only outline); curl `/:vertical/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
 
 ### [ARTICLES.md](./docs/ARTICLES.md)
-Studio articles (research markdown + attachments). Curl `/studio/:vertical/articles.md` and `/studio/:vertical/articles/:slug.md` without login.
+Studio articles (research markdown + attachments). Curl `/internal/articles.md?vertical=` and `/internal/articles/:slug.md?vertical=` without login.
 
 ### [POST_FRAMES.md](./docs/POST_FRAMES.md)
 Agent procedure: curl a post's `.md`, GenerateImage per rule prompt, attach `PostFrame`s.

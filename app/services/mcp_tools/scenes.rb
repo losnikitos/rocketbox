@@ -13,7 +13,7 @@ module McpTools
         text: scene.text,
         href: scene.href,
         has_uploaded_video: scene.uploaded_video?,
-        canvas_url: "#{Base.studio_url(post.vertical_slug, "posts", post.id)}/canvas?scene=#{CGI.escape(scene.slug)}"
+        canvas_url: Base.studio_url("posts", post.id, "canvas", vertical: post.vertical_slug, scene: scene.slug)
       }
     end
 

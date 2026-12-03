@@ -126,11 +126,6 @@ Rails.application.routes.draw do
       post "onboarding/reset", to: "onboarding#reset", as: :onboarding_reset
       post "onboarding/ask", to: "onboarding#ask", as: :onboarding_ask
       post "onboarding/dashboard_link", to: "onboarding#dashboard_link", as: :onboarding_dashboard_link
-      get "admin", to: "admin#show", as: :admin
-      get "transcript", to: "transcript#show", as: :transcript
-      get "storybook", to: "storybook#index", as: :storybook
-      get "storybook/:page", to: "storybook#show", as: :storybook_page,
-        constraints: { page: Regexp.union(%w[home] + Vertical::SLUGS) }
     end
 
     scope path: "subscription", as: "subscription" do
@@ -149,31 +144,37 @@ Rails.application.routes.draw do
     end
   end
 
-  # Admin Studio — scoped by vertical (/studio/barbershops/..., /studio/language-schools/...).
-  get "studio", to: "studio/homes#show", as: :studio
-  get "studio/:vertical", to: "studio/verticals#show", as: :studio_vertical,
-    constraints: { vertical: Vertical::SLUG_CONSTRAINT }
+  # Admin-only workspace at /internal — vertical via ?vertical=, never ?account=.
+  scope :internal do
+    get "/", to: "internal/homes#show", as: :internal
 
-  scope path: "studio/:vertical", module: :accounts, constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
-    resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
-    resources :articles, only: %i[index show destroy], param: :slug
-    resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
-      get ":chapter_slug", to: "guide_chapters#show", as: :chapter, on: :member
-      get ":chapter_slug/rules/:number", to: "guide_rules#show", as: :chapter_rule, on: :member
-    end
-    resources :posts do
-      member do
-        get :canvas
-        post :render, action: :render_video
+    scope module: :accounts do
+      get "admin", to: "admin#show", as: :admin
+      get "transcript", to: "transcript#show", as: :transcript
+      get "storybook", to: "storybook#index", as: :storybook
+      get "storybook/:page", to: "storybook#show", as: :storybook_page,
+        constraints: { page: Regexp.union(%w[home] + Vertical::SLUGS) }
+
+      resources :media_banks, path: "media_bank", only: %i[index show create update destroy]
+      resources :articles, only: %i[index show destroy], param: :slug
+      resources :studio_guides, path: "guides", only: %i[index show], param: :slug, controller: "guides" do
+        get ":chapter_slug", to: "guide_chapters#show", as: :chapter, on: :member
+        get ":chapter_slug/rules/:number", to: "guide_rules#show", as: :chapter_rule, on: :member
       end
-      resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
-    end
-    resources :presets, only: :show, param: :slug do
-      member do
-        get "stickers/:sticker", action: :sticker, as: :sticker
+      resources :posts do
+        member do
+          get :canvas
+          post :render, action: :render_video
+        end
+        resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
       end
+      resources :presets, only: :show, param: :slug do
+        member do
+          get "stickers/:sticker", action: :sticker, as: :sticker
+        end
+      end
+      resources :post_renders, only: :show
     end
-    resources :post_renders, only: :show
   end
 
   post "stripe/webhook", to: "stripe_webhooks#create"
@@ -192,7 +193,7 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Public vertical hubs last among marketing paths so /app, /studio, auth, etc. win first.
+  # Public vertical hubs last among marketing paths so /app, /internal, auth, etc. win first.
   # One guide per vertical: cover on the hub; deep links keep /:vertical/guides/:slug.
   scope path: ":vertical", constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
     get "guides", to: redirect(status: 301) { |params, _| "/#{params[:vertical]}" }, as: :vertical_guides

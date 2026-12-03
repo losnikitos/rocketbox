@@ -1,6 +1,6 @@
 # Articles
 
-Studio research / reference articles at `/studio/:vertical/articles` (admin HTML). Each article has a **name**, **slug**, **vertical_slug**, **summary**, markdown **body**, optional **source URL**, image attachments, an optional **original** file (e.g. PDF), and **topic tags** ([ArticleTopic](/app/models/article_topic.rb)).
+Studio research / reference articles at `/internal/articles?vertical=` (admin HTML). Each article has a **name**, **slug**, **vertical_slug**, **summary**, markdown **body**, optional **source URL**, image attachments, an optional **original** file (e.g. PDF), and **topic tags** ([ArticleTopic](/app/models/article_topic.rb)).
 
 ## Topics
 
@@ -10,10 +10,10 @@ HABTM topic tags (managed in ActiveAdmin → Studio → Article topics). Ops tax
 
 No login for `.md` (scoped by vertical):
 
-- Index: `curl -sS http://localhost:3003/studio/barbershops/articles.md`
-- One article: `curl -sS http://localhost:3003/studio/barbershops/articles/<slug>.md`
+- Index: `curl -sS "http://localhost:3003/internal/articles.md?vertical=barbershops"`
+- One article: `curl -sS "http://localhost:3003/internal/articles/<slug>.md?vertical=barbershops"`
 
-Production: `https://rocketbox.plus/studio/barbershops/articles.md`.
+Production: `https://rocketbox.plus/internal/articles.md?vertical=barbershops`.
 
 ## UI
 

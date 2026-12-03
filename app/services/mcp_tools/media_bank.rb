@@ -12,7 +12,7 @@ module McpTools
         tags: media.tags.map { |t| { id: t.id, name: t.name } },
         file_url: Base.blob_url(media.file),
         content_type: media.file.attached? ? media.file.content_type : nil,
-        studio_url: Base.studio_url(vertical.slug, "media_bank", media.id),
+        studio_url: Base.studio_url("media_bank", media.id, vertical: vertical.slug),
         created_at: media.created_at.iso8601
       }
     end

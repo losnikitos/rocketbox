@@ -14,7 +14,7 @@
 
 ## Agent task
 
-Full guide (chapters, rules, image prompts, examples) for agents. Studio browse is read-only at `/studio/:vertical/guides`; signed-in admins also see each prompt in the rule’s admin-link menu. Curl this `.md` with no auth — same idea as posts ([docs/POST_FRAMES.md](/docs/POST_FRAMES.md), [docs/PRESET.md](/docs/PRESET.md)). Edit via `bin/rails runner`, ActiveAdmin, or coding agents.
+Full guide (chapters, rules, image prompts, examples) for agents. Studio browse is read-only at `/internal/guides?vertical=`; signed-in admins also see each prompt in the rule’s admin-link menu. Curl this `.md` with no auth — same idea as posts ([docs/POST_FRAMES.md](/docs/POST_FRAMES.md), [docs/PRESET.md](/docs/PRESET.md)). Edit via `bin/rails runner`, ActiveAdmin, or coding agents.
 <% @guide.chapters.each_with_index do |chapter, ci| %>
 
 ## Chapter <%= ci + 1 %> — <%= chapter.title %>

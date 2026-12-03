@@ -14,8 +14,8 @@ module McpTools
         frames: post.frames.order(:position).map { |f|
           { id: f.id, position: f.position, rule_number: f.rule_number, file_url: Base.blob_url(f.file) }
         },
-        studio_url: Base.studio_url(post.vertical_slug, "posts", post.id),
-        markdown_url: "#{Base.studio_url(post.vertical_slug, "posts", post.id)}.md",
+        studio_url: Base.studio_url("posts", post.id, vertical: post.vertical_slug),
+        markdown_url: Base.studio_url("posts", post.id, vertical: post.vertical_slug, format: :md),
         created_at: post.created_at.iso8601,
         updated_at: post.updated_at.iso8601
       }

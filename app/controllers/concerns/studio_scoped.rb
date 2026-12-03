@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Loads :vertical from /studio/:vertical and remembers it (cookie + admin user).
+# Loads vertical from ?vertical= on /internal and remembers it (cookie + admin user).
 module StudioScoped
   extend ActiveSupport::Concern
 
@@ -16,14 +16,22 @@ module StudioScoped
   private
 
     def set_studio_vertical
-      @vertical = Vertical.find(params[:vertical])
+      slug = params[:vertical].presence ||
+        Current.user&.studio_vertical_slug.presence ||
+        cookies.signed[COOKIE].presence ||
+        Vertical::DEFAULT_SLUG
+
+      @vertical = Vertical.find_by_slug(slug)
+      unless @vertical
+        # Literal path so default_url_options (:vertical) are not appended as ?vertical=.
+        redirect_to "/internal", alert: "Unknown vertical."
+        return
+      end
+
       cookies.permanent.signed[COOKIE] = @vertical.slug
       if Current.user&.admin? && Current.user.studio_vertical_slug != @vertical.slug
         Current.user.update_column(:studio_vertical_slug, @vertical.slug)
       end
-    rescue ActiveRecord::RecordNotFound
-      # Literal path so default_url_options (:vertical) are not appended as ?vertical=.
-      redirect_to "/studio", alert: "Unknown vertical."
     end
 
     def current_vertical = @vertical

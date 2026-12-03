@@ -2,7 +2,7 @@
 
 module Accounts
   # Admin-only graveyard for parked public SMM landings (home + vertical hubs).
-  # Renderable under /app/storybook so the old sales pitch stays viewable while
+  # Renderable under /internal/storybook so the old sales pitch stays viewable while
   # public `/` and `/:vertical` stay half-empty for the audit GTM.
   class StorybookController < ApplicationController
     layout "app"

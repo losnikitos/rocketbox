@@ -22,11 +22,17 @@ class Accounts::TranscriptControllerTest < ActionDispatch::IntegrationTest
   test "an admin reads the transcript the model sees" do
     sign_in_as(users(:admin_user))
 
+    # Pick the customer on /app first; /internal keeps that session account without ?account=.
+    get recent_url(account: @user.id)
+    assert_response :success
+
     assert_no_difference -> { Message.count } do
-      get transcript_url(account: @user.id)
+      get transcript_url
     end
 
     assert_response :success
+    assert_match %r{\A/internal/transcript}, path
+    assert_equal Vertical.default.slug, request.params[:vertical]
     assert_select "section[aria-label='Agent transcript']"
     assert_select "section[aria-label='Agent transcript'] img", count: 0
     assert_match "You cannot see the image", response.body
@@ -35,8 +41,9 @@ class Accounts::TranscriptControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-role=system] .bg-white"
     assert_select "[data-role=user] .text-rocket", text: "user"
     assert_select "[data-role=user] .bg-white", text: /Sent a photo/
-    assert_select "a[href=?]", transcript_path(account: @user.id), text: "Transcript"
-    assert_select "a[href=?]", admin_path(account: @user.id), text: "Dashboard"
+    assert_select "a[href=?]", transcript_path(vertical: Vertical.default), text: "Transcript"
+    assert_select "a[href=?]", admin_path(vertical: Vertical.default), text: "Dashboard"
     assert_select "nav[aria-label='Primary'] a[aria-selected=true]", text: "Transcript"
+    assert_select "select#account_user_id", count: 0
   end
 end
