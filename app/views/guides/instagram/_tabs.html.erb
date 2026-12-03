@@ -1,4 +1,5 @@
 <%# locals: (active: :grid) %>
+<%# iPhone IG tabs: grid, reels, reposts, tagged %>
 <% active = local_assigns.fetch(:active, :grid) %>
 <div class="mt-2 flex border-t border-ink-900/10">
   <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :grid ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
@@ -6,6 +7,9 @@
   </div>
   <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :reels ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
     <%= heroicon "play", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+  </div>
+  <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :reposts ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
+    <%= heroicon "arrow-path", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
   </div>
   <div class="flex flex-1 items-center justify-center border-b-[1.5px] py-2 <%= active == :tagged ? "border-ink-900 text-ink-900" : "border-transparent text-ink-900/30" %>">
     <%= heroicon "user", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>

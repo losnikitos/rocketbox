@@ -30,7 +30,7 @@ class Accounts::TranscriptControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-label='Agent transcript']"
     assert_select "section[aria-label='Agent transcript'] img", count: 0
     assert_match "You cannot see the image", response.body
-    assert_match "Onboarding:", response.body
+    assert_match "Audit intake:", response.body
     assert_match "Sent a photo: front of the shop", response.body
     assert_select "[data-role=system] .bg-white"
     assert_select "[data-role=user] .text-rocket", text: "user"
