@@ -1,0 +1,47 @@
+<%# locals: (rows:, replied: false, title: "bridgecut") %>
+<% rows = Array(local_assigns.fetch(:rows)) %>
+<% replied = local_assigns.fetch(:replied, false) %>
+<% title = local_assigns.fetch(:title, "bridgecut") %>
+<%= render layout: "guides/instagram/screen", locals: { label: "Instagram DMs" } do %>
+  <div class="flex items-center justify-between px-3 pb-2 pt-3">
+    <span class="inline-flex items-center gap-1 text-[13px] font-semibold">
+      <%= title %>
+      <%= heroicon "chevron-down", variant: :mini, options: { class: "size-3", "aria-hidden": true } %>
+    </span>
+    <span class="relative text-ink-900" aria-hidden="true">
+      <%= heroicon "paper-airplane", variant: :mini, options: { class: "size-4" } %>
+      <% unless replied %>
+        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-signal-red text-[7px] font-bold text-white">8</span>
+      <% end %>
+    </span>
+  </div>
+  <div class="flex gap-4 border-b border-ink-900/10 px-3 text-[11px] font-semibold">
+    <span class="border-b-2 border-ink-900 pb-2">Primary</span>
+    <span class="pb-2 text-ink-500">General</span>
+    <span class="pb-2 text-ink-500">Requests</span>
+  </div>
+  <div class="flex items-center justify-between px-3 py-2">
+    <span class="text-[11px] font-semibold"><%= replied ? "Primary" : "Unread" %></span>
+    <% unless replied %>
+      <span class="text-[10px] text-ink-500"><%= rows.size %> unread</span>
+    <% end %>
+  </div>
+  <div class="min-h-0 flex-1 overflow-hidden">
+    <% rows.each do |row| %>
+      <div class="flex items-center gap-2.5 px-3 py-2">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-100 text-[10px] font-semibold text-ink-500"><%= row[:initials] %></span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <p class="truncate text-[11px] font-semibold"><%= row[:name] %></p>
+            <span class="shrink-0 text-[9px] text-ink-400"><%= row[:time] %></span>
+          </div>
+          <p class="truncate text-[10px] <%= replied ? "text-ink-500" : "font-medium text-ink-900" %>"><%= row[:preview] %></p>
+        </div>
+        <% unless replied %>
+          <span class="size-2 shrink-0 rounded-full bg-sky-500" aria-hidden="true"></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <%= render "guides/instagram/bottom_nav", active: :home %>
+<% end %>

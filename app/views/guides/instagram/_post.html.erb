@@ -1,0 +1,42 @@
+<%# locals: (username:, location: nil, hashtags: [], spam: false, src: nil) %>
+<% username = local_assigns.fetch(:username) %>
+<% location = local_assigns[:location] %>
+<% hashtags = Array(local_assigns.fetch(:hashtags, [])) %>
+<% spam = local_assigns.fetch(:spam, false) %>
+<% src = local_assigns[:src] %>
+<%= render layout: "guides/instagram/screen", locals: { label: "Instagram post" } do %>
+  <div class="flex items-center justify-between px-3 py-2">
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="size-7 shrink-0 rounded-full bg-ink-200"></span>
+      <div class="min-w-0">
+        <p class="truncate text-[11px] font-semibold"><%= username %></p>
+        <% if location.present? %>
+          <p class="truncate text-[9px] text-ink-500"><%= location %></p>
+        <% end %>
+      </div>
+    </div>
+    <%= heroicon "ellipsis-horizontal", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+  </div>
+  <div class="relative aspect-square bg-ink-200">
+    <% if src.present? %>
+      <%= image_tag src, alt: "", class: "absolute inset-0 size-full object-cover", loading: "lazy" %>
+    <% else %>
+      <div class="absolute inset-0 bg-gradient-to-br from-ink-300 to-ink-500"></div>
+    <% end %>
+  </div>
+  <div class="flex items-center gap-3 px-3 py-2 text-ink-900">
+    <%= heroicon "heart", variant: :outline, options: { class: "size-5", "aria-hidden": true } %>
+    <%= heroicon "chat-bubble-oval-left", variant: :outline, options: { class: "size-5", "aria-hidden": true } %>
+    <%= heroicon "paper-airplane", variant: :outline, options: { class: "size-5", "aria-hidden": true } %>
+  </div>
+  <div class="px-3 pb-3">
+    <p class="text-[10px] leading-snug">
+      <span class="font-semibold"><%= username %></span>
+      Skin fade finished in Bermondsey.
+    </p>
+    <p class="mt-1 text-[10px] leading-snug <%= spam ? "text-ink-400" : "text-sky-700" %>">
+      <%= hashtags.join(" ") %>
+    </p>
+  </div>
+  <%= render "guides/instagram/bottom_nav", active: :home %>
+<% end %>

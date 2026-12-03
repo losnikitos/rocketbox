@@ -1,0 +1,19 @@
+<%# locals: (tile:) %>
+<% tile = local_assigns.fetch(:tile, {}) %>
+<div class="relative min-h-0 overflow-hidden bg-ink-100">
+  <% if tile[:src].present? %>
+    <%= image_tag tile[:src], alt: "", class: "absolute inset-0 size-full object-cover", loading: "lazy" %>
+  <% elsif tile[:empty] %>
+    <div class="absolute inset-0 bg-white"></div>
+  <% else %>
+    <div class="absolute inset-0 <%= tile.fetch(:tone, "bg-ink-200") %>"></div>
+    <% if tile[:label].present? %>
+      <span class="absolute inset-x-1 bottom-1 truncate text-center text-[7px] font-semibold uppercase tracking-wide text-white/90 drop-shadow"><%= tile[:label] %></span>
+    <% end %>
+  <% end %>
+  <% if tile[:reel] %>
+    <span class="pointer-events-none absolute right-1 top-1 text-white drop-shadow" aria-hidden="true">
+      <%= heroicon "play", variant: :mini, options: { class: "size-3" } %>
+    </span>
+  <% end %>
+</div>

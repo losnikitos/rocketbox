@@ -1,0 +1,21 @@
+<%# Rule #102 — emoji-only Highlights %>
+<%= render "guides/instagram/profile",
+      username: "chopz.barber",
+      stories: true,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "64",
+      followers: "980",
+      following: "210",
+      name: "Chopz",
+      category: "Barber Shop",
+      lines: [ "Walk-ins welcome" ],
+      link: "Book now",
+      actions: :follow,
+      highlights: [
+        { emoji: "🔥" },
+        { emoji: "👑" },
+        { emoji: "💀" },
+        { emoji: "🔥" },
+        { emoji: "👑" }
+      ],
+      tiles: (1..6).map { |n| { src: format("/barbershops/account/%02d.jpg", n) } } + [ { empty: true }, { empty: true }, { empty: true } ] %>

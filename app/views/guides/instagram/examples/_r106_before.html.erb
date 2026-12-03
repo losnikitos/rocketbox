@@ -1,0 +1,19 @@
+<%# Rule #106 — silent then dump (mostly empty, then stacked same day) %>
+<%= render "guides/instagram/profile",
+      username: "bridgecut.se1",
+      stories: false,
+      avatar: "/barbershops/account/avatar.jpg",
+      posts: "9",
+      followers: "410",
+      following: "90",
+      name: "Bridge Cut",
+      category: "Barber Shop",
+      lines: [ "Quiet for two weeks, then a dump" ],
+      actions: :follow,
+      tiles: [
+        { empty: true }, { empty: true }, { empty: true },
+        { empty: true }, { empty: true }, { empty: true },
+        { src: "/barbershops/account/01.jpg", label: "Sun" },
+        { src: "/barbershops/account/01.jpg", label: "Sun" },
+        { src: "/barbershops/account/01.jpg", label: "Sun" }
+      ] %>

@@ -1,0 +1,14 @@
+<%# locals: (items:) %>
+<% items = Array(local_assigns[:items]) %>
+<% if items.any? %>
+  <div class="mt-2.5 flex gap-3 overflow-hidden px-3">
+    <% items.each do |item| %>
+      <div class="flex w-12 shrink-0 flex-col items-center gap-1">
+        <span class="flex size-12 items-center justify-center rounded-full border border-ink-900/15 bg-ink-50 text-[15px]" aria-hidden="true"><%= item[:emoji] %></span>
+        <% if item[:label].present? %>
+          <span class="w-full truncate text-center text-[8px] font-medium text-ink-900"><%= item[:label] %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

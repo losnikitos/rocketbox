@@ -1,0 +1,27 @@
+<%# locals: (posts:, followers:, following:, stories: false, avatar: nil, initials: "BC") %>
+<div class="flex items-center gap-3 px-3 pt-1">
+  <% ring = stories ? "bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 p-[2px]" : "ring-1 ring-ink-900/15 p-0" %>
+  <div class="<%= ring %> size-14 shrink-0 rounded-full">
+    <div class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white p-[2px]">
+      <% if avatar.present? %>
+        <%= image_tag avatar, alt: "", class: "size-full rounded-full object-cover", loading: "lazy" %>
+      <% else %>
+        <span class="flex size-full items-center justify-center rounded-full bg-ink-100 text-[11px] font-semibold text-ink-500"><%= initials %></span>
+      <% end %>
+    </div>
+  </div>
+  <div class="grid flex-1 grid-cols-3 text-center">
+    <div>
+      <p class="text-[12px] font-bold tabular-nums leading-none"><%= posts %></p>
+      <p class="mt-0.5 text-[8px] text-ink-500">Posts</p>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold tabular-nums leading-none"><%= followers %></p>
+      <p class="mt-0.5 text-[8px] text-ink-500">Followers</p>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold tabular-nums leading-none"><%= following %></p>
+      <p class="mt-0.5 text-[8px] text-ink-500">Following</p>
+    </div>
+  </div>
+</div>

@@ -65,11 +65,16 @@ Image prompt: _(empty — write one from the rule body before generating)_
 #### Examples
 <% rule.examples.each_with_index do |example, ei| %>
 <%
-  before_file = example.before_image.attached? ? "[#{example.before_image.filename}](#{rails_blob_url(example.before_image)})" : "missing"
-  after_file = example.after_image.attached? ? "[#{example.after_image.filename}](#{rails_blob_url(example.after_image)})" : "missing"
+  if example.html?
+    before_file = "`#{example.before_partial}`"
+    after_file = "`#{example.after_partial}`"
+  else
+    before_file = example.before_image.attached? ? "[#{example.before_image.filename}](#{rails_blob_url(example.before_image)})" : "missing"
+    after_file = example.after_image.attached? ? "[#{example.after_image.filename}](#{rails_blob_url(example.after_image)})" : "missing"
+  end
 %>
 
-<%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>** (frame: `<%= example.frame %>`)
+<%= ei + 1 %>. **<%= example.before_label %>** → **<%= example.after_label %>** (kind: `<%= example.kind %>`<%= example.template.present? ? ", template: `#{example.template}`" : "" %>, frame: `<%= example.frame %>`)
 - Before: <%= before_file %>
 - After: <%= after_file %>
 <% end %>

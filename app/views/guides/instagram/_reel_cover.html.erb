@@ -1,0 +1,31 @@
+<%# locals: (title:, subtitle: nil, readable: true, src: nil) %>
+<% readable = local_assigns.fetch(:readable, true) %>
+<% title = local_assigns.fetch(:title) %>
+<% subtitle = local_assigns[:subtitle] %>
+<% src = local_assigns[:src] %>
+<%= render layout: "guides/instagram/screen", locals: { label: "Instagram Reel cover" } do %>
+  <div class="relative min-h-0 flex-1 bg-ink-900">
+    <% if src.present? %>
+      <%= image_tag src, alt: "", class: "absolute inset-0 size-full object-cover opacity-80", loading: "lazy" %>
+    <% else %>
+      <div class="absolute inset-0 bg-gradient-to-b from-ink-700 to-ink-900"></div>
+    <% end %>
+    <div class="absolute inset-x-0 top-0 flex items-center justify-between p-3 text-white">
+      <span class="text-[12px] font-semibold">Reels</span>
+      <%= heroicon "camera", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+    </div>
+    <div class="absolute inset-x-3 top-1/3 text-center text-white <%= readable ? "" : "opacity-40 blur-[1px]" %>">
+      <p class="text-[16px] font-extrabold leading-tight tracking-tight drop-shadow"><%= title %></p>
+      <% if subtitle.present? %>
+        <p class="mt-1 text-[11px] font-semibold drop-shadow"><%= subtitle %></p>
+      <% end %>
+    </div>
+    <div class="absolute inset-x-0 bottom-0 space-y-2 p-3 text-white">
+      <div class="flex items-center gap-2">
+        <span class="size-6 rounded-full bg-white/90"></span>
+        <span class="text-[10px] font-semibold">bridgecut.se1</span>
+      </div>
+      <p class="text-[9px] text-white/90"><%= readable ? "Before → after skin fade · Book in bio" : "???? ????" %></p>
+    </div>
+  </div>
+<% end %>

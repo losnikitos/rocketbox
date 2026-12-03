@@ -24,8 +24,8 @@ class GuideRuleExampleTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordNotFound) { example.reload }
   end
 
-  test "requires before and after images" do
-    example = @rule.examples.new(before_description: "A", after_description: "B")
+  test "requires before and after images for image kind" do
+    example = @rule.examples.new(before_description: "A", after_description: "B", kind: "image")
 
     assert_not example.valid?
     assert_includes example.errors[:before_image], "can't be blank"
@@ -54,6 +54,7 @@ class GuideRuleExampleTest < ActiveSupport::TestCase
     assert_equal "example-#{second.id}-before", second.before_fragment
     assert_equal "example-#{second.id}-after", second.after_fragment
     assert_equal "photo", first.frame
+    assert_equal "image", first.kind
     assert_not first.phone_frame?
   end
 
@@ -74,5 +75,26 @@ class GuideRuleExampleTest < ActiveSupport::TestCase
     )
     assert_not bad.valid?
     assert_includes bad.errors[:frame], "is not included in the list"
+  end
+
+  test "html kind uses template partials and skips images" do
+    example = @rule.examples.create!(
+      kind: "html",
+      template: "r101",
+      before_description: "DM for prices",
+      after_description: "Bookable bio"
+    )
+
+    assert example.html?
+    assert_equal "phone", example.frame
+    assert example.phone_frame?
+    assert_equal "guides/instagram/examples/r101_before", example.before_partial
+    assert_equal "guides/instagram/examples/r101_after", example.after_partial
+    assert_not example.before_image.attached?
+    assert_not example.after_image.attached?
+
+    bad = @rule.examples.new(kind: "html", template: "nope")
+    assert_not bad.valid?
+    assert_includes bad.errors[:template], "is not included in the list"
   end
 end

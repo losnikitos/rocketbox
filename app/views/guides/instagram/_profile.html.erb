@@ -1,0 +1,38 @@
+<%# Composed Instagram profile screen. locals mirror the piece partials. %>
+<%
+  username = local_assigns.fetch(:username)
+  own = local_assigns.fetch(:own, false)
+  verified = local_assigns.fetch(:verified, false)
+  stories = local_assigns.fetch(:stories, false)
+  avatar = local_assigns[:avatar]
+  initials = local_assigns.fetch(:initials, "BC")
+  posts = local_assigns.fetch(:posts, "0")
+  followers = local_assigns.fetch(:followers, "0")
+  following = local_assigns.fetch(:following, "0")
+  name = local_assigns.fetch(:name)
+  category = local_assigns[:category]
+  lines = local_assigns.fetch(:lines, [])
+  link = local_assigns[:link]
+  actions = local_assigns.fetch(:actions, :follow)
+  highlights = local_assigns.fetch(:highlights, [])
+  tiles = local_assigns.fetch(:tiles, [])
+  empty_message = local_assigns[:empty_message]
+  label = local_assigns.fetch(:label, "#{name} Instagram profile")
+%>
+<%= render layout: "guides/instagram/screen", locals: { label: label } do %>
+  <%= render "guides/instagram/top_bar", username: username, verified: verified, own: own %>
+  <%= render "guides/instagram/avatar_stats", posts: posts, followers: followers, following: following, stories: stories, avatar: avatar, initials: initials %>
+  <%= render "guides/instagram/bio", name: name, category: category, lines: lines, link: link %>
+  <%= render "guides/instagram/actions", variant: actions %>
+  <%= render "guides/instagram/highlights", items: highlights %>
+  <%= render "guides/instagram/tabs" %>
+  <% if empty_message.present? %>
+    <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+      <%= heroicon "lock-closed", variant: :outline, options: { class: "size-8 text-ink-300", "aria-hidden": true } %>
+      <p class="text-[11px] font-semibold text-ink-500"><%= empty_message %></p>
+    </div>
+  <% else %>
+    <%= render "guides/instagram/grid", tiles: tiles %>
+  <% end %>
+  <%= render "guides/instagram/bottom_nav", active: :profile %>
+<% end %>
