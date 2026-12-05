@@ -2,7 +2,7 @@
 
 # Studio promo video config: references a coded Preset, holds source image + rules.
 # Gaps between shots use an uploaded PostTransition video when attached, else xfade.
-# Studio: Frames / Scenes (filmstrip) / Preview (continuous timeline); rendered to MP4 via PostRender.
+# Studio: Preview (continuous, default) / Scenes (filmstrip) / Frames (still versions); rendered to MP4 via PostRender.
 class Post < ApplicationRecord
   PreviewSegment = Data.define(:slug, :label, :kind, :duration, :start)
 

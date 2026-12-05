@@ -1,6 +1,6 @@
 <%# locals: (post:, preset:, renders:) %>
 <%
-  studio_view_param = params[:view].to_s.presence_in(%w[scenes preview])
+  studio_view_param = params[:view].to_s.presence_in(%w[scenes frames])
   form_url = if post.persisted?
     post_path(post, view: studio_view_param)
   else

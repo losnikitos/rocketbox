@@ -3,7 +3,7 @@
 Admin tool for **Rocketbox’s own promo** ads (not customer SMM workflows).
 
 - **Preset** — coded formula (Ruby subclass, no index/show). Base [`Preset`](/app/models/preset.rb) holds shared size (9×16), scene helpers and image resolution; each preset is a subclass (e.g. [`Preset::GuidePromo`](/app/models/preset/guide_promo.rb)) with hard-coded CTA and scene formula. Referenced by slug (`guide-promo`). Guide promo formula: before → (overlay → frame)×n → CTA; 1..n selected rules → matching scenes.
-- **Post** — DB entity. References a preset by slug; settings are source image and sequence of rules. Optional per-gap transition videos (`PostTransition`); missing ones cross-fade. Generated key frames (`PostFrame`) and MP4 renders hang off the post. Studio views: Frames, Scenes (film strip), Preview (continuous timeline). Rendered to MP4. Full CRUD in Studio.
+- **Post** — DB entity. References a preset by slug; settings are source image and sequence of rules. Optional per-gap transition videos (`PostTransition`); missing ones cross-fade. Generated key frames (`PostFrame`) and MP4 renders hang off the post. Studio views: Preview (continuous timeline, default), Scenes (film strip), Frames (still versions). Rendered to MP4. Full CRUD in Studio.
 
 ## Where
 
@@ -48,13 +48,13 @@ CTA text/href stay hard-coded on the preset subclass (read-only in the panel). O
 
 **Save**, then **Render video**. When the job finishes, **Download** the MP4.
 
-The show page defaults to **Frames**. Tabs:
+The show page defaults to **Preview**. Tabs (in order):
 
 | View | Param | What |
 |------|-------|------|
-| Frames | (default / no `view`) | **v0** then each version’s frame in one lightbox group (←/→), rule select + image prompt on v1+ |
+| Preview | (default / no `view`, or `view=preview`) | Continuous playback — one stage + scrubbable timeline; optional `?scene=` for initial seek only; play/scrub leave the URL alone |
 | Scenes | `?view=scenes` (keeps `?scene=`) | Film strip — every scene at once; select a transition to edit its video |
-| Preview | `?view=preview` (optional `?scene=` for initial seek only) | Continuous playback — one stage + scrubbable timeline; play/scrub leave the URL alone |
+| Frames | `?view=frames` (`?scene=v0` / `v1` / …) | One still preview; toggle still versions (source + generated frames) and the rule/prompt that made each |
 
 **Preview segments** = one per filmstrip scene, in order. Durations: stills/CTA `hold_seconds` (2s); overlays `overlay_duration` (confused+card); transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_seconds` (0.5s) for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
 
