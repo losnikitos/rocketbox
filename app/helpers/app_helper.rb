@@ -73,8 +73,6 @@ module AppHelper
       [ :guides, @guide&.title || "Guides", [] ]
     when "accounts/posts"
       [ :posts, "Posts", [] ]
-    when "accounts/presets"
-      [ :presets, @preset&.name || "Presets", [] ]
     when "internal/homes"
       [ :studio, @vertical&.name || "Internal", [] ]
     when "accounts/workflows"

@@ -18,8 +18,7 @@
         [ "Media bank", media_banks_path(vertical: @vertical), "photo" ],
         [ "Articles", articles_path(vertical: @vertical), "document-text" ],
         [ "Guides", studio_guides_path(vertical: @vertical), "book-open" ],
-        [ "Posts", posts_path(vertical: @vertical), "film" ],
-        [ "Guide promo", preset_path("guide-promo", vertical: @vertical), "adjustments-horizontal" ]
+        [ "Posts", posts_path(vertical: @vertical), "film" ]
       ].each do |label, path, icon| %>
         <li>
           <%= link_to path,

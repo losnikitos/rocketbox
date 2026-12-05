@@ -17,7 +17,6 @@ Sidebar → **Studio** (current vertical):
 | Articles | `/internal/articles?vertical=` | Research markdown (+ attachments); agents curl `.md` — see [ARTICLES.md](./ARTICLES.md) |
 | Guides | `/internal/guides?vertical=` | Read-only outline browse (drafts included); edit via ActiveAdmin / agents |
 | Posts | `/internal/posts?vertical=` | CRUD, scene preview, settings, MP4 export |
-| Guide promo timeline | `/internal/presets/guide-promo?vertical=` | One-off motion authoring (easing, sticker position, timing); localStorage + JSON export — no DB |
 
 Open locally while signed in as admin. Example: http://localhost:3003/internal/posts?vertical=barbershops
 
@@ -87,18 +86,18 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | `idea` | With the rule card for **2s** (same fly motion; card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; MP4 scrubs a **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
 
-### Guide promo timeline (authoring)
+### Overlay motion
 
-Studio → **Guide promo** at `/internal/presets/guide-promo?vertical=` ([controller](/app/controllers/accounts/presets_controller.rb), [Stimulus](/app/javascript/controllers/guide_promo_timeline_controller.js)). Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap; Posts Preview via `buildOverlayTimeline`) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
 - Timing: `confused_s`, `card_s`, fly in/out, idea `overlap_s`
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
 - Sticker / card placement (`bottom_cqi`, `right_cqi` / `left_cqi`, `width_pct`, `from_y_pct`, card `rotate_deg`)
 - Character on CTA
 
-No ActiveRecord — edits stay in the page and `localStorage` (`rocketbox.guide-promo.animation`). **Copy JSON** / **Download** for handoff. GSAP’s [GSDevTools](https://gsap.com/docs/v3/Plugins/GSDevTools) is a free scrubber/playback debugger, not a multi-lane param editor — we keep thin custom lanes synced to the same GSAP timeline Ferrum seeks.
+Edit `ANIMATION` in code; scrub on a post’s Preview tab.
 
 ## Rendering pipeline
 
