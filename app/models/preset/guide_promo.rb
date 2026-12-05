@@ -2,7 +2,7 @@
 
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
-# Stickers (ActiveAdmin PostSticker): confused flies in → in-place crossfade to idea+card; character on CTA.
+# Stickers (ActiveAdmin PostSticker): confused flies in → in-place crossfade to idea + rule card; character on CTA.
 # Motion params hardcoded below; scrub on a post’s Preview tab.
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
@@ -12,10 +12,10 @@ class Preset::GuidePromo < Preset
   CTA_HREF = "/barbershops/guides/barbershop"
 
   # GSAP overlay params (Posts Preview + Ferrum MP4 scrub).
-  # Confused and idea share one slot (confused placement); swap is opacity-only.
+  # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 3,
+    "version" => 4,
     "easing" => "linear",
     "confused_s" => 0.5,
     "card_s" => 2.0,
@@ -37,8 +37,7 @@ class Preset::GuidePromo < Preset
     "card" => {
       "rotate_deg" => 5,
       "fly_in_s" => 0.175,
-      "fly_out_s" => 0.15,
-      "from_y_pct" => 120
+      "fly_out_s" => 0.15
     },
     "character" => {
       "bottom_cqi" => 2,

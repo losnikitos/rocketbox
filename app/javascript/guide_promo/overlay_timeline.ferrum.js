@@ -64,9 +64,9 @@ window.GuidePromoOverlay = (function () {
 
     if (card) {
       const c = params.card
-      gsap.set(card, { yPercent: c.from_y_pct, opacity: 0, rotation: c.rotate_deg, transformOrigin: "center center" })
-      tl.to(card, { yPercent: 0, opacity: 1, rotation: c.rotate_deg, duration: Number(c.fly_in_s) }, swapStart)
-      tl.to(card, { yPercent: c.from_y_pct, opacity: 0, rotation: c.rotate_deg, duration: Number(c.fly_out_s) },
+      gsap.set(card, { yPercent: 0, opacity: 0, rotation: c.rotate_deg, transformOrigin: "center center" })
+      tl.to(card, { opacity: 1, duration: Number(c.fly_in_s) }, swapStart)
+      tl.to(card, { opacity: 0, duration: Number(c.fly_out_s) },
         Math.max(swapStart, total - Number(c.fly_out_s)))
     }
 
