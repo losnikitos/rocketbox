@@ -27,7 +27,8 @@
          data-post-preview-target="viewport"
          aria-label="Continuous preview">
       <% scenes.zip(segments).each do |scene, segment| %>
-        <div class="absolute inset-0 origin-top-left aria-hidden:invisible"
+        <%# Match Scenes filmstrip: top-left origin scale of 1080×1920 canvas (not inset-0). %>
+        <div class="absolute top-0 left-0 origin-top-left aria-hidden:invisible"
              style="width: <%= width %>px; height: <%= height %>px; transform: scale(<%= scale %>)"
              data-post-preview-target="scene"
              data-slug="<%= scene.slug %>"
@@ -92,8 +93,7 @@
                     data-post-preview-target="segment"
                     data-slug="<%= segment.slug %>"
                     data-start="<%= segment.start %>"
-                    data-duration="<%= segment.duration %>"
-                    data-action="post-preview#seekSegment">
+                    data-duration="<%= segment.duration %>">
               <span class="absolute inset-y-1 inset-x-0.5 rounded-sm <%= kind_tone.fetch(segment.kind, "bg-ink-300") %>"></span>
             </button>
           <% end %>

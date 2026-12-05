@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { buildOverlayTimeline } from "guide_promo/overlay_timeline"
 
 // Continuous Studio post preview: timeline segments (one per scene) with scrub + play.
+// Single clock (`this.time`); playhead/UI derive from it. ?scene= is initial seek only.
 export default class extends Controller {
   static targets = [
     "scene", "segment", "playhead", "timeLabel", "sceneLabel",
@@ -18,14 +19,18 @@ export default class extends Controller {
     this.playing = false
     this.raf = null
     this.lastTs = null
+    this.scrubbing = false
+    this.pendingSeeks = new WeakMap()
     this.timelines = new Map()
     this.buildOverlayTimelines()
+    this.bindVideoSeeked()
     const start = this.segmentBySlug(this.startSlugValue)
     this.seek(start ? start.start : 0)
   }
 
   disconnect() {
     this.stopClock()
+    this.unbindScrub()
     this.timelines.forEach((tl) => tl.kill())
     this.timelines.clear()
   }
@@ -43,6 +48,15 @@ export default class extends Controller {
     })
   }
 
+  bindVideoSeeked() {
+    this.sceneTargets.forEach((el) => {
+      const video = el.querySelector("video")
+      if (!video || video.dataset.previewSeekBound) return
+      video.dataset.previewSeekBound = "1"
+      video.addEventListener("seeked", () => this.flushPendingSeek(video))
+    })
+  }
+
   togglePlay() {
     this.playing ? this.pause() : this.play()
   }
@@ -52,7 +66,7 @@ export default class extends Controller {
     if (this.time >= this.totalValue) this.time = 0
     this.playing = true
     this.lastTs = null
-    this.syncVideos(true)
+    this.applyTime()
     this.raf = requestAnimationFrame((ts) => this.tick(ts))
     this.renderChrome()
   }
@@ -86,28 +100,29 @@ export default class extends Controller {
   }
 
   scrubStart(event) {
+    this.scrubbing = true
+    if (this.playing) this.pause()
     this.scrub(event)
     window.addEventListener("pointermove", this._onScrubMove = (e) => this.scrub(e))
     window.addEventListener("pointerup", this._onScrubEnd = () => this.scrubEnd(), { once: true })
   }
 
   scrubEnd() {
+    this.unbindScrub()
+    this.scrubbing = false
+  }
+
+  unbindScrub() {
     if (this._onScrubMove) window.removeEventListener("pointermove", this._onScrubMove)
     this._onScrubMove = null
+    this._onScrubEnd = null
   }
 
   scrub(event) {
     if (!this.hasTrackTarget || this.totalValue <= 0) return
     const rect = this.trackTarget.getBoundingClientRect()
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
-    if (this.playing) this.pause()
     this.seek(ratio * this.totalValue)
-  }
-
-  seekSegment(event) {
-    const start = Number(event.currentTarget.dataset.start || 0)
-    if (this.playing) this.pause()
-    this.seek(start)
   }
 
   seek(time) {
@@ -119,7 +134,9 @@ export default class extends Controller {
     const active = this.segmentAt(this.time)
     this.sceneTargets.forEach((el) => {
       const on = active && el.dataset.slug === active.slug
-      el.toggleAttribute("aria-hidden", !on)
+      // Tailwind `aria-hidden:invisible` matches [aria-hidden=true] only — never leave a bare flag.
+      if (on) el.removeAttribute("aria-hidden")
+      else el.setAttribute("aria-hidden", "true")
       if (!on) {
         this.pauseSceneMedia(el)
         return
@@ -131,7 +148,6 @@ export default class extends Controller {
       el.setAttribute("aria-selected", String(active && el.dataset.slug === active.slug))
     })
     this.renderChrome(active)
-    this.syncUrl(active)
   }
 
   applySceneLocal(el, local) {
@@ -140,18 +156,17 @@ export default class extends Controller {
 
     if (kind === "overlay") {
       const tl = this.timelines.get(el.dataset.slug)
-      tl?.pause()
-      tl?.seek(local)
+      if (!tl) return
+      // Seek while paused — never kill; works forward and backward.
+      tl.pause()
+      tl.seek(local, false)
       return
     }
 
     if (kind === "transition") {
       const video = el.querySelector("video")
       if (video) {
-        const t = Math.min(video.duration || duration, local)
-        if (Math.abs((video.currentTime || 0) - t) > 0.05) video.currentTime = t
-        if (this.playing && video.paused) video.play().catch(() => {})
-        if (!this.playing && !video.paused) video.pause()
+        this.applyVideoLocal(video, local, duration)
         return
       }
       const xfade = el.querySelector("[data-post-preview-target='xfade']") || el.querySelector("[data-xfade]")?.parentElement
@@ -161,6 +176,46 @@ export default class extends Controller {
         if (to) to.style.opacity = String(ratio)
       }
     }
+  }
+
+  applyVideoLocal(video, local, duration) {
+    const max = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : duration
+    const t = Math.min(max || 0, Math.max(0, local))
+    if (!Number.isFinite(t)) return
+
+    if (this.playing && !this.scrubbing) {
+      // Let the element play; only correct large drift (avoids seek thrash / freeze).
+      if (Math.abs((video.currentTime || 0) - t) > 0.35) this.seekVideo(video, t)
+      if (video.paused) video.play().catch(() => {})
+      return
+    }
+
+    this.seekVideo(video, t)
+  }
+
+  // Pause-before-seek + queue while seeking — browsers drop reverse seeks otherwise.
+  seekVideo(video, t) {
+    if (!video.paused) video.pause()
+    if (video.seeking) {
+      this.pendingSeeks.set(video, t)
+      return
+    }
+    if (Math.abs((video.currentTime || 0) - t) < 0.04) return
+    try {
+      video.currentTime = t
+    } catch (_) {
+      this.pendingSeeks.set(video, t)
+    }
+  }
+
+  flushPendingSeek(video) {
+    if (!this.pendingSeeks.has(video)) return
+    const t = this.pendingSeeks.get(video)
+    this.pendingSeeks.delete(video)
+    if (Math.abs((video.currentTime || 0) - t) < 0.04) return
+    try {
+      video.currentTime = t
+    } catch (_) { /* ignore */ }
   }
 
   pauseSceneMedia(el) {
@@ -216,14 +271,5 @@ export default class extends Controller {
     if (this.hasPlayButtonTarget) {
       this.playButtonTarget.setAttribute("aria-label", this.playing ? "Pause" : "Play")
     }
-  }
-
-  syncUrl(active) {
-    if (!active?.slug || typeof history === "undefined" || !window.location) return
-    const url = new URL(window.location.href)
-    if (url.searchParams.get("scene") === active.slug) return
-    url.searchParams.set("scene", active.slug)
-    url.searchParams.set("view", "preview")
-    history.replaceState({}, "", url)
   }
 }

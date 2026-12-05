@@ -55,7 +55,7 @@ The show page defaults to **Frames**. Tabs:
 |------|-------|------|
 | Frames | (default / no `view`) | **v0** then each version’s frame in one lightbox group (←/→), rule select + image prompt on v1+ |
 | Scenes | `?view=scenes` (keeps `?scene=`) | Film strip — every scene at once; select a transition to edit its video |
-| Preview | `?view=preview` (keeps `?scene=`) | Continuous playback — one stage + scrubbable timeline; `scene=` seeks to that segment |
+| Preview | `?view=preview` (optional `?scene=` for initial seek only) | Continuous playback — one stage + scrubbable timeline; play/scrub leave the URL alone |
 
 **Preview segments** = one per filmstrip scene, in order. Durations: stills/CTA `hold_seconds` (2s); overlays `overlay_duration` (confused+card); transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_seconds` (0.5s) for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
 
