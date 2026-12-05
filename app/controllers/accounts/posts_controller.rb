@@ -100,17 +100,18 @@ module Accounts
         action_name == "show" && request.format.md?
       end
 
-      # Frames (default) | Scenes (filmstrip) | Preview (continuous timeline).
+      # Preview (default / continuous) | Scenes (filmstrip) | Frames (still versions).
       def studio_view
         case params[:view].to_s
         when "scenes" then :scenes
-        when "preview" then :preview
-        else :frames
+        when "frames" then :frames
+        else :preview
         end
       end
       helper_method :studio_view
 
-      def studio_view? = studio_view != :frames
+      # Non-default views keep `view=` in redirects/forms; Preview omits it.
+      def studio_view? = studio_view != :preview
       helper_method :studio_view?
 
       def scenes_view? = studio_view == :scenes

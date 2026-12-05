@@ -20,8 +20,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Scenes"
-    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Frames"
-    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Preview"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "frames"), text: "Frames"
     assert_select "form[action=?]", post_path(@post, view: "scenes")
     assert_select "input[type=hidden][name=view][value=scenes]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
@@ -31,24 +31,31 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "continuous preview timeline renders segments" do
+  test "continuous preview is the default show view" do
     media = bank_media!
     @post.update!(source: media.id.to_s, rules: [ 10 ])
     attach_frame!(@post, position: 1, rule_number: 10)
 
-    get post_url(@post, view: "preview", scene: "overlay-10")
+    get post_url(@post)
     assert_response :success
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
+    assert_select "nav[aria-label=View] a:first-child", text: "Preview"
     assert_select "[data-controller=post-preview]"
     assert_select "[data-post-preview-target=scene]", 5
     assert_select "[data-post-preview-target=segment]", 5
     assert_select "[data-post-preview-target=track]"
     assert_select "[aria-label='Continuous preview']"
-    assert_select "form[action=?]", post_path(@post, view: "preview")
-    assert_select "input[type=hidden][name=view][value=preview]"
+    assert_select "form[action=?]", post_path(@post)
+    assert_select "input[type=hidden][name=view]", count: 0
+
+    get post_url(@post, view: "preview", scene: "overlay-10")
+    assert_response :success
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
+    assert_select "[data-controller=post-preview]"
+    assert_select "form[action=?]", post_path(@post)
   end
 
-  test "frames is the default show view with versions lightbox group" do
+  test "frames shows one still preview with version toggle" do
     media = bank_media!
     @post.update!(source: media.id.to_s, rules: [ 10, 11 ])
     attach_frame!(@post, position: 1, rule_number: 10)
@@ -56,33 +63,36 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     guide_rules(:facade).update!(prompt: "Clear the facade glass.")
     guide_rules(:uniform).update!(prompt: "Dress the barber in uniform.")
 
-    get post_url(@post)
+    get post_url(@post, view: "frames")
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
     assert_select "[data-controller=post-preview]", count: 0
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Frames"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Preview"
     assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "scenes"), text: "Scenes"
-    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
-    assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
-    assert_select "[data-gallery-lightbox-target=panel]", 3
+    assert_select "nav[aria-label=Versions] a", 3
+    assert_select "nav[aria-label=Versions] a[aria-selected=true]", text: "v0"
+    assert_select "nav[aria-label=Versions] a[href=?]", post_path(@post, view: "frames", scene: "v1"), text: "v1"
+    assert_select "nav[aria-label=Versions] a[href=?]", post_path(@post, view: "frames", scene: "v2"), text: "v2"
+    assert_select "[aria-label='v0 — source']"
     assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v0"
     assert_select "#post-frame-#{@post.id}-v0[popover]"
-    assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v1"
-    assert_select "#post-frame-#{@post.id}-v1[popover]"
     assert_match "Source — no rules applied", response.body
-    assert_select "select#frame-rule-1 option[selected]", text: /#10/
+    assert_select "ol[aria-label=Versions]", count: 0
+    assert_select "form[action=?]", post_path(@post, view: "frames")
+    assert_select "input[type=hidden][name=view][value=frames]"
+
+    get post_url(@post, view: "frames", scene: "v1")
+    assert_response :success
+    assert_select "nav[aria-label=Versions] a[aria-selected=true]", text: "v1"
+    assert_select "[aria-label=v1]"
+    assert_select "button[popovertarget=?]", "post-frame-#{@post.id}-v1"
     facade = guide_rules(:facade)
-    uniform = guide_rules(:uniform)
     assert_select "a[href=?][target=_blank]",
       vertical_guide_chapter_path(facade.guide.vertical_slug, facade.guide, facade.chapter, anchor: facade.fragment),
       text: /#10 · Keep the facade clear/
-    assert_select "a[href=?][target=_blank]",
-      vertical_guide_chapter_path(uniform.guide.vertical_slug, uniform.guide, uniform.chapter, anchor: uniform.fragment),
-      text: /#11 · Wear a neat uniform/
     assert_match "Clear the facade glass.", response.body
-    assert_match "Dress the barber in uniform.", response.body
-    assert_select "form[action=?]", post_path(@post)
-    assert_select "input[type=hidden][name=view]", count: 0
+    assert_no_match "Dress the barber in uniform.", response.body
   end
 
   test "studio nav lists media bank and posts" do

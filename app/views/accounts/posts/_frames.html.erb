@@ -1,58 +1,86 @@
 <%# locals: (post:, preset:, rules:) %>
 <%
-  rule_options = preset.overlays.map { [ "##{it.number} · #{it.text}", it.number ] }
-  prompts_by_number = preset.overlays.to_h { |o| [ o.number.to_s, rules[o.number]&.prompt.to_s ] }
-  source = post.source_media
-  source_file = source&.file
+  versions = post.scenes.select(&:still?)
+  selected = versions.find { it.slug == params[:scene].to_s } || versions.first
+  width, height = 1080, 1920
+  frame_w, frame_h = 360, 640
+  scale = frame_h.to_f / height
 %>
 
-<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-3 md:p-4">
-  <% if source.blank? && post.rules_list.empty? %>
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-3 md:m-2 md:p-4">
+  <% if versions.empty? %>
     <p class="text-sm text-ink-500">No source or rules on this post — no frames yet.</p>
   <% else %>
-    <ol class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Versions"
-        data-controller="gallery-lightbox">
-      <% lightbox_id = "post-frame-#{post.id}-v0" %>
-      <li class="rounded-2xl border border-ink-900/10 bg-white p-4">
-        <h3 class="text-sm font-semibold text-ink-900">v0</h3>
-        <p class="mt-1 text-xs text-ink-500">Source — no rules applied</p>
+    <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
+      <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="Versions">
+        <% versions.each do |scene| %>
+          <%
+            selected_here = selected&.slug == scene.slug
+            number = scene.slug.delete_prefix("v").to_i
+            rule_number = number.positive? ? post.rules_list[number - 1] : nil
+            label = if number.zero?
+              "v0 — source"
+            elsif rule_number
+              "v#{number} · rule ##{rule_number}"
+            else
+              scene.label
+            end
+          %>
+          <%= link_to post_path(post, view: "frames", scene: scene.slug),
+                class: "rounded-lg border border-ink-900/15 bg-white px-3 py-1.5 text-xs font-medium text-ink-600 hover:border-ink-900/30 hover:text-ink-900 aria-selected:border-ink-900 aria-selected:bg-ink-900 aria-selected:text-white",
+                aria: { selected: selected_here, current: (selected_here ? "page" : nil), label: label } do %>
+            v<%= number.zero? ? "0" : number %>
+          <% end %>
+        <% end %>
+      </nav>
 
-        <div class="mt-3 overflow-hidden rounded-lg bg-ink-900/5">
-          <% if source_file&.attached? %>
-            <button type="button" popovertarget="<%= lightbox_id %>" aria-label="View v0 full size"
-                    class="block w-full cursor-zoom-in">
-              <%= image_tag url_for(source_file), alt: "v0",
-                    class: "aspect-9/16 w-full object-cover" %>
+      <% if selected %>
+        <%
+          number = selected.slug.delete_prefix("v").to_i
+          rule_number = number.positive? ? post.rules_list[number - 1] : nil
+          rule = rule_number && rules[rule_number]
+          prompt = rule&.prompt.to_s
+          file = if number.zero?
+            post.source_media&.file
+          else
+            post.frame_at(number)&.file
+          end
+          lightbox_id = "post-frame-#{post.id}-#{selected.slug}"
+        %>
+
+        <div class="relative shrink-0 overflow-hidden rounded-xl bg-ink-900 ring-1 ring-ink-900/10"
+             style="width: <%= frame_w %>px; height: <%= frame_h %>px"
+             aria-label="<%= selected.label %>">
+          <% if file&.attached? %>
+            <button type="button" popovertarget="<%= lightbox_id %>"
+                    aria-label="View <%= selected.label %> full size"
+                    class="block size-full cursor-zoom-in overflow-hidden">
+              <div class="origin-top-left"
+                   style="width: <%= width %>px; height: <%= height %>px; transform: scale(<%= scale %>)">
+                <%= render "accounts/posts/scene", scene: selected, preset: %>
+              </div>
             </button>
-            <div id="<%= lightbox_id %>" popover data-gallery-lightbox-target="panel"
-                 class="size-full bg-black/90 p-4">
+            <div id="<%= lightbox_id %>" popover class="size-full bg-black/90 p-4">
               <button type="button" popovertarget="<%= lightbox_id %>" popovertargetaction="hide"
                       aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">
-                <%= image_tag url_for(source_file), alt: "v0", class: "max-h-full max-w-full" %>
+                <%= image_tag url_for(file), alt: selected.label, class: "max-h-full max-w-full" %>
               </button>
             </div>
           <% else %>
-            <div class="flex aspect-9/16 items-center justify-center">
-              <p class="text-sm text-ink-400"><%= source ? "Missing file" : "Missing source" %></p>
+            <div class="flex size-full items-center justify-center bg-ink-900/5">
+              <p class="text-sm text-ink-400">
+                <%= number.zero? ? (post.source_media ? "Missing file" : "Missing source") : "Missing frame" %>
+              </p>
             </div>
           <% end %>
         </div>
-      </li>
 
-      <% post.rules_list.each_with_index do |number, i| %>
-        <%
-          position = i + 1
-          frame = post.frame_at(position)
-          rule = rules[number]
-          prompt = rule&.prompt.to_s
-          lightbox_id = "post-frame-#{post.id}-v#{position}"
-        %>
-        <li class="rounded-2xl border border-ink-900/10 bg-white p-4"
-            data-controller="rule-prompt"
-            data-rule-prompt-prompts-value="<%= prompts_by_number.to_json %>">
-          <h3 class="text-sm font-semibold text-ink-900">v<%= position %></h3>
-          <% if rule %>
-            <p class="mt-1 text-xs">
+        <div class="w-full max-w-md space-y-2 text-center">
+          <h3 class="text-sm font-semibold text-ink-900"><%= selected.label %></h3>
+          <% if number.zero? %>
+            <p class="text-xs text-ink-500">Source — no rules applied</p>
+          <% elsif rule %>
+            <p class="text-xs">
               <%= link_to vertical_guide_chapter_path(rule.guide.vertical_slug, rule.guide, rule.chapter, anchor: rule.fragment),
                     target: "_blank", rel: "noopener",
                     class: "inline-flex items-center gap-1 text-ink-500 hover:text-ink-900" do %>
@@ -60,52 +88,20 @@
                 <%= heroicon "arrow-up-right", variant: :mini, options: { class: "size-3", "aria-hidden": true } %>
               <% end %>
             </p>
+            <div class="space-y-1.5 text-left">
+              <h4 class="text-xs font-medium text-ink-500">Image prompt</h4>
+              <% if prompt.present? %>
+                <p class="whitespace-pre-wrap font-mono text-sm leading-relaxed text-ink-800"><%= prompt %></p>
+              <% else %>
+                <p class="text-sm text-ink-400">No prompt set.</p>
+              <% end %>
+            </div>
           <% else %>
-            <p class="mt-1 text-xs text-ink-500">Rule #<%= number %></p>
+            <p class="text-xs text-ink-500">Rule #<%= rule_number %></p>
+            <p class="text-sm text-ink-400">No GuideRule #<%= rule_number %> on this preset's guide.</p>
           <% end %>
-
-          <div class="mt-3 overflow-hidden rounded-lg bg-ink-900/5">
-            <% if frame&.file&.attached? %>
-              <button type="button" popovertarget="<%= lightbox_id %>" aria-label="View v<%= position %> full size"
-                      class="block w-full cursor-zoom-in">
-                <%= image_tag url_for(frame.file), alt: "v#{position}",
-                      class: "aspect-9/16 w-full object-cover" %>
-              </button>
-              <div id="<%= lightbox_id %>" popover data-gallery-lightbox-target="panel"
-                   class="size-full bg-black/90 p-4">
-                <button type="button" popovertarget="<%= lightbox_id %>" popovertargetaction="hide"
-                        aria-label="Close" class="flex size-full cursor-zoom-out items-center justify-center">
-                  <%= image_tag url_for(frame.file), alt: "v#{position}", class: "max-h-full max-w-full" %>
-                </button>
-              </div>
-            <% else %>
-              <div class="flex aspect-9/16 items-center justify-center">
-                <p class="text-sm text-ink-400">Missing frame</p>
-              </div>
-            <% end %>
-          </div>
-
-          <div class="mt-3 space-y-2">
-            <label for="frame-rule-<%= position %>" class="text-xs font-medium text-ink-500">Rule</label>
-            <%= select_tag "frame_rule_#{position}", options_for_select(rule_options, number),
-                  id: "frame-rule-#{position}",
-                  data: { action: "change->rule-prompt#change" },
-                  class: "block w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2 text-sm" %>
-          </div>
-
-          <div class="mt-3 space-y-1.5">
-            <h4 class="text-xs font-medium text-ink-500">Image prompt</h4>
-            <% if prompt.present? %>
-              <p data-rule-prompt-target="prompt"
-                 class="whitespace-pre-wrap font-mono text-sm leading-relaxed text-ink-800"><%= prompt %></p>
-            <% else %>
-              <p data-rule-prompt-target="prompt" class="text-sm text-ink-400">
-                <%= rule ? "No prompt set." : "No GuideRule ##{number} on this preset's guide." %>
-              </p>
-            <% end %>
-          </div>
-        </li>
+        </div>
       <% end %>
-    </ol>
+    </div>
   <% end %>
 </div>
