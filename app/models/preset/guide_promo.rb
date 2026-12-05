@@ -3,23 +3,26 @@
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
 # Stickers (ActiveAdmin PostSticker): confused flies in → in-place crossfade to idea + rule card; character on CTA.
-# Motion params hardcoded below; scrub on a post’s Preview tab.
+# Motion + scene durations live in ANIMATION; scrub on a post’s Preview tab.
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
   NAME = "Guide promo"
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/barbershops/guides/barbershop"
+  OVERLAY_TIMELINE_JS = Rails.root.join("app/javascript/guide_promo/overlay_timeline.js")
 
-  # GSAP overlay params (Posts Preview + Ferrum MP4 scrub).
+  # Sole param blob for GSAP overlay motion + Preview/MP4 scene holds.
   # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 4,
+    "version" => 5,
     "easing" => "linear",
     "confused_s" => 0.5,
     "card_s" => 2.0,
     "still_hold_s" => 1.0,
+    "cta_hold_s" => 2.0,
+    "transition_fade_s" => 0.5,
     "confused" => {
       "fly_in_s" => 0.15,
       "fly_out_s" => 0.15,
@@ -47,20 +50,38 @@ class Preset::GuidePromo < Preset
     }
   }.freeze
 
-  CONFUSED_S = ANIMATION["confused_s"]
-  CARD_S = ANIMATION["card_s"]
-  STILL_HOLD_S = ANIMATION["still_hold_s"]
-
   def slug = SLUG
   def name = NAME
   def guide_slug = GUIDE_SLUG
   def cta_text = CTA_TEXT
   def cta_href = CTA_HREF
-  def overlay_duration = CONFUSED_S + CARD_S
-  def still_hold_seconds = STILL_HOLD_S
+  def overlay_duration = ANIMATION["confused_s"] + ANIMATION["card_s"]
+  def still_hold_seconds = ANIMATION["still_hold_s"]
+  def cta_hold_seconds = ANIMATION["cta_hold_s"]
+  def transition_fade_seconds = ANIMATION["transition_fade_s"]
   def animation = ANIMATION
   def animation_json = JSON.pretty_generate(ANIMATION)
   def guide = Guide.find_by!(slug: guide_slug)
+
+  # Inline the ESM overlay_timeline.js for Ferrum (no asset server): strip import/export,
+  # wrap as window.GuidePromoOverlay with UMD gsap already on the page.
+  def self.ferrum_overlay_js
+    body = OVERLAY_TIMELINE_JS.read
+      .sub(/\Aimport gsap from ["']gsap["']\s*\n/, "")
+      .gsub(/^export /, "")
+    <<~JS
+      window.GuidePromoOverlay = (function (gsap) {
+      #{body}
+        return {
+          build: function (root, params) { return buildOverlayTimeline(root, params, gsap); },
+          overlayDuration: overlayDuration,
+          mapEase: mapEase,
+          applyStickerLayout: function (root, params) { return applyStickerLayout(root, params, gsap); },
+          settleOverlayStatic: function (root, params) { return settleOverlayStatic(root, params, gsap); }
+        };
+      })(window.gsap);
+    JS
+  end
 
   def overlays
     guide.rules.map { Overlay.new(number: it.number, text: it.title) }

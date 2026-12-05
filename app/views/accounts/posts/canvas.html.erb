@@ -1,6 +1,6 @@
 <%# Standalone document: inlined CSS so headless Chrome needs no asset server or session. %>
 <%# data_url true embeds image bytes for Ferrum; false uses blob paths in Studio. %>
-<%# Animate overlays: inline GSAP UMD + shared builder; Ferrum seeks window.__guidePromoTimeline. %>
+<%# Animate overlays: inline GSAP UMD + ferrum_overlay_js (same as Preview); Ferrum seeks window.__guidePromoTimeline. %>
 <%
   data_url = local_assigns.fetch(:data_url, false)
   animate = local_assigns.fetch(:animate, false)
@@ -18,7 +18,7 @@
     <%= render "accounts/posts/scene", scene: @scene, preset:, data_url:, animate: %>
     <% if gsap_overlay %>
       <script><%= raw Rails.root.join("vendor/javascript/gsap.umd.min.js").read %></script>
-      <script><%= raw Rails.root.join("app/javascript/guide_promo/overlay_timeline.ferrum.js").read %></script>
+      <script><%= raw Preset::GuidePromo.ferrum_overlay_js %></script>
       <script>
         window.__guidePromoAnimation = <%= raw preset.animation.to_json %>;
         window.__guidePromoTimeline = window.GuidePromoOverlay.build(

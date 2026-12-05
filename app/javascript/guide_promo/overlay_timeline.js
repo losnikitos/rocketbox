@@ -1,7 +1,8 @@
 import gsap from "gsap"
 
-// Shared guide-promo overlay motion (Posts Preview + Ferrum MP4 scrub).
-// Params match Preset::GuidePromo::ANIMATION.
+// Sole guide-promo overlay motion source (Posts Preview importmap + Ferrum via
+// Preset::GuidePromo.ferrum_overlay_js, which strips the import/exports below).
+// Params: Preset::GuidePromo::ANIMATION.
 
 const EASE = {
   linear: "none",
@@ -19,7 +20,7 @@ export function overlayDuration(params) {
   return Number(params.confused_s) + Number(params.card_s)
 }
 
-export function applyStickerLayout(root, params) {
+export function applyStickerLayout(root, params, gsapLib = gsap) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const character = root.querySelector(".sticker-character, .gpt-character")
@@ -39,7 +40,7 @@ export function applyStickerLayout(root, params) {
     character.style.bottom = `${params.character.bottom_cqi}cqi`
     character.style.left = `${params.character.left_cqi}cqi`
     character.style.width = `${params.character.width_pct}%`
-    gsap.set(character, { rotation: params.character.rotate_deg, transformOrigin: "bottom center" })
+    gsapLib.set(character, { rotation: params.character.rotate_deg, transformOrigin: "bottom center" })
   }
 }
 
@@ -51,7 +52,7 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap) {
   const card = root.querySelector(".rule-card, .gpt-card")
   if (!confused && !idea && !card) return null
 
-  applyStickerLayout(root, params)
+  applyStickerLayout(root, params, gsapLib)
 
   const ease = mapEase(params.easing)
   const confusedS = Number(params.confused_s)
@@ -91,7 +92,7 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap) {
 }
 
 export function settleOverlayStatic(root, params, gsapLib = gsap) {
-  applyStickerLayout(root, params)
+  applyStickerLayout(root, params, gsapLib)
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const card = root.querySelector(".rule-card, .gpt-card")

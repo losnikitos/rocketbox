@@ -88,6 +88,11 @@ class PresetTest < ActiveSupport::TestCase
     assert_equal 0.5, post.preset.transition_fade_seconds
     assert_equal 1.0, post.preset.still_hold_seconds
     assert_equal 2.0, post.preset.cta_hold_seconds
+    anim = post.preset.animation
+    assert_equal anim["still_hold_s"], post.preset.still_hold_seconds
+    assert_equal anim["cta_hold_s"], post.preset.cta_hold_seconds
+    assert_equal anim["transition_fade_s"], post.preset.transition_fade_seconds
+    assert_equal anim["confused_s"] + anim["card_s"], post.preset.overlay_duration
   end
 
   test "guide promo animation defaults expose handoff JSON shape" do
@@ -95,17 +100,32 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 4, anim["version"]
+    assert_equal 5, anim["version"]
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]
     assert_equal 1.0, anim["still_hold_s"]
+    assert_equal 2.0, anim["cta_hold_s"]
+    assert_equal 0.5, anim["transition_fade_s"]
     assert_equal 1.0, preset.still_hold_seconds
+    assert_equal 2.0, preset.cta_hold_seconds
+    assert_equal 0.5, preset.transition_fade_seconds
     assert_equal 5, anim["card"]["rotate_deg"]
     assert_not anim["card"].key?("from_y_pct")
     assert anim["confused"].key?("bottom_cqi")
     assert_not anim["idea"].key?("bottom_cqi")
     assert_includes preset.animation_json, '"preset": "guide-promo"'
+  end
+
+  test "ferrum overlay js wraps the same ESM timeline without import or export" do
+    js = Preset::GuidePromo.ferrum_overlay_js
+
+    assert_includes js, "window.GuidePromoOverlay"
+    assert_includes js, "function buildOverlayTimeline"
+    assert_includes js, "gsapLib.timeline"
+    assert_not_includes js, "import gsap"
+    refute_match(/^export /m, js)
+    assert_not File.exist?(Rails.root.join("app/javascript/guide_promo/overlay_timeline.ferrum.js"))
   end
 
   test "animated overlay canvas inlines GSAP and expose seek hook" do
@@ -124,9 +144,11 @@ class PresetTest < ActiveSupport::TestCase
     assert_includes html, "data-guide-promo-root"
     assert_includes html, "window.__guidePromoTimeline"
     assert_includes html, "GuidePromoOverlay.build"
-    assert_includes html, "gsap.timeline"
+    assert_includes html, "function buildOverlayTimeline"
+    assert_includes html, "gsapLib.timeline"
     assert_match(/GreenSock|gsap\.registerPlugin|window\.gsap/, html)
     assert_not_includes html, "post-overlay-fly"
+    assert_not_includes html, "import gsap"
   end
 
   private

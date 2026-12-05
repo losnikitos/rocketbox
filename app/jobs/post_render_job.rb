@@ -120,7 +120,7 @@ class PostRenderJob < ApplicationJob
           next
         elsif pngs[i] && pngs[i + 1]
           gap = File.join(dir, format("gap-%02d.mp4", i))
-          xfade_clip!(pngs[i], pngs[i + 1], gap, size:)
+          xfade_clip!(pngs[i], pngs[i + 1], gap, size:, duration: preset.transition_fade_seconds)
           parts << gap
         end
       end
@@ -137,12 +137,13 @@ class PostRenderJob < ApplicationJob
       out
     end
 
-    def xfade_clip!(from_png, to_png, out, size:)
+    def xfade_clip!(from_png, to_png, out, size:, duration: FADE)
       w, h = size
+      fade = duration.to_f
       scale = "scale=#{w}:#{h}:force_original_aspect_ratio=increase,crop=#{w}:#{h},setsar=1,fps=#{FPS},format=yuv420p"
-      ffmpeg!("-loop", "1", "-t", FADE.to_s, "-i", from_png,
-        "-loop", "1", "-t", FADE.to_s, "-i", to_png,
-        "-filter_complex", "[0:v]#{scale}[a];[1:v]#{scale}[b];[a][b]xfade=transition=fade:duration=#{FADE}:offset=0[vout]",
+      ffmpeg!("-loop", "1", "-t", fade.to_s, "-i", from_png,
+        "-loop", "1", "-t", fade.to_s, "-i", to_png,
+        "-filter_complex", "[0:v]#{scale}[a];[1:v]#{scale}[b];[a][b]xfade=transition=fade:duration=#{fade}:offset=0[vout]",
         "-map", "[vout]",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out)
       out
