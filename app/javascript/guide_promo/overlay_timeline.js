@@ -44,7 +44,7 @@ export function applyStickerLayout(root, params) {
 }
 
 // Build a paused GSAP timeline for overlay fly-in/out. Returns null if no sticker nodes.
-// Confused flies in, then crossfades in-place to idea (same slot); card flies in with the swap.
+// Confused flies in, then crossfades in-place to idea (same slot); rule card fades in place with the swap.
 export function buildOverlayTimeline(root, params, gsapLib = gsap) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
@@ -78,9 +78,10 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap) {
 
   if (card) {
     const c = params.card
-    gsapLib.set(card, { yPercent: c.from_y_pct, opacity: 0, rotation: c.rotate_deg, transformOrigin: "center center" })
-    tl.to(card, { yPercent: 0, opacity: 1, rotation: c.rotate_deg, duration: Number(c.fly_in_s) }, swapStart)
-    tl.to(card, { yPercent: c.from_y_pct, opacity: 0, rotation: c.rotate_deg, duration: Number(c.fly_out_s) },
+    // Settled pose from the start; opacity-only appear/disappear (no fly-up from bottom).
+    gsapLib.set(card, { yPercent: 0, opacity: 0, rotation: c.rotate_deg, transformOrigin: "center center" })
+    tl.to(card, { opacity: 1, duration: Number(c.fly_in_s) }, swapStart)
+    tl.to(card, { opacity: 0, duration: Number(c.fly_out_s) },
       Math.max(swapStart, total - Number(c.fly_out_s)))
   }
 

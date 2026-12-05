@@ -93,11 +93,12 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 3, anim["version"]
+    assert_equal 4, anim["version"]
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]
     assert_equal 5, anim["card"]["rotate_deg"]
+    assert_not anim["card"].key?("from_y_pct")
     assert anim["confused"].key?("bottom_cqi")
     assert_not anim["idea"].key?("bottom_cqi")
     assert_includes preset.animation_json, '"preset": "guide-promo"'

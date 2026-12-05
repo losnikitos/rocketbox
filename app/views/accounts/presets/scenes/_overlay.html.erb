@@ -12,7 +12,7 @@
 <style>
   .post-overlay-static .sticker-confused { display: none; }
   .post-overlay-static .rule-card {
-    transform: translateY(0) rotate(<%= card["rotate_deg"] %>deg);
+    transform: rotate(<%= card["rotate_deg"] %>deg);
     opacity: 1;
   }
   .post-overlay-static .sticker-idea {
@@ -20,15 +20,18 @@
     opacity: 1;
   }
   .post-overlay-animate .sticker-confused,
-  .post-overlay-animate .sticker-idea,
-  .post-overlay-animate .rule-card {
+  .post-overlay-animate .sticker-idea {
     will-change: transform, opacity;
+  }
+  .post-overlay-animate .rule-card {
+    will-change: opacity;
   }
 </style>
 <div class="<%= mode %> relative flex size-full flex-col items-center justify-center px-[6cqi]"
      data-guide-promo-root>
+  <%# Rule card stays in settled pose; GSAP fades opacity only (no slide-up). %>
   <div class="rule-card w-4/5 overflow-hidden rounded-3xl bg-white text-center shadow-lg"
-       style="<%= "opacity:0;transform:translateY(#{card["from_y_pct"]}%) rotate(#{card["rotate_deg"]}deg)" if animate %>">
+       style="<%= "opacity:0;transform:rotate(#{card["rotate_deg"]}deg)" if animate %>">
     <% if eyebrow %>
       <div class="bg-black px-[5cqi] py-[3cqi]">
         <p class="text-[4.5cqi] font-semibold tracking-wide text-white"><%= eyebrow %></p>
