@@ -81,11 +81,13 @@ class PresetTest < ActiveSupport::TestCase
     segments = post.preview_segments
 
     assert_equal %w[v0 overlay-10 transition-0 v1 cta], segments.map(&:slug)
-    assert_equal [ 2.0, 2.5, 0.5, 2.0, 2.0 ], segments.map(&:duration)
-    assert_in_delta 9.0, post.preview_duration, 0.001
+    assert_equal [ 1.0, 2.5, 0.5, 1.0, 2.0 ], segments.map(&:duration)
+    assert_in_delta 7.0, post.preview_duration, 0.001
     assert_equal 0.0, segments.first.start
-    assert_in_delta 2.0, segments[1].start, 0.001
+    assert_in_delta 1.0, segments[1].start, 0.001
     assert_equal 0.5, post.preset.transition_fade_seconds
+    assert_equal 1.0, post.preset.still_hold_seconds
+    assert_equal 2.0, post.preset.cta_hold_seconds
   end
 
   test "guide promo animation defaults expose handoff JSON shape" do
@@ -97,6 +99,8 @@ class PresetTest < ActiveSupport::TestCase
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]
+    assert_equal 1.0, anim["still_hold_s"]
+    assert_equal 1.0, preset.still_hold_seconds
     assert_equal 5, anim["card"]["rotate_deg"]
     assert_not anim["card"].key?("from_y_pct")
     assert anim["confused"].key?("bottom_cqi")
