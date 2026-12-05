@@ -82,19 +82,19 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 
 | Slug | When |
 |------|------|
-| `confused` | First **0.5s** of each rule overlay (fly in/out from bottom) |
-| `idea` | With the rule card for **2s** (same fly motion; card tilted ~5°) |
+| `confused` | First **0.5s** of each rule overlay (flies in from bottom) |
+| `idea` | Replaces confused **in place** (same slot); with the rule card for **2s** (card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. After confused settles, idea **crossfades in the same bottom-right slot** (no second fly-up); the rule card still flies in with that swap. Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
 
 ### Overlay motion
 
 Shared builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js) (importmap; Posts Preview via `buildOverlayTimeline`) and [`overlay_timeline.ferrum.js`](/app/javascript/guide_promo/overlay_timeline.ferrum.js) (inlined into the Ferrum canvas with UMD GSAP). Params live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
-- Timing: `confused_s`, `card_s`, fly in/out, idea `overlap_s`
+- Timing: `confused_s`, `card_s`, fly in/out (confused `fly_out_s` / idea `fly_in_s` are the in-place crossfade), idea `overlap_s`
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
-- Sticker / card placement (`bottom_cqi`, `right_cqi` / `left_cqi`, `width_pct`, `from_y_pct`, card `rotate_deg`)
+- Shared sticker slot from `confused` placement (`bottom_cqi`, `right_cqi`, `width_pct`); card `from_y_pct` / `rotate_deg`; character `left_cqi`
 - Character on CTA
 
 Edit `ANIMATION` in code; scrub on a post’s Preview tab.

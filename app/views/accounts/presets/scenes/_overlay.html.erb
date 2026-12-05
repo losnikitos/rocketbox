@@ -7,7 +7,6 @@
   anim = preset.try(:animation) || Preset::GuidePromo::ANIMATION
   mode = animate ? "post-overlay-animate" : "post-overlay-static"
   c = anim.fetch("confused")
-  i = anim.fetch("idea")
   card = anim.fetch("card")
 %>
 <style>
@@ -40,6 +39,7 @@
     <% end %>
   </div>
 
+  <%# Confused and idea share one bottom-right slot; GSAP crossfades them in place. %>
   <% if confused %>
     <img src="<%= confused %>" alt=""
          class="sticker-confused pointer-events-none absolute z-10 origin-bottom"
@@ -47,7 +47,7 @@
   <% end %>
   <% if idea %>
     <img src="<%= idea %>" alt=""
-         class="sticker-idea pointer-events-none absolute z-10 origin-bottom"
-         style="bottom: <%= i["bottom_cqi"] %>cqi; right: <%= i["right_cqi"] %>cqi; width: <%= i["width_pct"] %>%;<%= " opacity:0;" if animate %>">
+         class="sticker-idea pointer-events-none absolute z-20 origin-bottom"
+         style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%;<%= " opacity:0;" if animate %>">
   <% end %>
 </div>
