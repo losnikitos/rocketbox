@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Internal Studio routes are /internal/…?vertical=. Inject Vertical.default when tests omit it
-# (media_banks_url, media_bank_path(@media), preset_url("guide-promo"), …).
+# (media_banks_url, media_bank_path(@media), posts_url, …).
 module StudioRoutesTestHelper
   def studio_v = Vertical.default
 
@@ -21,8 +21,6 @@ module StudioRoutesTestHelper
     render_post_url render_post_path
     post_transition_url post_transition_path
     post_render_url post_render_path
-    preset_url preset_path
-    sticker_preset_url sticker_preset_path
   ].freeze
 
   QUERY_ONLY_HELPERS = %i[

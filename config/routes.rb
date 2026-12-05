@@ -173,11 +173,6 @@ Rails.application.routes.draw do
         end
         resources :transitions, only: %i[update destroy], controller: "post_transitions", param: :position
       end
-      resources :presets, only: :show, param: :slug do
-        member do
-          get "stickers/:sticker", action: :sticker, as: :sticker
-        end
-      end
       resources :post_renders, only: :show
     end
   end

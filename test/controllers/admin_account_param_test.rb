@@ -62,7 +62,7 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", media_banks_path(vertical: v)
     assert_select "nav[aria-label='Primary'] a[href=?]", articles_path(vertical: v)
     assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path(vertical: v)
-    assert_select "nav[aria-label='Primary'] a[href=?]", preset_path("guide-promo", vertical: v)
+    assert_select "nav[aria-label='Primary'] a", text: "Guide promo", count: 0
 
     get posts_url(vertical: v, account: customer.id)
     assert_response :success
@@ -76,9 +76,6 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     get studio_guides_url(vertical: v)
-    assert_response :success
-
-    get preset_url("guide-promo", vertical: v)
     assert_response :success
 
     get post_url(post_row, vertical: v, view: "preview")

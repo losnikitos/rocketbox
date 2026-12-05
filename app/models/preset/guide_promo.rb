@@ -3,7 +3,7 @@
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
 # Stickers (ActiveAdmin PostSticker): confused 0.5s → idea+card 2s; character on CTA.
-# Tune motion at /internal/presets/guide-promo?vertical= (localStorage authoring UI → JSON handoff).
+# Motion params are hardcoded below; scrub/preview via Posts continuous Preview.
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
   NAME = "Guide promo"
@@ -11,8 +11,7 @@ class Preset::GuidePromo < Preset
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/barbershops/guides/barbershop"
 
-  # GSAP overlay params (Studio authoring + Ferrum MP4 scrub).
-  # Studio timeline UI exports this shape for agents to hardcode later.
+  # GSAP overlay params (Posts Preview + Ferrum MP4 scrub).
   ANIMATION = {
     "preset" => SLUG,
     "version" => 2,

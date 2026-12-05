@@ -1,6 +1,6 @@
 import gsap from "gsap"
 
-// Shared guide-promo overlay motion (Studio authoring + Ferrum MP4 scrub).
+// Shared guide-promo overlay motion (Posts Preview + Ferrum MP4 scrub).
 // Params match Preset::GuidePromo::ANIMATION.
 
 const EASE = {
