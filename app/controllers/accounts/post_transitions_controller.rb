@@ -35,7 +35,7 @@ module Accounts
       end
 
       def preview_path(scene: params[:scene])
-        post_path(@post, view: "preview", scene:)
+        post_path(@post, view: "scenes", scene:)
       end
   end
 end

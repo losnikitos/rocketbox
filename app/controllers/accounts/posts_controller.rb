@@ -54,7 +54,7 @@ module Accounts
       attrs = post_params
       attrs[:rules] = normalize_rules(attrs[:rules])
       if @post.update(attrs)
-        redirect_to post_path(@post, view: (params[:view] if preview_view?))
+        redirect_to post_path(@post, view: (params[:view] if studio_view?))
       else
         @renders = @post.renders.order(created_at: :desc)
         load_guide_rules if frames_view?
@@ -74,11 +74,11 @@ module Accounts
 
     def render_video
       source = @post.source.to_s.strip
-      return redirect_to(post_path(@post, view: (params[:view] if preview_view?)), alert: "Set a source image before rendering.") if source.blank?
+      return redirect_to(post_path(@post, view: (params[:view] if studio_view?)), alert: "Set a source image before rendering.") if source.blank?
 
       render_row = @post.renders.create!(status: :pending)
       PostRenderJob.perform_later(render_row)
-      redirect_to post_path(@post, view: (params[:view] if preview_view?)), notice: "Rendering…"
+      redirect_to post_path(@post, view: (params[:view] if studio_view?)), notice: "Rendering…"
     end
 
     private
@@ -100,14 +100,26 @@ module Accounts
         action_name == "show" && request.format.md?
       end
 
-      def preview_view?
-        params[:view] == "preview"
+      # Frames (default) | Scenes (filmstrip) | Preview (continuous timeline).
+      def studio_view
+        case params[:view].to_s
+        when "scenes" then :scenes
+        when "preview" then :preview
+        else :frames
+        end
       end
+      helper_method :studio_view
+
+      def studio_view? = studio_view != :frames
+      helper_method :studio_view?
+
+      def scenes_view? = studio_view == :scenes
+      helper_method :scenes_view?
+
+      def preview_view? = studio_view == :preview
       helper_method :preview_view?
 
-      def frames_view?
-        !preview_view?
-      end
+      def frames_view? = studio_view == :frames
       helper_method :frames_view?
 
       def load_guide_rules
