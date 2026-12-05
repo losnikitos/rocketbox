@@ -6,8 +6,11 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 - [`Product`](/app/models/product.rb) — code constants (`audit` / `smm`); public entry `Product::AUDIT_PATH` → `/barbershops/audit`.
 - [`User#product_intent`](/app/models/user.rb) — what the owner is onboarding toward (default `audit`).
-- [`BusinessAudit`](/app/models/business_audit.rb) — one open audit per user (`intake` → `awaiting_admin` → `generating` → `review` → `ready` → `unlocked`); barbershops-only `vertical_slug`. Timestamps: `submitted_at`, `inputs_ready_at`, `generating_started_at`, `approved_at`, `paid_at`. Free-form `wishes` / `notes`. Submit requires user **email + WhatsApp phone** (`ready_to_submit?` / `submit!`). Shared converge helper: `BusinessAudit.sync_intake!` (ensure open audit + submit when gates met).
-- ActiveAdmin: [`business_audits`](/app/admin/business_audits.rb) — queue/filter + deep-link into `/internal/guide_requests/:id?vertical=` (enrich happens there, not in AA forms).
+- [`BusinessAudit`](/app/models/business_audit.rb) — one open audit per user (`intake` → `awaiting_admin` → `generating` → `review` → `ready` → `unlocked`); barbershops-only `vertical_slug`. Timestamps: `submitted_at`, `inputs_ready_at`, `generating_started_at`, `approved_at`, `paid_at`. Free-form `wishes` / `notes`. `generation_error` for admin-visible pipeline failures. Submit requires user **email + WhatsApp phone** (`ready_to_submit?` / `submit!`). Shared converge helper: `BusinessAudit.sync_intake!` (ensure open audit + submit when gates met).
+- [`BusinessAuditRule`](/app/models/business_audit_rule.rb) — selected canon [`GuideRule`](/app/models/guide_rule.rb) (FK); `position`, `hidden` (M6).
+- [`BusinessAuditExample`](/app/models/business_audit_example.rb) — before → `LibraryMedia` ref; after → Active Storage (`after_image`); per-example `after_error` so image failures stay isolated.
+- ActiveAdmin: [`business_audits`](/app/admin/business_audits.rb) — queue/filter + deep-link into `/internal/guide_requests/:id?vertical=` (enrich happens there, not in AA forms); shows `generation_error` and selected rules.
+
 
 ## Customer surface (`/app/audit`)
 
@@ -17,8 +20,18 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 - [`GET /internal/guide_requests?vertical=`](/app/controllers/accounts/guide_requests_controller.rb) — vertical-scoped queue (never `?account=` in the nav sense).
 - Show: image grids by folder (exterior / interior / logo / business-card / …) + editable form (business name, Instagram, Maps, website, wishes, notes). No “fill gaps” / enrich guidance copy.
-- **Mark inputs ready** → `inputs_ready!` sets `inputs_ready_at`, status `generating`, enqueues [`GenerateBusinessAuditJob`](/app/jobs/generate_business_audit_job.rb) (stub until M5).
+- **Mark inputs ready** → `inputs_ready!` sets `inputs_ready_at`, status `generating`, clears `generation_error`, enqueues [`GenerateBusinessAuditJob`](/app/jobs/generate_business_audit_job.rb).
 - New `submit!` emails every admin via [`BusinessAuditMailer`](/app/mailers/business_audit_mailer.rb) with a guide-request deep link.
+
+## Generation (M5)
+
+Pipeline after `inputs_ready!` ([`GenerateBusinessAudit`](/app/services/generate_business_audit.rb)):
+
+1. **One** structured text LLM call ([`SelectBusinessAuditRules`](/app/services/select_business_audit_rules.rb)) — chapters + candidate rules (id/title/short body/derived tags) + compact intake summary → `{ chapter_id → rule_id }` (~1 rule per chapter). No multi-turn / tool loop; invalid picks fall back to the chapter’s first rule.
+2. Create `BusinessAuditRule` rows; **heuristic befores** ([`SelectBusinessAuditBefore`](/app/services/select_business_audit_before.rb)) — folder/tag → rule, then vertical media bank. No second text call in v1.
+3. Enqueue **one** [`GenerateBusinessAuditAfterJob`](/app/jobs/generate_business_audit_after_job.rb) per example ([`GenerateBusinessAuditAfter`](/app/services/generate_business_audit_after.rb) — `RubyLLM.paint` same-scene transform from before + rule prompt). Failures write `after_error` on the example only.
+4. When every chapter has a selected rule with a before attached → status **`review`** (afters may still finish during review). Pipeline failure → stay `generating` + `generation_error` (guide-request page + ActiveAdmin).
+
 
 ## Web intake (M2)
 
@@ -38,4 +51,5 @@ One-off **$20 USD** barbershop audit product (`Product::AUDIT`). SMM (`Product::
 
 Canon [`GuideRule`](/app/models/guide_rule.rb) may carry optional `priority` / `money_cost` / `time_cost` (each 1–3 or blank). Audits read through the linked rule; blank dimensions are omitted from public guide / teaser / unlocked displays ([`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb)). Edit in ActiveAdmin → Guide Rules or MCP `update_guide_rule`.
 
-Not in this doc yet: generation (M5), admin hide/approve (M6), Stripe Purchase unlock / teaser content (M7).
+Not in this doc yet: admin hide/approve (M6), Stripe Purchase unlock / teaser content (M7).
+

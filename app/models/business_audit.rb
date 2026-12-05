@@ -18,6 +18,11 @@ class BusinessAudit < ApplicationRecord
   OPEN_STATUSES = (STATUSES - %w[unlocked]).freeze
 
   belongs_to :user
+  has_many :audit_rules, -> { ordered },
+    class_name: "BusinessAuditRule",
+    dependent: :destroy,
+    inverse_of: :business_audit
+  has_many :audit_examples, through: :audit_rules, source: :examples
 
   enum :status, STATUSES.index_by(&:itself), validate: true
 
@@ -31,6 +36,15 @@ class BusinessAudit < ApplicationRecord
 
   def vertical = Vertical.find(vertical_slug)
 
+  # Canon Studio guide for this vertical (barbershop handbook for barbershops).
+  def guide
+    slug = vertical.guide_slug
+    Guide.for_vertical(vertical_slug).find_by(slug:) ||
+      Guide.for_vertical(vertical_slug).published.order(:id).first ||
+      Guide.for_vertical(vertical_slug).order(:id).first
+  end
+
+
   # Email + WhatsApp phone must both be on the user before leaving intake.
   def ready_to_submit?
     intake? && user&.email.present? && user.whatsapp_phone.present?
@@ -43,17 +57,39 @@ class BusinessAudit < ApplicationRecord
     notify_admins!
   end
 
-  # Admin gate into generation. Enqueues GenerateBusinessAuditJob (stub until M5).
+  # Admin gate into generation. Enqueues GenerateBusinessAuditJob.
   def inputs_ready!
     raise ArgumentError, "Audit is not awaiting admin review" unless awaiting_admin?
 
     update!(
       status: :generating,
       inputs_ready_at: Time.current,
-      generating_started_at: Time.current
+      generating_started_at: Time.current,
+      generation_error: nil
     )
     GenerateBusinessAuditJob.perform_later(id)
   end
+
+  # Rules selected + each has a before — afters may still be filling (M5).
+  def ready_for_review?
+    return false if audit_rules.empty?
+    return false unless guide
+
+    chapter_ids = guide.chapters.joins(:rules).distinct.pluck(:id)
+    return false if chapter_ids.empty?
+
+    selected_chapter_ids = audit_rules.includes(guide_rule: :chapter).map { |r| r.guide_rule.guide_chapter_id }.uniq
+    return false unless (chapter_ids - selected_chapter_ids).empty?
+
+    audit_rules.includes(examples: { before_media: { file_attachment: :blob } }).all?(&:before_ready?)
+  end
+
+  def mark_review!
+    raise ArgumentError, "Audit is not ready for review" unless generating? && ready_for_review?
+
+    update!(status: :review, generation_error: nil)
+  end
+
 
   def self.ensure_for!(user, vertical_slug: "barbershops")
     user.open_business_audit || user.business_audits.create!(vertical_slug:)

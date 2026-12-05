@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_130803) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_121828) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -80,6 +80,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130803) do
     t.index ["vertical_slug", "slug"], name: "index_articles_on_vertical_slug_and_slug", unique: true
   end
 
+  create_table "business_audit_examples", force: :cascade do |t|
+    t.integer "business_audit_rule_id", null: false
+    t.integer "before_media_id"
+    t.integer "position", default: 0, null: false
+    t.boolean "hidden", default: false, null: false
+    t.text "after_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["before_media_id"], name: "index_business_audit_examples_on_before_media_id"
+    t.index ["business_audit_rule_id", "position"], name: "idx_on_business_audit_rule_id_position_d872536530"
+    t.index ["business_audit_rule_id"], name: "index_business_audit_examples_on_business_audit_rule_id"
+  end
+
+  create_table "business_audit_rules", force: :cascade do |t|
+    t.integer "business_audit_id", null: false
+    t.integer "guide_rule_id", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "hidden", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_audit_id", "guide_rule_id"], name: "index_business_audit_rules_on_audit_and_guide_rule", unique: true
+    t.index ["business_audit_id", "position"], name: "index_business_audit_rules_on_business_audit_id_and_position"
+    t.index ["business_audit_id"], name: "index_business_audit_rules_on_business_audit_id"
+    t.index ["guide_rule_id"], name: "index_business_audit_rules_on_guide_rule_id"
+  end
+
   create_table "business_audits", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "vertical_slug", default: "barbershops", null: false
@@ -93,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130803) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "generation_error"
     t.index ["status"], name: "index_business_audits_on_status"
     t.index ["user_id"], name: "index_business_audits_on_user_id"
     t.index ["user_id"], name: "index_business_audits_open_per_user", unique: true, where: "status != 'unlocked'"
@@ -796,6 +823,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130803) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "article_topics_articles", "article_topics", on_delete: :cascade
   add_foreign_key "article_topics_articles", "articles", on_delete: :cascade
+  add_foreign_key "business_audit_examples", "business_audit_rules"
+  add_foreign_key "business_audit_examples", "library_media", column: "before_media_id"
+  add_foreign_key "business_audit_rules", "business_audits"
+  add_foreign_key "business_audit_rules", "guide_rules"
   add_foreign_key "business_audits", "users"
   add_foreign_key "chats", "ruby_llm_models"
   add_foreign_key "chats", "users"

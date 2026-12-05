@@ -16,6 +16,11 @@
           · submitted <%= @audit.submitted_at.strftime("%d %b %Y %H:%M") %>
         <% end %>
       </p>
+      <% if @audit.generation_error.present? %>
+        <p class="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          Generation error: <%= @audit.generation_error %>
+        </p>
+      <% end %>
     </div>
     <% if @audit.awaiting_admin? %>
       <%= button_to "Mark inputs ready", ready_guide_request_path(@audit),
@@ -24,6 +29,7 @@
     <% end %>
   </div>
 </section>
+
 
 <section class="mt-6 rounded-2xl border border-ink-900/10 bg-white p-6">
   <h2 class="font-manrope text-base font-bold text-ink-900">Images</h2>

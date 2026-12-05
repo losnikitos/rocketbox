@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# M5 will pick GuideRules and build before/after examples.
-# M4 only needs the enqueue hook after inputs_ready!.
+# Picks GuideRules, attaches befores, enqueues after-image jobs, moves audit to review.
 class GenerateBusinessAuditJob < ApplicationJob
   queue_as :default
 
@@ -9,6 +8,8 @@ class GenerateBusinessAuditJob < ApplicationJob
     audit = BusinessAudit.find_by(id: business_audit_id)
     return unless audit&.generating?
 
-    Rails.logger.info("[GenerateBusinessAuditJob] stub — audit=#{audit.id} user=#{audit.user_id}")
+    GenerateBusinessAudit.call(audit)
+  rescue GenerateBusinessAudit::Error => e
+    Rails.logger.error("[GenerateBusinessAuditJob] audit=#{business_audit_id} #{e.message}")
   end
 end

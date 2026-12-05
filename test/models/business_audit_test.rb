@@ -81,9 +81,13 @@ class BusinessAuditTest < ActiveSupport::TestCase
     assert_predicate audit.reload, :intake?
   end
 
-  test "inputs_ready! moves to generating and enqueues stub job" do
+  test "inputs_ready! moves to generating and enqueues generate job" do
     user = User.create!(email: "gen@example.com", whatsapp_phone: "447700900994", product_intent: Product::AUDIT)
-    audit = user.business_audits.create!(status: :awaiting_admin, submitted_at: Time.current)
+    audit = user.business_audits.create!(
+      status: :awaiting_admin,
+      submitted_at: Time.current,
+      generation_error: "previous failure"
+    )
 
     assert_enqueued_with(job: GenerateBusinessAuditJob, args: [ audit.id ]) do
       audit.inputs_ready!
@@ -92,7 +96,27 @@ class BusinessAuditTest < ActiveSupport::TestCase
     assert_predicate audit, :generating?
     assert_not_nil audit.inputs_ready_at
     assert_not_nil audit.generating_started_at
+    assert_nil audit.generation_error
   end
+
+  test "ready_for_review? requires a rule and before per chapter" do
+    audit = business_audits(:lazaro_intake)
+    audit.update!(status: :generating)
+    assert_not audit.ready_for_review?
+
+    chapters = guides(:barbershop).chapters.includes(:rules)
+    chapters.each_with_index do |chapter, index|
+      media = users(:lazaro_nixon).library_media.create!(kind: "photo", folder: folders(:exterior))
+      media.file.attach(io: file_fixture("logo.png").open, filename: "c#{index}.jpg", content_type: "image/png")
+      rule = audit.audit_rules.create!(guide_rule: chapter.rules.first, position: index + 1)
+      rule.examples.create!(before_media: media, position: 1)
+    end
+
+    assert_predicate audit, :ready_for_review?
+    audit.mark_review!
+    assert_predicate audit, :review?
+  end
+
 
   test "inputs_ready! raises unless awaiting_admin" do
     user = User.create!(email: "early@example.com", whatsapp_phone: "447700900993", product_intent: Product::AUDIT)
