@@ -54,10 +54,19 @@ class Preset
     data_url ? self.class.attachment_data_url(record.image) : self.class.attachment_preview_url(record.image)
   end
 
-  # Seconds to hold / play a renderable scene in the MP4.
+  # Seconds to hold / play a renderable scene in Preview and the MP4.
   def hold_seconds(scene)
-    scene.overlay? ? overlay_duration : 2.0
+    return overlay_duration if scene.overlay?
+    return cta_hold_seconds if scene.cta?
+
+    still_hold_seconds
   end
+
+  # Still frames (v0, v1, …) on the continuous Preview timeline / MP4.
+  def still_hold_seconds = 1.0
+
+  # CTA stays longer than stills so the end card can be read.
+  def cta_hold_seconds = 2.0
 
   # Confused (0.5s) then card+idea (2s). Subclasses may override.
   def overlay_duration = 2.5

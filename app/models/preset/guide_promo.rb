@@ -19,7 +19,7 @@ class Preset::GuidePromo < Preset
     "easing" => "linear",
     "confused_s" => 0.5,
     "card_s" => 2.0,
-    "still_hold_s" => 2.0,
+    "still_hold_s" => 1.0,
     "confused" => {
       "fly_in_s" => 0.15,
       "fly_out_s" => 0.15,
@@ -49,6 +49,7 @@ class Preset::GuidePromo < Preset
 
   CONFUSED_S = ANIMATION["confused_s"]
   CARD_S = ANIMATION["card_s"]
+  STILL_HOLD_S = ANIMATION["still_hold_s"]
 
   def slug = SLUG
   def name = NAME
@@ -56,6 +57,7 @@ class Preset::GuidePromo < Preset
   def cta_text = CTA_TEXT
   def cta_href = CTA_HREF
   def overlay_duration = CONFUSED_S + CARD_S
+  def still_hold_seconds = STILL_HOLD_S
   def animation = ANIMATION
   def animation_json = JSON.pretty_generate(ANIMATION)
   def guide = Guide.find_by!(slug: guide_slug)

@@ -8,7 +8,8 @@ require "open3"
 class PostRenderJob < ApplicationJob
   queue_as :default
 
-  HOLD = 2.0
+  # Default only; callers pass preset.hold_seconds (stills 1s, CTA 2s).
+  HOLD = 1.0
   FADE = 0.5
   FPS = 30
 

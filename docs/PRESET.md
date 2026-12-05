@@ -56,7 +56,7 @@ The show page defaults to **Preview**. Tabs (in order):
 | Scenes | `?view=scenes` (keeps `?scene=`) | Film strip — every scene at once; select a transition to edit its video |
 | Frames | `?view=frames` (`?scene=v0` / `v1` / …) | One still preview; toggle still versions (source + generated frames) and the rule/prompt that made each |
 
-**Preview segments** = one per filmstrip scene, in order. Durations: stills/CTA `hold_seconds` (2s); overlays `overlay_duration` (confused+card); transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_seconds` (0.5s) for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
+**Preview segments** = one per filmstrip scene, in order. Durations: stills `still_hold_seconds` (1s); CTA `cta_hold_seconds` (2s); overlays `overlay_duration` (confused+card); transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_seconds` (0.5s) for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
 
 Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Uploading or removing a transition video destroys renders only.
 
