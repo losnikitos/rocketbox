@@ -1,0 +1,113 @@
+<%# locals: (post:, preset:) %>
+<%
+  scenes = post.scenes
+  segments = post.preview_segments
+  total = post.preview_duration
+  width, height = 1080, 1920
+  frame_w, frame_h = 360, 640
+  scale = frame_h.to_f / height
+  start_slug = params[:scene].presence || segments.first&.slug
+  anim = preset.try(:animation) || {}
+  kind_tone = {
+    still: "bg-ink-400",
+    overlay: "bg-amber-400",
+    transition: "bg-emerald-400",
+    cta: "bg-rocket"
+  }
+%>
+
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-3 md:m-2 md:p-4"
+     data-controller="post-preview"
+     data-post-preview-animation-value="<%= anim.to_json %>"
+     data-post-preview-start-slug-value="<%= start_slug %>"
+     data-post-preview-total-value="<%= total %>">
+  <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
+    <div class="relative shrink-0 overflow-hidden rounded-xl bg-ink-900 ring-1 ring-ink-900/10"
+         style="width: <%= frame_w %>px; height: <%= frame_h %>px"
+         data-post-preview-target="viewport"
+         aria-label="Continuous preview">
+      <% scenes.zip(segments).each do |scene, segment| %>
+        <div class="absolute inset-0 origin-top-left aria-hidden:invisible"
+             style="width: <%= width %>px; height: <%= height %>px; transform: scale(<%= scale %>)"
+             data-post-preview-target="scene"
+             data-slug="<%= scene.slug %>"
+             data-kind="<%= scene.kind %>"
+             data-start="<%= segment.start %>"
+             data-duration="<%= segment.duration %>"
+             aria-hidden="true">
+          <% if scene.transition? %>
+            <div class="@container-size size-full overflow-hidden bg-ink-900/10">
+              <% if scene.uploaded_video? %>
+                <video class="size-full object-cover" src="<%= url_for(scene.video.video) %>"
+                       muted playsinline preload="auto"
+                       aria-label="<%= scene.label %>"></video>
+              <% else %>
+                <%
+                  from_bg = scene.from && Preset.preview_url(scene.from)
+                  to_bg = scene.to && Preset.preview_url(scene.to)
+                %>
+                <div class="relative size-full" data-post-preview-target="xfade">
+                  <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center"
+                       data-xfade="from"
+                       style="<%= from_bg && "background-image: url(#{from_bg})" %>"></div>
+                  <div class="absolute inset-0 bg-ink-900/10 bg-cover bg-center opacity-0"
+                       data-xfade="to"
+                       style="<%= to_bg && "background-image: url(#{to_bg})" %>"></div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <%= render "accounts/posts/scene", scene:, preset:, animate: scene.overlay? %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex w-full max-w-3xl flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button"
+                class="rb-btn-ghost-on-light gap-1.5 px-3 py-1.5 text-xs"
+                data-action="post-preview#togglePlay"
+                data-post-preview-target="playButton"
+                aria-label="Play">
+          <%= heroicon "play", variant: :mini, options: { class: "size-3.5", "aria-hidden": true } %>
+          <span data-post-preview-target="playLabel">Play</span>
+        </button>
+        <span data-post-preview-target="timeLabel" class="text-xs tabular-nums text-ink-500">0.00s / <%= format("%.2f", total) %>s</span>
+        <span data-post-preview-target="sceneLabel" class="truncate text-xs text-ink-500"></span>
+      </div>
+
+      <div class="relative" aria-label="Timeline"
+           data-action="pointerdown->post-preview#scrubStart">
+        <div class="flex h-8 overflow-hidden rounded-lg bg-ink-900/5 ring-1 ring-ink-900/10"
+             data-post-preview-target="track">
+          <% segments.each do |segment| %>
+            <% width_pct = total.positive? ? (segment.duration / total) * 100 : 0 %>
+            <button type="button"
+                    class="relative h-full min-w-0 border-r border-white/40 last:border-r-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rocket aria-selected:brightness-110"
+                    style="width: <%= width_pct %>%"
+                    title="<%= segment.label %> (<%= format("%.2f", segment.duration) %>s)"
+                    aria-label="<%= segment.label %>"
+                    aria-selected="false"
+                    data-post-preview-target="segment"
+                    data-slug="<%= segment.slug %>"
+                    data-start="<%= segment.start %>"
+                    data-duration="<%= segment.duration %>"
+                    data-action="post-preview#seekSegment">
+              <span class="absolute inset-y-1 inset-x-0.5 rounded-sm <%= kind_tone.fetch(segment.kind, "bg-ink-300") %>"></span>
+            </button>
+          <% end %>
+        </div>
+        <div data-post-preview-target="playhead"
+             class="pointer-events-none absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-ink-900"></div>
+      </div>
+
+      <ul class="flex flex-wrap gap-3 text-xs text-ink-500" aria-label="Segment kinds">
+        <li class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-ink-400"></span> Still</li>
+        <li class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-amber-400"></span> Overlay</li>
+        <li class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-emerald-400"></span> Transition</li>
+        <li class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-rocket"></span> CTA</li>
+      </ul>
+    </div>
+  </div>
+</div>

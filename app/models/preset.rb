@@ -62,6 +62,21 @@ class Preset
   # Confused (0.5s) then card+idea (2s). Subclasses may override.
   def overlay_duration = 2.5
 
+  # Cross-fade length when a transition scene has no uploaded video (matches PostRenderJob::FADE).
+  def transition_fade_seconds = 0.5
+
+  # Continuous Preview timeline: every filmstrip scene is a scrubbable segment.
+  def preview_duration(scene)
+    return hold_seconds(scene) unless scene.transition?
+
+    if scene.uploaded_video?
+      duration = scene.video.video.blob.metadata["duration"].to_f
+      duration.positive? ? duration : 1.0
+    else
+      transition_fade_seconds
+    end
+  end
+
   def animated?(scene) = scene.overlay?
 
   # Hard cut into overlays — fly-in replaces the old cross-fade on the rule card.

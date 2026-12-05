@@ -2,8 +2,10 @@
 
 # Studio promo video config: references a coded Preset, holds source image + rules.
 # Gaps between shots use an uploaded PostTransition video when attached, else xfade.
-# Previewed scene-by-scene in Studio; rendered to MP4 via PostRender.
+# Studio: Frames / Scenes (filmstrip) / Preview (continuous timeline); rendered to MP4 via PostRender.
 class Post < ApplicationRecord
+  PreviewSegment = Data.define(:slug, :label, :kind, :duration, :start)
+
   has_many :renders, class_name: "PostRender", dependent: :destroy, inverse_of: :post
   has_many :frames, -> { order(:position) }, class_name: "PostFrame", dependent: :destroy, inverse_of: :post
   has_many :transitions, -> { order(:position) }, class_name: "PostTransition", dependent: :destroy, inverse_of: :post
@@ -25,6 +27,25 @@ class Post < ApplicationRecord
   def scenes = preset.scenes_for(self)
 
   def find_scene(slug) = preset.find_scene(slug, post: self)
+
+  # Continuous Preview: one timeline segment per scene (still / overlay / transition / cta).
+  def preview_segments
+    t = 0.0
+    scenes.map do |scene|
+      duration = preset.preview_duration(scene)
+      segment = PreviewSegment.new(
+        slug: scene.slug,
+        label: scene.label,
+        kind: scene.kind,
+        duration: duration,
+        start: t
+      )
+      t += duration
+      segment
+    end
+  end
+
+  def preview_duration = preview_segments.sum(&:duration)
 
   def rules_list = Array(rules).map(&:to_i)
 

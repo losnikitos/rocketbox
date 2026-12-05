@@ -9,25 +9,43 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     @post = Post.find_by!(preset_slug: "guide-promo")
   end
 
-  test "index and filmstrip preview render" do
+  test "index and scenes filmstrip render" do
     get posts_url
     assert_response :success
     assert_select "ul.flex.flex-col"
     assert_select "a[href=?]", post_path(@post)
     assert_select "li .flex > span.bg-ink-100"
 
-    get post_url(@post, view: "preview")
+    get post_url(@post, view: "scenes")
     assert_response :success
     assert_select "ol[aria-label=Scenes] > li", 2
-    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Scenes"
     assert_select "nav[aria-label=View] a[href=?]", post_path(@post), text: "Frames"
-    assert_select "form[action=?]", post_path(@post, view: "preview")
-    assert_select "input[type=hidden][name=view][value=preview]"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
+    assert_select "form[action=?]", post_path(@post, view: "scenes")
+    assert_select "input[type=hidden][name=view][value=scenes]"
     assert_select "[data-controller=pick] button[aria-label='Source image']"
     assert_select "[data-controller=pick] input[type=hidden][name='post[source]']"
 
     get canvas_post_url(@post, scene: "v0")
     assert_response :success
+  end
+
+  test "continuous preview timeline renders segments" do
+    media = bank_media!
+    @post.update!(source: media.id.to_s, rules: [ 10 ])
+    attach_frame!(@post, position: 1, rule_number: 10)
+
+    get post_url(@post, view: "preview", scene: "overlay-10")
+    assert_response :success
+    assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
+    assert_select "[data-controller=post-preview]"
+    assert_select "[data-post-preview-target=scene]", 5
+    assert_select "[data-post-preview-target=segment]", 5
+    assert_select "[data-post-preview-target=track]"
+    assert_select "[aria-label='Continuous preview']"
+    assert_select "form[action=?]", post_path(@post, view: "preview")
+    assert_select "input[type=hidden][name=view][value=preview]"
   end
 
   test "frames is the default show view with versions lightbox group" do
@@ -41,7 +59,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     get post_url(@post)
     assert_response :success
     assert_select "ol[aria-label=Scenes]", count: 0
+    assert_select "[data-controller=post-preview]", count: 0
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Frames"
+    assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "scenes"), text: "Scenes"
     assert_select "nav[aria-label=View] a[href=?]", post_path(@post, view: "preview"), text: "Preview"
     assert_select "ol[aria-label=Versions][data-controller=gallery-lightbox] > li", 3
     assert_select "[data-gallery-lightbox-target=panel]", 3
@@ -87,22 +107,22 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     @post.update!(source: media.id.to_s, rules: [ 10 ])
     attach_frame!(@post, position: 1, rule_number: 10)
 
-    get post_url(@post, view: "preview", scene: "transition-0")
+    get post_url(@post, view: "scenes", scene: "transition-0")
     assert_response :success
     assert_select "h2", text: "Transition video"
     assert_select "form[action=?]", post_transition_path(@post, 0)
 
     video = fixture_file_upload("rendered.mp4", "video/mp4")
     patch post_transition_url(@post, 0), params: { video:, scene: "transition-0" }
-    assert_redirected_to post_path(@post, view: "preview", scene: "transition-0")
+    assert_redirected_to post_path(@post, view: "scenes", scene: "transition-0")
     transition = @post.transition_at(0)
     assert transition.video?
 
-    get post_url(@post, view: "preview", scene: "transition-0")
+    get post_url(@post, view: "scenes", scene: "transition-0")
     assert_select "video[src]"
 
     delete post_transition_url(@post, 0), params: { scene: "transition-0" }
-    assert_redirected_to post_path(@post, view: "preview", scene: "transition-0")
+    assert_redirected_to post_path(@post, view: "scenes", scene: "transition-0")
     assert_nil @post.reload.transition_at(0)
   end
 

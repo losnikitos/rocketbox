@@ -74,6 +74,20 @@ class PresetTest < ActiveSupport::TestCase
     assert_not preset.animated?(preset.scenes_for(post).find(&:cta?))
   end
 
+  test "preview segments map one-to-one with scenes and use hold or fade durations" do
+    media = bank_media!
+    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])
+    attach_frame!(post, position: 1, rule_number: 10)
+    segments = post.preview_segments
+
+    assert_equal %w[v0 overlay-10 transition-0 v1 cta], segments.map(&:slug)
+    assert_equal [ 2.0, 2.5, 0.5, 2.0, 2.0 ], segments.map(&:duration)
+    assert_in_delta 9.0, post.preview_duration, 0.001
+    assert_equal 0.0, segments.first.start
+    assert_in_delta 2.0, segments[1].start, 0.001
+    assert_equal 0.5, post.preset.transition_fade_seconds
+  end
+
   test "guide promo animation defaults expose handoff JSON shape" do
     preset = Preset.find("guide-promo")
     anim = preset.animation

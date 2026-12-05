@@ -1,13 +1,17 @@
 <%# locals: (post:, preset:, renders:) %>
-<% form_url = if post.persisted?
-     post_path(post, view: (params[:view] if params[:view] == "preview"))
-   else
-     posts_path
-   end %>
+<%
+  studio_view_param = params[:view].to_s.presence_in(%w[scenes preview])
+  form_url = if post.persisted?
+    post_path(post, view: studio_view_param)
+  else
+    posts_path
+  end
+%>
 <%= form_with model: post, url: form_url, class: "rb-surface-raised space-y-4 p-4" do |f| %>
-  <% if params[:view] == "preview" %>
-    <%= hidden_field_tag :view, "preview" %>
+  <% if studio_view_param %>
+    <%= hidden_field_tag :view, studio_view_param %>
   <% end %>
+
   <div class="flex items-center justify-between gap-2">
     <h2 class="text-sm font-semibold text-ink-900"><%= post.persisted? ? "Settings" : "New post" %></h2>
     <% if post.persisted? %>
@@ -80,10 +84,10 @@
     <% elsif done_render %>
       <%= link_to "Download", post_render_path(done_render),
             class: "rb-btn-primary w-full justify-center px-3.5 py-2 text-sm" %>
-      <%= button_to "Render video", render_post_path(post),
+      <%= button_to "Render video", render_post_path(post, view: studio_view_param),
             method: :post, class: "rb-btn-ghost-on-light w-full justify-center px-3.5 py-2 text-sm cursor-pointer" %>
     <% else %>
-      <%= button_to "Render video", render_post_path(post),
+      <%= button_to "Render video", render_post_path(post, view: studio_view_param),
             method: :post, class: "rb-btn-primary w-full justify-center px-3.5 py-2 text-sm cursor-pointer" %>
     <% end %>
 
