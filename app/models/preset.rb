@@ -6,7 +6,9 @@
 class Preset
   SIZE = [ 1080, 1920 ].freeze
 
-  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href, :video) do
+  # `confused`: a still that plays the confused sticker (it is followed by an overlay).
+  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href, :video, :confused) do
+    def initialize(confused: false, **) = super
     def still? = kind == :still
     def overlay? = kind == :overlay
     def transition? = kind == :transition
@@ -68,8 +70,8 @@ class Preset
   # CTA stays longer than stills so the end card can be read.
   def cta_hold_seconds = 2.0
 
-  # Confused (0.5s) then card+idea (2s). Subclasses may override.
-  def overlay_duration = 2.5
+  # Idea + card. Confused plays on the still before it. Subclasses may override.
+  def overlay_duration = 2.0
 
   # Cross-fade length when a transition scene has no uploaded video (matches PostRenderJob::FADE).
   def transition_fade_seconds = 0.5
@@ -86,7 +88,7 @@ class Preset
     end
   end
 
-  def animated?(scene) = scene.overlay?
+  def animated?(scene) = scene.overlay? || scene.confused
 
   # Hard cut into overlays — fly-in replaces the old cross-fade on the rule card.
   def hard_cut_before?(scene) = scene.overlay?

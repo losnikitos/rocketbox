@@ -62,16 +62,18 @@ class PresetTest < ActiveSupport::TestCase
     assert_match %r{/rails/active_storage/}, Preset.preview_url(frame)
   end
 
-  test "guide promo overlay timing hard-cuts and lasts confused+card" do
+  test "guide promo overlay timing hard-cuts and lasts the card; confused plays on the still before it" do
     preset = Preset.find("guide-promo")
     post = Post.new(preset_slug: preset.slug, source: "", rules: [ 10 ])
     overlay = preset.scenes_for(post).find(&:overlay?)
 
-    assert_equal 2.5, preset.overlay_duration
-    assert_equal 2.5, preset.hold_seconds(overlay)
+    assert_equal 2.0, preset.overlay_duration
+    assert_equal 2.0, preset.hold_seconds(overlay)
     assert preset.animated?(overlay)
     assert preset.hard_cut_before?(overlay)
     assert_not preset.animated?(preset.scenes_for(post).find(&:cta?))
+    assert preset.animated?(preset.scenes_for(post).find(&:still?)), "still before an overlay plays confused"
+    assert_not preset.scenes_for(Post.new(preset_slug: preset.slug, source: "", rules: [])).first.confused
   end
 
   test "preview segments map one-to-one with scenes and use hold or fade durations" do
@@ -81,8 +83,8 @@ class PresetTest < ActiveSupport::TestCase
     segments = post.preview_segments
 
     assert_equal %w[v0 overlay-10 transition-0 v1 cta], segments.map(&:slug)
-    assert_equal [ 1.0, 2.5, 0.5, 1.0, 2.0 ], segments.map(&:duration)
-    assert_in_delta 7.0, post.preview_duration, 0.001
+    assert_equal [ 1.0, 2.0, 0.5, 1.0, 2.0 ], segments.map(&:duration)
+    assert_in_delta 6.5, post.preview_duration, 0.001
     assert_equal 0.0, segments.first.start
     assert_in_delta 1.0, segments[1].start, 0.001
     assert_equal 0.5, post.preset.transition_fade_seconds
@@ -92,7 +94,7 @@ class PresetTest < ActiveSupport::TestCase
     assert_equal anim["still_hold_s"], post.preset.still_hold_seconds
     assert_equal anim["cta_hold_s"], post.preset.cta_hold_seconds
     assert_equal anim["transition_fade_s"], post.preset.transition_fade_seconds
-    assert_equal anim["confused_s"] + anim["card_s"], post.preset.overlay_duration
+    assert_equal anim["card_s"], post.preset.overlay_duration
   end
 
   test "guide promo animation defaults expose handoff JSON shape" do
@@ -100,7 +102,7 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 6, anim["version"]
+    assert_equal 7, anim["version"]
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]

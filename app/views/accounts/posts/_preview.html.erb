@@ -58,7 +58,7 @@
               <% end %>
             </div>
           <% else %>
-            <%= render "accounts/posts/scene", scene:, preset:, animate: scene.overlay? %>
+            <%= render "accounts/posts/scene", scene:, preset:, animate: preset.animated?(scene) %>
           <% end %>
         </div>
       <% end %>

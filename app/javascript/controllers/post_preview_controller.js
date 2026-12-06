@@ -40,7 +40,6 @@ export default class extends Controller {
 
   buildOverlayTimelines() {
     this.sceneTargets.forEach((el) => {
-      if (el.dataset.kind !== "overlay") return
       const root = el.querySelector("[data-guide-promo-root]")
       if (!root) return
       const tl = buildOverlayTimeline(root, this.animationValue)
@@ -157,9 +156,9 @@ export default class extends Controller {
     const duration = Number(el.dataset.duration || 0)
     const kind = el.dataset.kind
 
-    if (kind === "overlay") {
-      const tl = this.timelines.get(el.dataset.slug)
-      if (!tl) return
+    // Overlays and stills that play the confused sticker have a GSAP timeline.
+    const tl = this.timelines.get(el.dataset.slug)
+    if (tl) {
       // Seek while paused — never kill; works forward and backward.
       tl.pause()
       tl.seek(local, false)

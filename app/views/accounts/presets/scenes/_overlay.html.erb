@@ -42,11 +42,11 @@
     <% end %>
   </div>
 
-  <%# Confused and idea share one bottom-right slot; GSAP crossfades them in place. %>
+  <%# Confused (already settled from the still before) and idea share one bottom-right slot; GSAP crossfades them in place. %>
   <% if confused %>
     <img src="<%= confused %>" alt=""
          class="sticker-confused pointer-events-none absolute z-10 origin-bottom"
-         style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%;<%= " opacity:0;" if animate %>">
+         style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%;">
   <% end %>
   <% if idea %>
     <img src="<%= idea %>" alt=""

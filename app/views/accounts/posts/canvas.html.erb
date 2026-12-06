@@ -5,7 +5,7 @@
   data_url = local_assigns.fetch(:data_url, false)
   animate = local_assigns.fetch(:animate, false)
   preset = @preset || @post.preset
-  gsap_overlay = animate && @scene&.overlay? && preset.respond_to?(:animation)
+  gsap_overlay = animate && preset.respond_to?(:animation) && preset.animated?(@scene)
 %>
 <!DOCTYPE html>
 <html>

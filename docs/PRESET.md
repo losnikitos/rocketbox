@@ -56,7 +56,7 @@ The show page defaults to **Preview**. Tabs (in order):
 | Scenes | `?view=scenes` (keeps `?scene=`) | Film strip — every scene at once; select a transition to edit its video |
 | Frames | `?view=frames` (`?scene=v0` / `v1` / …) | One still preview; toggle still versions (source + generated frames) and the rule/prompt that made each |
 
-**Preview segments** = one per filmstrip scene, in order. Durations all come from [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb): stills `still_hold_s`; CTA `cta_hold_s`; overlays `confused_s + card_s`; transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_s` for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
+**Preview segments** = one per filmstrip scene, in order. Durations all come from [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb): stills `still_hold_s`; CTA `cta_hold_s`; overlays `card_s`; transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_s` for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
 
 Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Uploading or removing a transition video destroys renders only.
 
@@ -82,18 +82,18 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 
 | Slug | When |
 |------|------|
-| `confused` | First **0.5s** of each rule overlay (flies in from bottom) |
-| `idea` | Replaces confused **in place** (same slot); with the rule card for **2s** (card tilted ~5°) |
+| `confused` | Last **0.5s** (`confused_s`) of the **still** before each rule overlay (flies in from bottom); the overlay opens with it settled |
+| `idea` | Replaces confused **in place** (same slot) at the overlay start; with the rule card and star burst Lottie for **2s** (`card_s`, card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. After confused settles, idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Confused lands during the preceding still, so at the cut idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
 
 ### Overlay motion
 
 One builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js). Posts Preview imports it; Ferrum canvas inlines the same file via [`Preset::GuidePromo.ferrum_overlay_js`](/app/models/preset/guide_promo.rb) (strips ESM import/export, wraps as `window.GuidePromoOverlay` with UMD GSAP). Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
 - Scene holds: `confused_s`, `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
-- Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade), idea `overlap_s`
+- Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade)
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
 - Shared sticker slot from `confused` placement (`bottom_cqi`, `right_cqi`, `width_pct`); card `rotate_deg` only (no `from_y_pct`); character `left_cqi`
 - Character on CTA

@@ -19,7 +19,7 @@ export function mapEase(name) {
 }
 
 export function overlayDuration(params) {
-  return Number(params.confused_s) + Number(params.card_s)
+  return Number(params.card_s)
 }
 
 export function applyStickerLayout(root, params, gsapLib = gsap) {
@@ -69,9 +69,10 @@ function mountStarBurst(root, lottieLib) {
   return anim
 }
 
-// Build a paused GSAP timeline for overlay fly-in/out. Returns null if no sticker nodes.
-// Confused flies in, then crossfades in-place to idea (same slot); rule card fades in place with the swap.
-// Star burst Lottie scrubs with the idea appear.
+// Build a paused GSAP timeline. Returns null if no sticker nodes.
+// Still before an overlay (confused only): confused flies in over its last `confused_s`.
+// Overlay: confused (already settled) crossfades in place to idea + rule card at t=0; star burst Lottie
+// scrubs with the idea appear.
 export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = lottie) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
@@ -82,15 +83,24 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = l
   applyStickerLayout(root, params, gsapLib)
 
   const ease = mapEase(params.easing)
-  const confusedS = Number(params.confused_s)
-  const total = overlayDuration(params)
-  const swapStart = Math.max(0, confusedS - Number(params.idea?.overlap_s || 0))
+  const swapStart = 0
   const tl = gsapLib.timeline({ paused: true, defaults: { ease } })
+
+  if (confused && !idea && !card) {
+    const c = params.confused
+    const total = Number(params.still_hold_s)
+    gsapLib.set(confused, { yPercent: c.from_y_pct, opacity: 0, transformOrigin: "bottom center" })
+    tl.to(confused, { yPercent: 0, opacity: 1, duration: Number(c.fly_in_s) },
+      Math.max(0, total - Number(params.confused_s)))
+    if (tl.duration() < total) tl.set({}, {}, total)
+    return tl
+  }
+
+  const total = overlayDuration(params)
 
   if (confused) {
     const c = params.confused
-    gsapLib.set(confused, { yPercent: c.from_y_pct, opacity: 0, transformOrigin: "bottom center" })
-    tl.to(confused, { yPercent: 0, opacity: 1, duration: Number(c.fly_in_s) }, 0)
+    gsapLib.set(confused, { yPercent: 0, opacity: 1, transformOrigin: "bottom center" })
     // Fade out in place — no fly-down; idea takes the same slot.
     tl.to(confused, { opacity: 0, duration: Number(c.fly_out_s) }, swapStart)
   }
