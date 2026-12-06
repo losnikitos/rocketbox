@@ -6,6 +6,7 @@ module Accounts
 
     # Post Markdown is public for coding agents (see docs/POST_FRAMES.md).
     skip_before_action :authenticate, :authenticate_admin!, if: :markdown?
+    skip_before_action :authenticate, :authenticate_admin!, only: :canvas
     before_action :set_post, only: %i[show edit update destroy canvas render_video]
     before_action :set_scene, only: %i[canvas]
 
@@ -69,7 +70,7 @@ module Accounts
     end
 
     def canvas
-      render layout: false, locals: { data_url: false }
+      render layout: false, locals: { animate: @preset.animated?(@scene) && params[:animate] != "false" }
     end
 
     def render_video

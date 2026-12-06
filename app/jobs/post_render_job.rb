@@ -41,9 +41,9 @@ class PostRenderJob < ApplicationJob
           animate_scene!(post, preset, scene, clip, dir:, index: i)
           pngs << nil
         else
-          html = canvas_html(post, preset, scene, animate: false)
+          url = canvas_url(post, scene, animate: false)
           png = File.join(dir, format("scene-%02d.png", i))
-          File.binwrite(png, Preset.screenshot(html, size: preset.size))
+          File.binwrite(png, Preset.screenshot(url, size: preset.size))
           still_to_mp4!(png, clip, size: preset.size, duration: preset.hold_seconds(scene))
           pngs << png
         end
@@ -54,19 +54,20 @@ class PostRenderJob < ApplicationJob
       stitch!(clips, pngs, scenes, preset, File.join(dir, "out.mp4"), size: preset.size, dir:, gap_videos:)
     end
 
-    def canvas_html(post, preset, scene, animate:)
-      ApplicationController.render(
-        template: "accounts/posts/canvas",
-        layout: false,
-        assigns: { post: post, preset: preset, scene: scene },
-        locals: { data_url: true, animate: }
+    def canvas_url(post, scene, animate:)
+      base_url = ENV.fetch("RENDER_BASE_URL") do
+        Rails.env.production? ? "https://rocketbox.plus" : "http://localhost:#{ENV.fetch("PORT", 3003)}"
+      end
+      path = Rails.application.routes.url_helpers.canvas_post_path(
+        post, vertical: post.vertical_slug, scene: scene.slug, animate:
       )
+      "#{base_url.delete_suffix("/")}#{path}"
     end
 
     def animate_scene!(post, preset, scene, out, dir:, index:)
       duration = preset.hold_seconds(scene)
-      html = canvas_html(post, preset, scene, animate: true)
-      frames = Preset.screenshot_timeline(html, size: preset.size, duration:, fps: FPS)
+      url = canvas_url(post, scene, animate: true)
+      frames = Preset.screenshot_timeline(url, size: preset.size, duration:, fps: FPS)
       list = File.join(dir, format("anim-%02d.txt", index))
       paths = frames.each_with_index.map do |png, n|
         path = File.join(dir, format("anim-%02d-%04d.png", index, n))

@@ -8,6 +8,7 @@
   frame_style = bg && !scene.transition? ? "background-image: url(#{bg})" : nil
 %>
 <%= tag.div class: "@container-size size-full overflow-hidden bg-ink-900/10 bg-cover bg-center bg-no-repeat",
-      style: frame_style do %>
+      style: frame_style,
+      data: (animate ? { controller: "guide-promo", guide_promo_animation_value: preset.animation.to_json } : {}) do %>
   <%= render preset.template_for(scene), scene:, from_bg:, to_bg:, bg:, preset:, data_url:, animate: %>
 <% end %>

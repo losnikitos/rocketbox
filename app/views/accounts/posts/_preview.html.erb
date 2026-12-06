@@ -7,7 +7,6 @@
   frame_w, frame_h = 360, 640
   scale = frame_h.to_f / height
   start_slug = params[:scene].presence || segments.first&.slug
-  anim = preset.try(:animation) || {}
   kind_tone = {
     still: "bg-ink-400",
     overlay: "bg-amber-400",
@@ -18,12 +17,10 @@
 
 <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-3 md:m-2 md:p-4"
      data-controller="post-preview"
-     data-post-preview-animation-value="<%= anim.to_json %>"
+     id="post-preview-<%= post.id %>"
+     data-post-preview-guide-promo-outlet="#post-preview-<%= post.id %> [data-controller~=guide-promo]"
      data-post-preview-start-slug-value="<%= start_slug %>"
      data-post-preview-total-value="<%= total %>">
-  <% if scenes.any?(&:overlay?) %>
-    <script type="application/json" data-post-preview-target="starBurst"><%= raw json_escape(Preset::GuidePromo.star_burst_json) %></script>
-  <% end %>
   <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
     <div class="relative shrink-0 overflow-hidden rounded-xl bg-ink-900 ring-1 ring-ink-900/10"
          style="width: <%= frame_w %>px; height: <%= frame_h %>px"

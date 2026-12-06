@@ -1,10 +1,10 @@
 <%# locals: (scene:, from_bg:, to_bg:, bg: nil, preset: nil, data_url: false, animate: false) %>
-<%# Still: background is on the frame. One before an overlay plays the confused sticker via GSAP, same root hook as overlays. %>
+<%# Still: background is on the frame. One before an overlay plays the confused sticker via GSAP, same controller as overlays. %>
 <% if animate && scene.confused && (confused = preset&.sticker_src("confused", data_url:)) %>
   <% c = (preset.try(:animation) || Preset::GuidePromo::ANIMATION).fetch("confused") %>
-  <div class="relative size-full" data-guide-promo-root>
+  <div class="relative size-full">
     <img src="<%= confused %>" alt=""
-         class="sticker-confused pointer-events-none absolute z-10 origin-bottom"
+         data-guide-promo-target="confused" class="sticker-confused pointer-events-none absolute z-10 origin-bottom"
          style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%; opacity:0;">
   </div>
 <% end %>

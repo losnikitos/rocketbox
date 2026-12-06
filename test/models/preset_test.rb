@@ -120,46 +120,33 @@ class PresetTest < ActiveSupport::TestCase
     assert_includes preset.animation_json, '"preset": "guide-promo"'
   end
 
-  test "ferrum overlay js wraps the same ESM timeline without import or export" do
-    js = Preset::GuidePromo.ferrum_overlay_js
-
-    assert_includes js, "window.GuidePromoOverlay"
-    assert_includes js, "function buildOverlayTimeline"
-    assert_includes js, "gsapLib.timeline"
-    assert_includes js, "window.lottie"
-    assert_not_includes js, "import gsap"
-    assert_not_includes js, "import lottie"
-    refute_match(/^export /m, js)
-    assert_not File.exist?(Rails.root.join("app/javascript/guide_promo/overlay_timeline.ferrum.js"))
-  end
-
-  test "animated overlay canvas inlines GSAP and expose seek hook" do
-    media = bank_media!
-    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])
+  test "animated canvas loads normal assets and the shared Stimulus scene" do
+    post = Post.create!(preset_slug: "guide-promo", source: bank_media!.id.to_s, rules: [ 10 ])
     preset = post.preset
-    overlay = preset.scenes_for(post).find(&:overlay?)
-
+    sticker = PostSticker.new(preset_slug: preset.slug, slug: "idea", name: "Idea", position: 0)
+    sticker.image.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "idea.png", content_type: "image/png")
+    sticker.save!
     html = ApplicationController.render(
-      template: "accounts/posts/canvas",
-      layout: false,
-      assigns: { post:, preset:, scene: overlay },
-      locals: { data_url: true, animate: true }
+      template: "accounts/posts/canvas", layout: false,
+      assigns: { post:, preset:, scene: preset.scenes_for(post).find(&:overlay?) },
+      locals: { animate: true }
     )
-
-    assert_includes html, "data-guide-promo-root"
-    assert_includes html, "sticker-burst"
-    scripts = Nokogiri::HTML(html).css('script#star-burst-data[type="application/json"]')
-    assert_equal 1, scripts.size
-    assert_equal JSON.parse(Preset::GuidePromo.star_burst_json), JSON.parse(scripts.first.text)
-    assert_not_includes html, "__guidePromoStarBurst"
-    assert_includes html, "window.lottie"
-    assert_includes html, "window.__guidePromoTimeline"
-    assert_includes html, "GuidePromoOverlay.build"
-    assert_includes html, "function buildOverlayTimeline"
-    assert_includes html, "gsapLib.timeline"
-    assert_match(/GreenSock|gsap\.registerPlugin|window\.gsap/, html)
-    assert_not_includes html, "post-overlay-fly"
-    assert_not_includes html, "import gsap"
+    doc = Nokogiri::HTML(html)
+    assert_equal 1, doc.css('link[rel="stylesheet"][href*="tailwind"]').size
+    imports = JSON.parse(doc.at_css('script[type="importmap"]').text).fetch("imports")
+    assert imports.key?("controllers/guide_promo_controller")
+    assert imports.key?("@hotwired/stimulus")
+    assert imports.key?("gsap")
+    assert imports.key?("lottie-web")
+    root = doc.at_css('[data-controller="guide-promo"]')
+    assert_equal preset.animation, JSON.parse(root["data-guide-promo-animation-value"])
+    assert root.at_css('[data-guide-promo-target="card"]')
+    assert root.at_css('[data-guide-promo-target="idea"]')
+    assert root.at_css('[data-guide-promo-target="burst"]')
+    assert_equal JSON.parse(Preset::GuidePromo.star_burst_json), JSON.parse(root.at_css('[data-guide-promo-target="starBurst"]').text)
+    assert_includes html, "window.sceneAnimationReady"
+    assert_not_includes html, "GuidePromoOverlay"
+    assert_not_includes html, "data:image"
   end
 
   private

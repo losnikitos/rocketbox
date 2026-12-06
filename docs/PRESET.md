@@ -86,11 +86,11 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 | `idea` | Replaces confused **in place** (same slot) at the overlay start; with the rule card and star burst Lottie for **2s** (`card_s`, card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Confused lands during the preceding still, so at the cut idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Confused lands during the preceding still, so at the cut idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.sceneAnimation.seek`).
 
 ### Overlay motion
 
-One builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js). Posts Preview imports it; Ferrum canvas inlines the same file via [`Preset::GuidePromo.ferrum_overlay_js`](/app/models/preset/guide_promo.rb) (strips ESM import/export, wraps as `window.GuidePromoOverlay` with UMD GSAP). Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+One Stimulus controller: [`guide_promo_controller.js`](/app/javascript/controllers/guide_promo_controller.js), with explicit targets for the stickers, card and burst. Studio Preview and the public `/internal/posts/:id/canvas?vertical=…&scene=…` page load the same scene partials and normal import-map assets. Ferrum visits that URL, waits for `window.sceneAnimationReady` (including Lottie initialization), then drives `window.sceneAnimation.seek(seconds)`. Rendering needs a running Rails server; `RENDER_BASE_URL` overrides the default (`http://localhost:$PORT`, port 3003 by default, or `https://rocketbox.plus` in production). `animate=false` requests a static scene. Canvas is public; post editing and rendering actions stay admin-only. Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
 - Scene holds: `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
 - Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade)
@@ -105,7 +105,7 @@ Edit `ANIMATION` in code; scrub on a post’s Preview tab.
 | Stage | Status | How |
 |-------|--------|-----|
 | Still + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
-| Overlay sticker motion | Live | Same GSAP timeline as Preview (Ferrum via `ferrum_overlay_js`); [`Layer.screenshot_timeline`](/app/models/layer.rb) seeks `window.__guidePromoTimeline` |
+| Overlay sticker motion | Live | Same Stimulus animation as Preview; [`Layer.screenshot_timeline`](/app/models/layer.rb) visits the Rails canvas URL and seeks `window.sceneAnimation` |
 | Transitions in Scenes | Live | 50/50 still stand-in, or the uploaded video when set |
 | Continuous Preview | Live | Timeline segments + scrub/play ([`post_preview_controller.js`](/app/javascript/controllers/post_preview_controller.js)) |
 | MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — animated overlays; hold stills/CTA; hard-cut into overlays; between other shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |

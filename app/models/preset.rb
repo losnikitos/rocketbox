@@ -37,7 +37,7 @@ class Preset
 
   def template_for(scene) = "accounts/presets/scenes/#{scene.kind}"
 
-  # Data URL for Ferrum; preview URL (blob) for the iframe / film strip.
+  # Embedded image for standalone exports; blob URL for Studio and the render canvas.
   def background_for(scene, data_url: false)
     ref = scene.image || scene.from
     return unless ref
@@ -123,10 +123,10 @@ class Preset
     [ attachment.download, attachment.content_type.presence || "image/jpeg" ]
   end
 
-  def self.screenshot(html, size:) = Layer.screenshot(html, size:)
+  def self.screenshot(url, size:) = Layer.screenshot_url(url, size:)
 
-  def self.screenshot_timeline(html, size:, duration:, fps:) =
-    Layer.screenshot_timeline(html, size:, duration:, fps:)
+  def self.screenshot_timeline(url, size:, duration:, fps:) =
+    Layer.screenshot_timeline(url, size:, duration:, fps:)
 
   def scenes_for(post) = raise NotImplementedError, "#{self.class}#scenes_for"
   def default_post_attrs = raise NotImplementedError, "#{self.class}#default_post_attrs"

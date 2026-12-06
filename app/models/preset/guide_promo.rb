@@ -11,14 +11,12 @@ class Preset::GuidePromo < Preset
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/barbershops/guides/barbershop"
-  OVERLAY_TIMELINE_JS = Rails.root.join("app/javascript/guide_promo/overlay_timeline.js")
 
   # Sole param blob for GSAP overlay motion + Preview/MP4 scene holds.
   # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
   # Star burst Lottie plays when idea appears (scrubbed with the timeline).
   # Star burst (Lottie Simple License): https://lottiefiles.com/free-animation/star-burst-JZXlg4ZDqH
   STAR_BURST_JSON = Rails.root.join("app/assets/animations/star_burst.json")
-  LOTTIE_UMD_JS = Rails.root.join("vendor/javascript/lottie_light.umd.min.js")
 
   ANIMATION = {
     "preset" => SLUG,
@@ -72,26 +70,6 @@ class Preset::GuidePromo < Preset
   def animation = ANIMATION
   def animation_json = JSON.pretty_generate(ANIMATION)
   def guide = Guide.find_by!(slug: guide_slug)
-
-  # Inline the ESM overlay_timeline.js for Ferrum (no asset server): strip import/export,
-  # wrap as window.GuidePromoOverlay with UMD gsap + lottie already on the page.
-  def self.ferrum_overlay_js
-    body = OVERLAY_TIMELINE_JS.read
-      .gsub(/^import .+\n/, "")
-      .gsub(/^export /, "")
-    <<~JS
-      window.GuidePromoOverlay = (function (gsap, lottie) {
-      #{body}
-        return {
-          build: function (root, params, starBurst) { return buildOverlayTimeline(root, params, starBurst, gsap, lottie); },
-          overlayDuration: overlayDuration,
-          mapEase: mapEase,
-          applyStickerLayout: function (root, params) { return applyStickerLayout(root, params, gsap); },
-          settleOverlayStatic: function (root, params) { return settleOverlayStatic(root, params, gsap); }
-        };
-      })(window.gsap, window.lottie);
-    JS
-  end
 
   def self.star_burst_json
     STAR_BURST_JSON.read
