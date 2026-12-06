@@ -80,6 +80,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
   end
 
   test "chapter show lists numbered rules, important callouts, and before/after examples" do
+    guide = guides(:barbershop)
     chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)
     rule.update!(prompt: "Clear the facade glass.", priority: 3, money_cost: 1, time_cost: 2)
@@ -98,9 +99,14 @@ class GuidesTest < ActionDispatch::IntegrationTest
       after_image: { io: file_fixture("logo.png").open, filename: "clean.png", content_type: "image/png" }
     )
 
-    get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
+    get vertical_guide_chapter_path("barbershops", guide, chapter)
 
     assert_response :success
+    assert_select "nav[aria-label='Breadcrumb'] a[href='#{vertical_path("barbershops")}']", text: "Guides"
+    assert_select "nav[aria-label='Breadcrumb'] a[href='#{vertical_guide_path("barbershops", guide)}']", text: "Barbershop"
+    assert_select "nav[aria-label='Breadcrumb'] span[aria-current='page']", text: "Interior and exterior"
+    assert_select "nav[aria-label='Breadcrumb']", text: /\bChapter\b/, count: 0
+    assert_select "span", text: "Free", count: 0
     assert_select "h1", text: "Interior and exterior"
     assert_select "nav[aria-label='Contents'] details:not([open]) > summary.rb-btn-ghost", text: /Contents/
     assert_match(/\bgroup\/toc lg:hidden\b/, response.body)
