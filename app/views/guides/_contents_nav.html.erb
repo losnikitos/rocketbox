@@ -1,7 +1,9 @@
 <%# locals: (guide:, chapter:)
-    Public chapter sidebar — chapter/rule TOC. Studio omits this. %>
-<nav class="lg:sticky lg:top-8 lg:self-start" aria-label="Contents">
-  <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Contents</p>
+    Public chapter sidebar — chapter/rule TOC. Studio omits this.
+    Mobile: starts collapsed in details. Desktop: always expanded (separate markup for a11y). %>
+<%
+  contents_list = capture do
+%>
   <ol class="mt-3 space-y-3">
     <% guide.chapters.each_with_index do |ch, index| %>
       <% current = ch.id == chapter.id %>
@@ -35,4 +37,19 @@
       </li>
     <% end %>
   </ol>
+<%
+  end
+%>
+<nav class="lg:sticky lg:top-8 lg:self-start" aria-label="Contents">
+  <details class="group/toc lg:hidden">
+    <summary class="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+      <span class="text-xs font-semibold uppercase tracking-wide text-ink-500">Contents</span>
+      <%= heroicon "chevron-right", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-open/toc:rotate-90", "aria-hidden": true } %>
+    </summary>
+    <%= contents_list %>
+  </details>
+  <div class="hidden lg:block">
+    <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Contents</p>
+    <%= contents_list %>
+  </div>
 </nav>
