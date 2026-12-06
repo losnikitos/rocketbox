@@ -43,6 +43,19 @@ class PostRenderJobTest < ActiveJob::TestCase
     assert render.file.attached?
   end
 
+  test "canvas URLs carry the scene, vertical and animation mode" do
+    post = Post.create!(preset_slug: "guide-promo", source: "", rules: [ 10 ])
+    scene = post.scenes.find(&:overlay?)
+    previous = ENV["RENDER_BASE_URL"]
+    ENV["RENDER_BASE_URL"] = "https://render.example.com/"
+    url = URI(PostRenderJob.new.send(:canvas_url, post, scene, animate: true))
+    assert_equal "render.example.com", url.host
+    assert_equal "/internal/posts/#{post.id}/canvas", url.path
+    assert_equal({ "vertical" => post.vertical_slug, "scene" => scene.slug, "animate" => "true" }, URI.decode_www_form(url.query).to_h)
+  ensure
+    ENV["RENDER_BASE_URL"] = previous
+  end
+
   private
 
     def stub_screenshots!

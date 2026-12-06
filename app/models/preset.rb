@@ -6,7 +6,9 @@
 class Preset
   SIZE = [ 1080, 1920 ].freeze
 
-  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href, :video) do
+  # `confused`: a still that plays the confused sticker (it is followed by an overlay).
+  Scene = Data.define(:slug, :kind, :label, :image, :from, :to, :text, :href, :video, :confused) do
+    def initialize(confused: false, **) = super
     def still? = kind == :still
     def overlay? = kind == :overlay
     def transition? = kind == :transition
@@ -35,7 +37,7 @@ class Preset
 
   def template_for(scene) = "accounts/presets/scenes/#{scene.kind}"
 
-  # Data URL for Ferrum; preview URL (blob) for the iframe / film strip.
+  # Embedded image for standalone exports; blob URL for Studio and the render canvas.
   def background_for(scene, data_url: false)
     ref = scene.image || scene.from
     return unless ref
@@ -68,8 +70,8 @@ class Preset
   # CTA stays longer than stills so the end card can be read.
   def cta_hold_seconds = 2.0
 
-  # Confused (0.5s) then card+idea (2s). Subclasses may override.
-  def overlay_duration = 2.5
+  # Idea + card. Confused plays on the still before it. Subclasses may override.
+  def overlay_duration = 2.0
 
   # Cross-fade length when a transition scene has no uploaded video (matches PostRenderJob::FADE).
   def transition_fade_seconds = 0.5
@@ -86,7 +88,7 @@ class Preset
     end
   end
 
-  def animated?(scene) = scene.overlay?
+  def animated?(scene) = scene.overlay? || scene.confused
 
   # Hard cut into overlays — fly-in replaces the old cross-fade on the rule card.
   def hard_cut_before?(scene) = scene.overlay?
@@ -121,10 +123,10 @@ class Preset
     [ attachment.download, attachment.content_type.presence || "image/jpeg" ]
   end
 
-  def self.screenshot(html, size:) = Layer.screenshot(html, size:)
+  def self.screenshot(url, size:) = Layer.screenshot_url(url, size:)
 
-  def self.screenshot_timeline(html, size:, duration:, fps:) =
-    Layer.screenshot_timeline(html, size:, duration:, fps:)
+  def self.screenshot_timeline(url, size:, duration:, fps:) =
+    Layer.screenshot_timeline(url, size:, duration:, fps:)
 
   def scenes_for(post) = raise NotImplementedError, "#{self.class}#scenes_for"
   def default_post_attrs = raise NotImplementedError, "#{self.class}#default_post_attrs"

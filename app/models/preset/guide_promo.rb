@@ -2,7 +2,8 @@
 
 # Guide promo: before → (overlay → frame)×n → CTA. Settings: source, rules.
 # Overlay copy comes from the guide's rules; CTA is hard-coded here.
-# Stickers (ActiveAdmin PostSticker): confused flies in → in-place crossfade to idea + rule card; character on CTA.
+# Stickers (ActiveAdmin PostSticker): confused flies in over the still before each overlay → the overlay opens with
+# an in-place crossfade to idea + rule card; character on CTA.
 # Motion + scene durations live in ANIMATION; scrub on a post’s Preview tab.
 class Preset::GuidePromo < Preset
   SLUG = "guide-promo"
@@ -10,16 +11,19 @@ class Preset::GuidePromo < Preset
   GUIDE_SLUG = "barbershop"
   CTA_TEXT = "Comment “GUIDE” to get the full guide to opening your barbershop"
   CTA_HREF = "/barbershops/guides/barbershop"
-  OVERLAY_TIMELINE_JS = Rails.root.join("app/javascript/guide_promo/overlay_timeline.js")
 
   # Sole param blob for GSAP overlay motion + Preview/MP4 scene holds.
   # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
+  # Star burst Lottie plays when idea appears (scrubbed with the timeline).
+  # Star burst (Lottie Simple License): https://lottiefiles.com/free-animation/star-burst-JZXlg4ZDqH
+  STAR_BURST_JSON = Rails.root.join("app/assets/animations/star_burst.json")
+
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 5,
+    "version" => 8,
     "easing" => "linear",
-    "confused_s" => 0.5,
-    "card_s" => 2.0,
+    "confused_at_s" => 0.0, # confused starts flying in this far into the still before an overlay
+    "card_s" => 2.0, # overlay length: confused crossfades to idea + card at its start
     "still_hold_s" => 1.0,
     "cta_hold_s" => 2.0,
     "transition_fade_s" => 0.5,
@@ -35,7 +39,11 @@ class Preset::GuidePromo < Preset
       "fly_in_s" => 0.175,
       "fly_out_s" => 0.15,
       "from_y_pct" => 120,
-      "overlap_s" => 0.025
+      # Lottie is ~1s @ 30fps (1125×207 strip); width relative to the overlay stage.
+      "burst_s" => 1.0,
+      "burst_width_pct" => 95,
+      "burst_bottom_cqi" => 18,
+      "burst_right_cqi" => -8
     },
     "card" => {
       "rotate_deg" => 5,
@@ -55,7 +63,7 @@ class Preset::GuidePromo < Preset
   def guide_slug = GUIDE_SLUG
   def cta_text = CTA_TEXT
   def cta_href = CTA_HREF
-  def overlay_duration = ANIMATION["confused_s"] + ANIMATION["card_s"]
+  def overlay_duration = ANIMATION["card_s"]
   def still_hold_seconds = ANIMATION["still_hold_s"]
   def cta_hold_seconds = ANIMATION["cta_hold_s"]
   def transition_fade_seconds = ANIMATION["transition_fade_s"]
@@ -63,24 +71,8 @@ class Preset::GuidePromo < Preset
   def animation_json = JSON.pretty_generate(ANIMATION)
   def guide = Guide.find_by!(slug: guide_slug)
 
-  # Inline the ESM overlay_timeline.js for Ferrum (no asset server): strip import/export,
-  # wrap as window.GuidePromoOverlay with UMD gsap already on the page.
-  def self.ferrum_overlay_js
-    body = OVERLAY_TIMELINE_JS.read
-      .sub(/\Aimport gsap from ["']gsap["']\s*\n/, "")
-      .gsub(/^export /, "")
-    <<~JS
-      window.GuidePromoOverlay = (function (gsap) {
-      #{body}
-        return {
-          build: function (root, params) { return buildOverlayTimeline(root, params, gsap); },
-          overlayDuration: overlayDuration,
-          mapEase: mapEase,
-          applyStickerLayout: function (root, params) { return applyStickerLayout(root, params, gsap); },
-          settleOverlayStatic: function (root, params) { return settleOverlayStatic(root, params, gsap); }
-        };
-      })(window.gsap);
-    JS
+  def self.star_burst_json
+    STAR_BURST_JSON.read
   end
 
   def overlays
@@ -104,7 +96,7 @@ class Preset::GuidePromo < Preset
     current = post.source_media
 
     scenes << Scene.new(slug: "v0", kind: :still, label: "v0 — source",
-      image: current, from: nil, to: nil, text: nil, href: nil, video: nil)
+      image: current, from: nil, to: nil, text: nil, href: nil, video: nil, confused: rules.any?)
 
     rules.each_with_index do |number, i|
       text = overlay_text(number).presence || "Rule ##{number}"
@@ -118,7 +110,7 @@ class Preset::GuidePromo < Preset
         image: nil, from: current, to: next_ref, text: nil, href: nil, video: post.transition_at(i))
       current = next_ref
       scenes << Scene.new(slug: "v#{i + 1}", kind: :still, label: "v#{i + 1}",
-        image: current, from: nil, to: nil, text: nil, href: nil, video: nil)
+        image: current, from: nil, to: nil, text: nil, href: nil, video: nil, confused: i + 1 < rules.size)
     end
 
     scenes << Scene.new(slug: "cta", kind: :cta, label: "CTA — guide",

@@ -56,7 +56,7 @@ The show page defaults to **Preview**. Tabs (in order):
 | Scenes | `?view=scenes` (keeps `?scene=`) | Film strip — every scene at once; select a transition to edit its video |
 | Frames | `?view=frames` (`?scene=v0` / `v1` / …) | One still preview; toggle still versions (source + generated frames) and the rule/prompt that made each |
 
-**Preview segments** = one per filmstrip scene, in order. Durations all come from [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb): stills `still_hold_s`; CTA `cta_hold_s`; overlays `confused_s + card_s`; transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_s` for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
+**Preview segments** = one per filmstrip scene, in order. Durations all come from [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb): stills `still_hold_s`; CTA `cta_hold_s`; overlays `card_s`; transitions use uploaded video duration (blob metadata, else 1s) or `transition_fade_s` for the xfade stand-in. Overlay segments scrub the same GSAP timeline as the MP4 path. Right-panel settings apply to the whole post.
 
 Changing **source** destroys all `PostFrame`s (and renders). Changing **rules** keeps frames whose rule is still selected (re-indexed), drops frames for removed rules only, and clears renders. Uploading or removing a transition video destroys renders only.
 
@@ -82,18 +82,18 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 
 | Slug | When |
 |------|------|
-| `confused` | First **0.5s** of each rule overlay (flies in from bottom) |
-| `idea` | Replaces confused **in place** (same slot); with the rule card for **2s** (card tilted ~5°) |
+| `confused` | Flies in from the bottom at the **start** of the **still** (`confused_at_s`, 0s) before each rule overlay and stays; the overlay opens with it settled |
+| `idea` | Replaces confused **in place** (same slot) at the overlay start; with the rule card and star burst Lottie for **2s** (`card_s`, card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
-Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. After confused settles, idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.__guidePromoTimeline.seek`).
+Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the old rule fade-in. Confused lands during the preceding still, so at the cut idea **crossfades in the same bottom-right slot** and the rule card **fades in place** (no slide-up). Film-strip preview shows the settled card+idea (and CTA character) state; continuous **Preview** and MP4 scrub the same **GSAP** timeline via Ferrum (`window.sceneAnimation.seek`).
 
 ### Overlay motion
 
-One builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js). Posts Preview imports it; Ferrum canvas inlines the same file via [`Preset::GuidePromo.ferrum_overlay_js`](/app/models/preset/guide_promo.rb) (strips ESM import/export, wraps as `window.GuidePromoOverlay` with UMD GSAP). Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
+One Stimulus controller: [`guide_promo_controller.js`](/app/javascript/controllers/guide_promo_controller.js), with explicit targets for the stickers, card and burst. Studio Preview and the public `/internal/posts/:id/canvas?vertical=…&scene=…` page load the same scene partials and normal import-map assets. Ferrum visits that URL, waits for `window.sceneAnimationReady` (including Lottie initialization), then drives `window.sceneAnimation.seek(seconds)`. Rendering needs a running Rails server; `RENDER_BASE_URL` overrides the default (`http://localhost:$PORT`, port 3003 by default, or `https://rocketbox.plus` in production). `animate=false` requests a static scene. Canvas is public; post editing and rendering actions stay admin-only. Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
-- Scene holds: `confused_s`, `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
-- Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade), idea `overlap_s`
+- Scene holds: `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
+- Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade)
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
 - Shared sticker slot from `confused` placement (`bottom_cqi`, `right_cqi`, `width_pct`); card `rotate_deg` only (no `from_y_pct`); character `left_cqi`
 - Character on CTA
@@ -105,7 +105,7 @@ Edit `ANIMATION` in code; scrub on a post’s Preview tab.
 | Stage | Status | How |
 |-------|--------|-----|
 | Still + CTA frames | Live | Ferrum HTML/Tailwind ([`Layer.screenshot`](/app/models/layer.rb)) |
-| Overlay sticker motion | Live | Same GSAP timeline as Preview (Ferrum via `ferrum_overlay_js`); [`Layer.screenshot_timeline`](/app/models/layer.rb) seeks `window.__guidePromoTimeline` |
+| Overlay sticker motion | Live | Same Stimulus animation as Preview; [`Layer.screenshot_timeline`](/app/models/layer.rb) visits the Rails canvas URL and seeks `window.sceneAnimation` |
 | Transitions in Scenes | Live | 50/50 still stand-in, or the uploaded video when set |
 | Continuous Preview | Live | Timeline segments + scrub/play ([`post_preview_controller.js`](/app/javascript/controllers/post_preview_controller.js)) |
 | MP4 assembly | Live | [`PostRenderJob`](/app/jobs/post_render_job.rb) — animated overlays; hold stills/CTA; hard-cut into overlays; between other shots insert [`PostTransition`](/app/models/post_transition.rb) video or `xfade`; attach to [`PostRender`](/app/models/post_render.rb) |

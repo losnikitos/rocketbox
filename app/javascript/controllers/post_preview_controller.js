@@ -1,17 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
-import { buildOverlayTimeline } from "guide_promo/overlay_timeline"
 
 // Continuous Studio post preview: timeline segments (one per scene) with scrub + play.
 // Single clock (`this.time`); playhead/UI derive from it. ?scene= is initial seek only.
 export default class extends Controller {
+  static outlets = ["guide-promo"]
   static targets = [
     "scene", "segment", "playhead", "timeLabel", "sceneLabel",
     "playButton", "playLabel", "track", "xfade", "viewport"
   ]
   static values = {
-    animation: Object,
     startSlug: String,
     total: Number
+  }
+
+  initialize() {
+    this.animations = new Map()
   }
 
   connect() {
@@ -21,8 +24,6 @@ export default class extends Controller {
     this.lastTs = null
     this.scrubbing = false
     this.pendingSeeks = new WeakMap()
-    this.timelines = new Map()
-    this.buildOverlayTimelines()
     this.bindVideoSeeked()
     const start = this.segmentBySlug(this.startSlugValue)
     this.seek(start ? start.start : 0)
@@ -31,21 +32,20 @@ export default class extends Controller {
   disconnect() {
     this.stopClock()
     this.unbindScrub()
-    this.timelines.forEach((tl) => tl.kill())
-    this.timelines.clear()
+    this.animations.clear()
   }
 
-  buildOverlayTimelines() {
-    this.sceneTargets.forEach((el) => {
-      if (el.dataset.kind !== "overlay") return
-      const root = el.querySelector("[data-guide-promo-root]")
-      if (!root) return
-      const tl = buildOverlayTimeline(root, this.animationValue)
-      if (tl) {
-        tl.pause(0)
-        this.timelines.set(el.dataset.slug, tl)
-      }
-    })
+  guidePromoOutletConnected(animation, element) {
+    const scene = this.sceneTargets.find((el) => el.contains(element))
+    if (!scene) return
+    this.animations.set(scene.dataset.slug, animation)
+    if (this.time != null) this.applyTime()
+  }
+
+  guidePromoOutletDisconnected(animation) {
+    for (const [slug, current] of this.animations) {
+      if (current === animation) this.animations.delete(slug)
+    }
   }
 
   bindVideoSeeked() {
@@ -154,12 +154,9 @@ export default class extends Controller {
     const duration = Number(el.dataset.duration || 0)
     const kind = el.dataset.kind
 
-    if (kind === "overlay") {
-      const tl = this.timelines.get(el.dataset.slug)
-      if (!tl) return
-      // Seek while paused — never kill; works forward and backward.
-      tl.pause()
-      tl.seek(local, false)
+    const animation = this.animations.get(el.dataset.slug)
+    if (animation) {
+      animation.seek(local)
       return
     }
 

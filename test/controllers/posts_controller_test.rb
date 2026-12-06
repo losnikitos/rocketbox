@@ -43,6 +43,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=post-preview]"
     assert_select "[data-post-preview-target=scene]", 5
     assert_select "[data-post-preview-target=segment]", 5
+    assert_select '[data-controller="guide-promo"]', count: 2
+    assert_select '[data-guide-promo-target="card"]', count: 1
+    assert_select "[data-post-preview-guide-promo-outlet]", count: 1
     assert_select "[data-post-preview-target=track]"
     assert_select "[aria-label='Continuous preview']"
     assert_select "form[action=?]", post_path(@post)
@@ -53,6 +56,32 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=View] a[aria-selected=true]", text: "Preview"
     assert_select "[data-controller=post-preview]"
     assert_select "form[action=?]", post_path(@post)
+  end
+
+  test "canvas is public and animated by default while editing and rendering remain protected" do
+    @post.update!(rules: [ 10 ])
+    delete sign_out_url
+
+    get canvas_post_url(@post, scene: "overlay-10")
+    assert_response :success
+    assert_select '[data-controller="guide-promo"]'
+    assert_select 'script[type="importmap"]'
+    assert_includes response.body, "window.sceneAnimationReady"
+
+    get canvas_post_url(@post, scene: "overlay-10", animate: false)
+    assert_response :success
+    assert_select '[data-controller="guide-promo"]', count: 0
+    assert_select ".post-overlay-static"
+
+    get canvas_post_url(@post, scene: "missing")
+    assert_response :not_found
+
+    get post_url(@post)
+    assert_redirected_to sign_in_url
+    patch post_url(@post), params: { post: { rules: [] } }
+    assert_redirected_to sign_in_url
+    post render_post_url(@post)
+    assert_redirected_to sign_in_url
   end
 
   test "frames shows one still preview with version toggle" do

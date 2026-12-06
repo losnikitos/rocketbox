@@ -66,35 +66,37 @@ class Layer
     with_browser(html, size:) { |browser| capture_png(browser) }
   end
 
-  # Scrub overlay motion to each frame time and capture PNGs (Studio Post overlay).
-  # Prefers GSAP (`window.__guidePromoTimeline`); falls back to CSS WAAPI `getAnimations()`.
-  def self.screenshot_timeline(html, size:, duration:, fps:)
+  def self.screenshot_url(url, size:)
+    with_browser(url:, size:) { |browser| capture_png(browser) }
+  end
+
+  # Drive the same Stimulus scene animation used by Studio Preview.
+  def self.screenshot_timeline(url, size:, duration:, fps:)
     frames = (duration * fps).round
-    with_browser(html, size:) do |browser|
+    with_browser(url:, size:) do |browser|
+      error = browser.evaluate_async(<<~JS, 20)
+        if (!window.sceneAnimationReady) throw new Error("Canvas animation did not initialize");
+        window.sceneAnimationReady.then(arguments[0]);
+      JS
+      raise "Canvas animation failed: #{error}" if error
+
       Array.new(frames) do |i|
-        t = i / fps.to_f
-        browser.evaluate(<<~JS)
-          (function () {
-            var tl = window.__guidePromoTimeline;
-            if (tl) {
-              tl.pause();
-              tl.seek(#{t});
-              return;
-            }
-            var tMs = #{t * 1000.0};
-            document.getAnimations().forEach(function (a) { a.pause(); a.currentTime = tMs; });
-          })();
-        JS
+        browser.evaluate("window.sceneAnimation.seek(#{i / fps.to_f})")
         capture_png(browser)
       end
     end
   end
 
-  def self.with_browser(html, size:)
+  def self.with_browser(html = nil, url: nil, size:)
     # ponytail: boots a fresh Chrome per render (~1s); keep a long-lived browser if renders become frequent.
     browser = Ferrum::Browser.new(browser_options: { "no-sandbox": nil })
     browser.set_viewport(width: size.first, height: size.last, scale_factor: 1)
-    browser.content = html
+    if url
+      browser.go_to(url)
+      raise "Canvas request failed: #{browser.network.status}" unless browser.network.status == 200
+    else
+      browser.content = html
+    end
     browser.network.wait_for_idle
     # Web fonts only start downloading once layout needs them, after the network goes idle; reading offsetHeight
     # forces that layout. Raises rather than shoot fallback fonts if they take over 10s.

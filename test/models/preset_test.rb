@@ -62,16 +62,18 @@ class PresetTest < ActiveSupport::TestCase
     assert_match %r{/rails/active_storage/}, Preset.preview_url(frame)
   end
 
-  test "guide promo overlay timing hard-cuts and lasts confused+card" do
+  test "guide promo overlay timing hard-cuts and lasts the card; confused plays on the still before it" do
     preset = Preset.find("guide-promo")
     post = Post.new(preset_slug: preset.slug, source: "", rules: [ 10 ])
     overlay = preset.scenes_for(post).find(&:overlay?)
 
-    assert_equal 2.5, preset.overlay_duration
-    assert_equal 2.5, preset.hold_seconds(overlay)
+    assert_equal 2.0, preset.overlay_duration
+    assert_equal 2.0, preset.hold_seconds(overlay)
     assert preset.animated?(overlay)
     assert preset.hard_cut_before?(overlay)
     assert_not preset.animated?(preset.scenes_for(post).find(&:cta?))
+    assert preset.animated?(preset.scenes_for(post).find(&:still?)), "still before an overlay plays confused"
+    assert_not preset.scenes_for(Post.new(preset_slug: preset.slug, source: "", rules: [])).first.confused
   end
 
   test "preview segments map one-to-one with scenes and use hold or fade durations" do
@@ -81,8 +83,8 @@ class PresetTest < ActiveSupport::TestCase
     segments = post.preview_segments
 
     assert_equal %w[v0 overlay-10 transition-0 v1 cta], segments.map(&:slug)
-    assert_equal [ 1.0, 2.5, 0.5, 1.0, 2.0 ], segments.map(&:duration)
-    assert_in_delta 7.0, post.preview_duration, 0.001
+    assert_equal [ 1.0, 2.0, 0.5, 1.0, 2.0 ], segments.map(&:duration)
+    assert_in_delta 6.5, post.preview_duration, 0.001
     assert_equal 0.0, segments.first.start
     assert_in_delta 1.0, segments[1].start, 0.001
     assert_equal 0.5, post.preset.transition_fade_seconds
@@ -92,7 +94,7 @@ class PresetTest < ActiveSupport::TestCase
     assert_equal anim["still_hold_s"], post.preset.still_hold_seconds
     assert_equal anim["cta_hold_s"], post.preset.cta_hold_seconds
     assert_equal anim["transition_fade_s"], post.preset.transition_fade_seconds
-    assert_equal anim["confused_s"] + anim["card_s"], post.preset.overlay_duration
+    assert_equal anim["card_s"], post.preset.overlay_duration
   end
 
   test "guide promo animation defaults expose handoff JSON shape" do
@@ -100,9 +102,9 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 5, anim["version"]
+    assert_equal 8, anim["version"]
     assert_equal "linear", anim["easing"]
-    assert_equal 0.5, anim["confused_s"]
+    assert_equal 0.0, anim["confused_at_s"]
     assert_equal 2.0, anim["card_s"]
     assert_equal 1.0, anim["still_hold_s"]
     assert_equal 2.0, anim["cta_hold_s"]
@@ -114,41 +116,37 @@ class PresetTest < ActiveSupport::TestCase
     assert_not anim["card"].key?("from_y_pct")
     assert anim["confused"].key?("bottom_cqi")
     assert_not anim["idea"].key?("bottom_cqi")
+    assert_equal 1.0, anim["idea"]["burst_s"]
     assert_includes preset.animation_json, '"preset": "guide-promo"'
   end
 
-  test "ferrum overlay js wraps the same ESM timeline without import or export" do
-    js = Preset::GuidePromo.ferrum_overlay_js
-
-    assert_includes js, "window.GuidePromoOverlay"
-    assert_includes js, "function buildOverlayTimeline"
-    assert_includes js, "gsapLib.timeline"
-    assert_not_includes js, "import gsap"
-    refute_match(/^export /m, js)
-    assert_not File.exist?(Rails.root.join("app/javascript/guide_promo/overlay_timeline.ferrum.js"))
-  end
-
-  test "animated overlay canvas inlines GSAP and expose seek hook" do
-    media = bank_media!
-    post = Post.create!(preset_slug: "guide-promo", source: media.id.to_s, rules: [ 10 ])
+  test "animated canvas loads normal assets and the shared Stimulus scene" do
+    post = Post.create!(preset_slug: "guide-promo", source: bank_media!.id.to_s, rules: [ 10 ])
     preset = post.preset
-    overlay = preset.scenes_for(post).find(&:overlay?)
-
+    sticker = PostSticker.new(preset_slug: preset.slug, slug: "idea", name: "Idea", position: 0)
+    sticker.image.attach(io: File.open(Rails.root.join("test/fixtures/files/logo.png")), filename: "idea.png", content_type: "image/png")
+    sticker.save!
     html = ApplicationController.render(
-      template: "accounts/posts/canvas",
-      layout: false,
-      assigns: { post:, preset:, scene: overlay },
-      locals: { data_url: true, animate: true }
+      template: "accounts/posts/canvas", layout: false,
+      assigns: { post:, preset:, scene: preset.scenes_for(post).find(&:overlay?) },
+      locals: { animate: true }
     )
-
-    assert_includes html, "data-guide-promo-root"
-    assert_includes html, "window.__guidePromoTimeline"
-    assert_includes html, "GuidePromoOverlay.build"
-    assert_includes html, "function buildOverlayTimeline"
-    assert_includes html, "gsapLib.timeline"
-    assert_match(/GreenSock|gsap\.registerPlugin|window\.gsap/, html)
-    assert_not_includes html, "post-overlay-fly"
-    assert_not_includes html, "import gsap"
+    doc = Nokogiri::HTML(html)
+    assert_equal 1, doc.css('link[rel="stylesheet"][href*="tailwind"]').size
+    imports = JSON.parse(doc.at_css('script[type="importmap"]').text).fetch("imports")
+    assert imports.key?("controllers/guide_promo_controller")
+    assert imports.key?("@hotwired/stimulus")
+    assert imports.key?("gsap")
+    assert imports.key?("lottie-web")
+    root = doc.at_css('[data-controller="guide-promo"]')
+    assert_equal preset.animation, JSON.parse(root["data-guide-promo-animation-value"])
+    assert root.at_css('[data-guide-promo-target="card"]')
+    assert root.at_css('[data-guide-promo-target="idea"]')
+    assert root.at_css('[data-guide-promo-target="burst"]')
+    assert_equal JSON.parse(Preset::GuidePromo.star_burst_json), JSON.parse(root.at_css('[data-guide-promo-target="starBurst"]').text)
+    assert_includes html, "window.sceneAnimationReady"
+    assert_not_includes html, "GuidePromoOverlay"
+    assert_not_includes html, "data:image"
   end
 
   private
