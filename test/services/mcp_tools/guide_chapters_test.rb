@@ -15,20 +15,25 @@ class McpToolsGuideChaptersTest < ActiveSupport::TestCase
       title: "Lighting",
       guide_slug: "barbershop",
       lede: "How light hits the chair.",
+      under_construction: true,
       server_context: @context
     )
     assert_not create.error?
     payload = JSON.parse(create.content.first[:text])
     assert_equal "Lighting", payload["title"]
+    assert_equal true, payload["under_construction"]
     chapter_id = payload["id"]
 
     update = McpTools::GuideChapters::Update.call(
       id: chapter_id,
       title: "Lighting and shadows",
+      under_construction: false,
       server_context: @context
     )
     assert_not update.error?
-    assert_equal "Lighting and shadows", JSON.parse(update.content.first[:text])["title"]
+    updated = JSON.parse(update.content.first[:text])
+    assert_equal "Lighting and shadows", updated["title"]
+    assert_equal false, updated["under_construction"]
 
     list = McpTools::GuideChapters::List.call(guide_slug: "barbershop", server_context: @context)
     titles = JSON.parse(list.content.first[:text])["chapters"].map { it["title"] }

@@ -59,8 +59,17 @@
             <span class="flex min-w-0 items-baseline gap-3">
               <span class="font-mono text-sm text-ink-400"><%= format("%02d", index + 1) %></span>
               <span class="font-manrope text-lg font-bold tracking-tight text-ink-900"><%= chapter.title %></span>
+              <% if chapter.under_construction? %>
+                <span class="shrink-0 rounded-md border-2 border-ink-900 bg-amber-300 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-900">WIP</span>
+              <% end %>
             </span>
-            <span class="shrink-0 text-sm font-medium text-ink-500"><%= pluralize(chapter.rules.size, "rule") %></span>
+            <span class="shrink-0 text-sm font-medium text-ink-500">
+              <% if chapter.under_construction? && chapter.rules.empty? %>
+                Under construction
+              <% else %>
+                <%= pluralize(chapter.rules.size, "rule") %>
+              <% end %>
+            </span>
           <% end %>
           <% if chapter.lede.present? %>
             <p class="-mt-2 mb-4 max-w-2xl pl-9 text-[15px] font-medium leading-relaxed text-ink-500"><%= chapter.lede %></p>

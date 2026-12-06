@@ -13,6 +13,7 @@ module McpTools
         slug: chapter.slug,
         lede: chapter.lede,
         position: chapter.position,
+        under_construction: chapter.under_construction?,
         vertical: chapter.guide.vertical_slug,
         studio_url: Base.studio_url("guides", chapter.guide.slug, chapter.slug, vertical: chapter.guide.vertical_slug)
       }
@@ -81,18 +82,25 @@ module McpTools
           lede: { type: "string" },
           position: { type: "integer" },
           slug: { type: "string" },
+          under_construction: { type: "boolean", description: "Mark chapter as WIP (yellow/black callout)" },
           vertical: Base.vertical_property
         },
         required: [ "title" ]
       )
 
       class << self
-        def call(title:, guide_id: nil, guide_slug: nil, lede: "", position: nil, slug: nil, vertical: nil, server_context:)
+        def call(title:, guide_id: nil, guide_slug: nil, lede: "", position: nil, slug: nil, under_construction: false, vertical: nil, server_context:)
           with_admin(server_context) do |user|
             v = resolve_vertical!(user, vertical)
             guide = GuideChapters.find_guide!(guide_id:, guide_slug:, vertical: v)
             position ||= (guide.chapters.maximum(:position) || 0) + 1
-            chapter = guide.chapters.create!(title:, lede: lede.to_s, position:, slug: slug.presence)
+            chapter = guide.chapters.create!(
+              title:,
+              lede: lede.to_s,
+              position:,
+              slug: slug.presence,
+              under_construction: ActiveModel::Type::Boolean.new.cast(under_construction)
+            )
             json(GuideChapters.serialize(chapter))
           end
         end
@@ -101,7 +109,7 @@ module McpTools
 
     class Update < Base
       tool_name "update_guide_chapter"
-      description "Update a guide chapter's title, lede, position, or slug."
+      description "Update a guide chapter's title, lede, position, slug, or under_construction flag."
 
       input_schema(
         properties: {
@@ -109,16 +117,21 @@ module McpTools
           title: { type: "string" },
           lede: { type: "string" },
           position: { type: "integer" },
-          slug: { type: "string" }
+          slug: { type: "string" },
+          under_construction: { type: "boolean", description: "Mark chapter as WIP (yellow/black callout)" }
         },
         required: [ "id" ]
       )
 
       class << self
-        def call(id:, title: nil, lede: nil, position: nil, slug: nil, server_context:)
+        def call(id:, title: nil, lede: nil, position: nil, slug: nil, under_construction: nil, server_context:)
           with_admin(server_context) do
             chapter = GuideChapter.find(id)
-            chapter.update!({ title:, lede:, position:, slug: }.compact)
+            attrs = { title:, lede:, position:, slug: }.compact
+            unless under_construction.nil?
+              attrs[:under_construction] = ActiveModel::Type::Boolean.new.cast(under_construction)
+            end
+            chapter.update!(attrs)
             json(GuideChapters.serialize(chapter))
           end
         end
