@@ -14,9 +14,13 @@ class Preset::GuidePromo < Preset
 
   # Sole param blob for GSAP overlay motion + Preview/MP4 scene holds.
   # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
+  # Star burst Lottie plays when idea appears (scrubbed with the timeline).
+  STAR_BURST_JS = Rails.root.join("app/javascript/guide_promo/star_burst_data.js")
+  LOTTIE_UMD_JS = Rails.root.join("vendor/javascript/lottie_light.umd.min.js")
+
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 5,
+    "version" => 6,
     "easing" => "linear",
     "confused_s" => 0.5,
     "card_s" => 2.0,
@@ -35,7 +39,12 @@ class Preset::GuidePromo < Preset
       "fly_in_s" => 0.175,
       "fly_out_s" => 0.15,
       "from_y_pct" => 120,
-      "overlap_s" => 0.025
+      "overlap_s" => 0.025,
+      # Lottie is ~1s @ 30fps (1125×207 strip); width relative to the overlay stage.
+      "burst_s" => 1.0,
+      "burst_width_pct" => 95,
+      "burst_bottom_cqi" => 18,
+      "burst_right_cqi" => -8
     },
     "card" => {
       "rotate_deg" => 5,
@@ -64,23 +73,28 @@ class Preset::GuidePromo < Preset
   def guide = Guide.find_by!(slug: guide_slug)
 
   # Inline the ESM overlay_timeline.js for Ferrum (no asset server): strip import/export,
-  # wrap as window.GuidePromoOverlay with UMD gsap already on the page.
+  # wrap as window.GuidePromoOverlay with UMD gsap + lottie already on the page.
   def self.ferrum_overlay_js
     body = OVERLAY_TIMELINE_JS.read
-      .sub(/\Aimport gsap from ["']gsap["']\s*\n/, "")
+      .gsub(/^import .+\n/, "")
       .gsub(/^export /, "")
     <<~JS
-      window.GuidePromoOverlay = (function (gsap) {
+      window.GuidePromoOverlay = (function (gsap, lottie) {
       #{body}
         return {
-          build: function (root, params) { return buildOverlayTimeline(root, params, gsap); },
+          build: function (root, params) { return buildOverlayTimeline(root, params, gsap, lottie); },
           overlayDuration: overlayDuration,
           mapEase: mapEase,
           applyStickerLayout: function (root, params) { return applyStickerLayout(root, params, gsap); },
           settleOverlayStatic: function (root, params) { return settleOverlayStatic(root, params, gsap); }
         };
-      })(window.gsap);
+      })(window.gsap, window.lottie);
     JS
+  end
+
+  # `export default {…}` → bare JSON object for `window.__guidePromoStarBurst = …`.
+  def self.star_burst_json
+    STAR_BURST_JS.read.sub(/\A(?:\/\/.*\n)*export default\s*/, "").sub(/\s*\z/, "")
   end
 
   def overlays

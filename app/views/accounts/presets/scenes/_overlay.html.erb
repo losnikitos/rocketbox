@@ -53,4 +53,11 @@
          class="sticker-idea pointer-events-none absolute z-20 origin-bottom"
          style="bottom: <%= c["bottom_cqi"] %>cqi; right: <%= c["right_cqi"] %>cqi; width: <%= c["width_pct"] %>%;<%= " opacity:0;" if animate %>">
   <% end %>
+  <%# Star burst Lottie (idea appear); GSAP scrubs frames. Hidden in static film-strip. %>
+  <% if idea && animate %>
+    <% burst = anim.fetch("idea") %>
+    <div class="sticker-burst pointer-events-none absolute z-30 overflow-visible opacity-0"
+         style="bottom: <%= burst["burst_bottom_cqi"] %>cqi; right: <%= burst["burst_right_cqi"] %>cqi; width: <%= burst["burst_width_pct"] %>%"
+         aria-hidden="true"></div>
+  <% end %>
 </div>

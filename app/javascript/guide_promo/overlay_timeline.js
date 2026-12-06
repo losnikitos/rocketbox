@@ -1,8 +1,10 @@
 import gsap from "gsap"
+import lottie from "lottie-web"
 
 // Sole guide-promo overlay motion source (Posts Preview importmap + Ferrum via
 // Preset::GuidePromo.ferrum_overlay_js, which strips the import/exports below).
 // Params: Preset::GuidePromo::ANIMATION.
+// Star burst data: window.__guidePromoStarBurst (Preview imports star_burst_data; Ferrum inlines JSON).
 
 const EASE = {
   linear: "none",
@@ -24,6 +26,7 @@ export function applyStickerLayout(root, params, gsapLib = gsap) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const character = root.querySelector(".sticker-character, .gpt-character")
+  const burst = root.querySelector(".sticker-burst")
   // Same bottom-right slot for confused → idea so the swap stays in place.
   const slot = params.confused || params.idea
   if (confused && slot) {
@@ -36,6 +39,12 @@ export function applyStickerLayout(root, params, gsapLib = gsap) {
     idea.style.right = `${slot.right_cqi}cqi`
     idea.style.width = `${slot.width_pct}%`
   }
+  if (burst && params.idea) {
+    const i = params.idea
+    burst.style.bottom = `${i.burst_bottom_cqi}cqi`
+    burst.style.right = `${i.burst_right_cqi}cqi`
+    burst.style.width = `${i.burst_width_pct}%`
+  }
   if (character) {
     character.style.bottom = `${params.character.bottom_cqi}cqi`
     character.style.left = `${params.character.left_cqi}cqi`
@@ -44,12 +53,30 @@ export function applyStickerLayout(root, params, gsapLib = gsap) {
   }
 }
 
+function mountStarBurst(root, lottieLib) {
+  const el = root.querySelector(".sticker-burst")
+  const data = typeof window !== "undefined" ? window.__guidePromoStarBurst : null
+  if (!el || !data || !lottieLib) return null
+  el.replaceChildren()
+  const anim = lottieLib.loadAnimation({
+    container: el,
+    renderer: "svg",
+    loop: false,
+    autoplay: false,
+    animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
+  })
+  anim.goToAndStop(0, true)
+  return anim
+}
+
 // Build a paused GSAP timeline for overlay fly-in/out. Returns null if no sticker nodes.
 // Confused flies in, then crossfades in-place to idea (same slot); rule card fades in place with the swap.
-export function buildOverlayTimeline(root, params, gsapLib = gsap) {
+// Star burst Lottie scrubs with the idea appear.
+export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = lottie) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const card = root.querySelector(".rule-card, .gpt-card")
+  const burst = root.querySelector(".sticker-burst")
   if (!confused && !idea && !card) return null
 
   applyStickerLayout(root, params, gsapLib)
@@ -86,6 +113,23 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap) {
       Math.max(swapStart, total - Number(c.fly_out_s)))
   }
 
+  const anim = mountStarBurst(root, lottieLib)
+  if (anim && burst && params.idea) {
+    const burstS = Number(params.idea.burst_s || 1)
+    const proxy = { frame: 0 }
+    const last = Math.max(0, anim.totalFrames - 1)
+    gsapLib.set(burst, { opacity: 0 })
+    tl.set(burst, { opacity: 1 }, swapStart)
+    tl.fromTo(proxy, { frame: 0 }, {
+      frame: last,
+      duration: burstS,
+      ease: "none",
+      onUpdate: () => anim.goToAndStop(proxy.frame, true)
+    }, swapStart)
+    // Hide once the burst finishes so the last frame doesn't linger.
+    tl.set(burst, { opacity: 0 }, swapStart + burstS)
+  }
+
   // Pad to total duration so Ferrum scrub covers the full hold.
   if (tl.duration() < total) tl.set({}, {}, total)
   return tl
@@ -96,7 +140,9 @@ export function settleOverlayStatic(root, params, gsapLib = gsap) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const card = root.querySelector(".rule-card, .gpt-card")
+  const burst = root.querySelector(".sticker-burst")
   if (confused) gsapLib.set(confused, { opacity: 0, yPercent: 0 })
   if (idea) gsapLib.set(idea, { opacity: 1, yPercent: 0 })
   if (card) gsapLib.set(card, { opacity: 1, yPercent: 0, rotation: params.card.rotate_deg })
+  if (burst) gsapLib.set(burst, { opacity: 0 })
 }

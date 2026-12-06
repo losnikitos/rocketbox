@@ -1,5 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { buildOverlayTimeline } from "guide_promo/overlay_timeline"
+import STAR_BURST from "guide_promo/star_burst_data"
+
+window.__guidePromoStarBurst = STAR_BURST
 
 // Continuous Studio post preview: timeline segments (one per scene) with scrub + play.
 // Single clock (`this.time`); playhead/UI derive from it. ?scene= is initial seek only.

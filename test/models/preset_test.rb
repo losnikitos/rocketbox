@@ -100,7 +100,7 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 5, anim["version"]
+    assert_equal 6, anim["version"]
     assert_equal "linear", anim["easing"]
     assert_equal 0.5, anim["confused_s"]
     assert_equal 2.0, anim["card_s"]
@@ -114,6 +114,7 @@ class PresetTest < ActiveSupport::TestCase
     assert_not anim["card"].key?("from_y_pct")
     assert anim["confused"].key?("bottom_cqi")
     assert_not anim["idea"].key?("bottom_cqi")
+    assert_equal 1.0, anim["idea"]["burst_s"]
     assert_includes preset.animation_json, '"preset": "guide-promo"'
   end
 
@@ -123,7 +124,9 @@ class PresetTest < ActiveSupport::TestCase
     assert_includes js, "window.GuidePromoOverlay"
     assert_includes js, "function buildOverlayTimeline"
     assert_includes js, "gsapLib.timeline"
+    assert_includes js, "window.lottie"
     assert_not_includes js, "import gsap"
+    assert_not_includes js, "import lottie"
     refute_match(/^export /m, js)
     assert_not File.exist?(Rails.root.join("app/javascript/guide_promo/overlay_timeline.ferrum.js"))
   end
@@ -142,6 +145,9 @@ class PresetTest < ActiveSupport::TestCase
     )
 
     assert_includes html, "data-guide-promo-root"
+    assert_includes html, "sticker-burst"
+    assert_includes html, "__guidePromoStarBurst"
+    assert_includes html, "window.lottie"
     assert_includes html, "window.__guidePromoTimeline"
     assert_includes html, "GuidePromoOverlay.build"
     assert_includes html, "function buildOverlayTimeline"
