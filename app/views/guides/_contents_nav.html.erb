@@ -42,8 +42,8 @@
 %>
 <nav class="lg:sticky lg:top-8 lg:self-start" aria-label="Contents">
   <details class="group/toc lg:hidden">
-    <summary class="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
-      <span class="text-xs font-semibold uppercase tracking-wide text-ink-500">Contents</span>
+    <summary class="rb-btn-ghost w-full list-none justify-between gap-1.5 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+      <span>Contents</span>
       <%= heroicon "chevron-right", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-open/toc:rotate-90", "aria-hidden": true } %>
     </summary>
     <%= contents_list %>
