@@ -59,13 +59,25 @@ class VerticalsTest < ActionDispatch::IntegrationTest
     assert_equal 301, response.status
   end
 
-  test "primary nav lists vertical links for guests" do
-    get root_path
+  test "primary nav brand is a vertical dropdown" do
+    get vertical_path("barbershops")
 
     assert_response :success
-    assert_select "button[popovertarget='use-cases-menu']", count: 0
-    Vertical.slugs.each do |slug|
-      assert_select "a[href='#{vertical_path(slug)}']"
-    end
+    assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
+                  text: /Rocketbox for barbershops/i
+    assert_select "#vertical-menu[popover] a[href='#{vertical_path("barbershops")}'][aria-selected='true']",
+                  text: /\Afor barbershops\z/i
+    assert_select "#vertical-menu[popover] a[href='#{vertical_path("language-schools")}']",
+                  text: /\Afor language schools\z/i
+  end
+
+  test "primary nav dropdown reflects the current vertical" do
+    get vertical_path("language-schools")
+
+    assert_response :success
+    assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
+                  text: /Rocketbox for language schools/i
+    assert_select "#vertical-menu[popover] a[href='#{vertical_path("language-schools")}'][aria-selected='true']",
+                  text: /\Afor language schools\z/i
   end
 end
