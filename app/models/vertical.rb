@@ -9,6 +9,7 @@ class Vertical
   attribute :slug, :string
   attribute :name, :string
   attribute :guide_slug, :string
+  attribute :emoji, :string
 
   # Demo / proof content for parked SMM hubs (`/internal/storybook/:vertical`) and audit landing demos.
   LANDINGS = {
@@ -70,8 +71,8 @@ class Vertical
   }.freeze
 
   ALL = [
-    new(slug: "barbershops", name: "Barbershops", guide_slug: "barbershop"),
-    new(slug: "language-schools", name: "Language schools", guide_slug: "language-school")
+    new(slug: "barbershops", name: "Barbershops", guide_slug: "barbershop", emoji: "💈"),
+    new(slug: "language-schools", name: "Language schools", guide_slug: "language-school", emoji: "📚")
   ].freeze
 
   DEFAULT_SLUG = "barbershops"

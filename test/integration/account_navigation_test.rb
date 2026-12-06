@@ -3,21 +3,21 @@
 require "test_helper"
 
 class AccountNavigationTest < ActionDispatch::IntegrationTest
-  test "logged out header shows sign in and get started" do
+  test "logged out header shows Login" do
     get root_url
 
     assert_response :success
-    assert_select "a[href=?]", sign_in_path, minimum: 1
+    assert_select "nav[aria-label='Primary'] a[href=?]", sign_in_path, text: "Login"
     assert_select "a[href=?]", Product::AUDIT_PATH, text: /Get started for free/
   end
 
-  test "logged in landing header links to dashboard" do
+  test "logged in landing header Login links to dashboard" do
     user = sign_in_as(users(:lazaro_nixon))
 
     get root_url
 
     assert_response :success
-    assert_select "a[href=?]", app_path, text: "Go to Dashboard"
+    assert_select "nav[aria-label='Primary'] a[href=?]", app_path, text: "Login"
     assert_select "form[action=?]", session_path(user.sessions.last), count: 0
   end
 
