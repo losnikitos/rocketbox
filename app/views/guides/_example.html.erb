@@ -1,4 +1,4 @@
-<%# locals: (example:) — static before/after pair; split-slider presentation can reuse the same data later. %>
+<%# locals: (example:) — before/after pair; narrow screens use a horizontal scroll-snap carousel (~80% before + peek of after). %>
 <%
   chapter = example.guide_rule.chapter
   guide = example.guide_rule.guide
@@ -7,8 +7,9 @@
   phone = example.phone_frame?
   html = example.html?
 %>
-<div id="<%= example.fragment %>" class="not-prose grid gap-4 sm:grid-cols-2"<%= %( data-controller="gallery-lightbox") unless html %>>
-  <figure id="<%= example.before_fragment %>" class="scroll-mt-24">
+<div id="<%= example.fragment %>"
+     class="not-prose flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pr-[20%] [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-x-visible sm:overscroll-auto sm:pr-0 sm:snap-none"<%= %( data-controller="gallery-lightbox") unless html %>>
+  <figure id="<%= example.before_fragment %>" class="w-4/5 shrink-0 snap-start scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
     <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.before_fragment),
           class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <%= lucide_icon "x", class: "size-5 shrink-0 text-signal-red", "stroke-width": 2, "aria-hidden": true %>
@@ -50,7 +51,7 @@
       </div>
     <% end %>
   </figure>
-  <figure id="<%= example.after_fragment %>" class="scroll-mt-24">
+  <figure id="<%= example.after_fragment %>" class="w-4/5 shrink-0 snap-start scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
     <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.after_fragment),
           class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
       <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-signal-green text-white">
