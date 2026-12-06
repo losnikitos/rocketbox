@@ -19,13 +19,14 @@
     <% if gsap_overlay %>
       <script><%= raw Rails.root.join("vendor/javascript/gsap.umd.min.js").read %></script>
       <script><%= raw Preset::GuidePromo::LOTTIE_UMD_JS.read %></script>
-      <script>window.__guidePromoStarBurst = <%= raw Preset::GuidePromo.star_burst_json %>;</script>
+      <script type="application/json" id="star-burst-data"><%= raw json_escape(Preset::GuidePromo.star_burst_json) %></script>
       <script><%= raw Preset::GuidePromo.ferrum_overlay_js %></script>
       <script>
         window.__guidePromoAnimation = <%= raw preset.animation.to_json %>;
         window.__guidePromoTimeline = window.GuidePromoOverlay.build(
           document.querySelector("[data-guide-promo-root]"),
-          window.__guidePromoAnimation
+          window.__guidePromoAnimation,
+          JSON.parse(document.getElementById("star-burst-data").textContent)
         );
         if (window.__guidePromoTimeline) window.__guidePromoTimeline.pause(0);
       </script>

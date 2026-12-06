@@ -43,6 +43,10 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=post-preview]"
     assert_select "[data-post-preview-target=scene]", 5
     assert_select "[data-post-preview-target=segment]", 5
+    assert_select 'script[type="application/json"][data-post-preview-target=starBurst]', count: 1 do |scripts|
+      assert_equal JSON.parse(Preset::GuidePromo.star_burst_json), JSON.parse(scripts.first.text)
+    end
+    assert_not_includes response.body, "__guidePromoStarBurst"
     assert_select "[data-post-preview-target=track]"
     assert_select "[aria-label='Continuous preview']"
     assert_select "form[action=?]", post_path(@post)

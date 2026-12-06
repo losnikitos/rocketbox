@@ -16,14 +16,15 @@ class Preset::GuidePromo < Preset
   # Sole param blob for GSAP overlay motion + Preview/MP4 scene holds.
   # Confused and idea share one slot (confused placement); idea + card appear opacity-only.
   # Star burst Lottie plays when idea appears (scrubbed with the timeline).
-  STAR_BURST_JS = Rails.root.join("app/javascript/guide_promo/star_burst_data.js")
+  # Star burst (Lottie Simple License): https://lottiefiles.com/free-animation/star-burst-JZXlg4ZDqH
+  STAR_BURST_JSON = Rails.root.join("app/assets/animations/star_burst.json")
   LOTTIE_UMD_JS = Rails.root.join("vendor/javascript/lottie_light.umd.min.js")
 
   ANIMATION = {
     "preset" => SLUG,
-    "version" => 7,
+    "version" => 8,
     "easing" => "linear",
-    "confused_s" => 0.5, # confused is on screen this long at the end of the still before an overlay
+    "confused_at_s" => 0.0, # confused starts flying in this far into the still before an overlay
     "card_s" => 2.0, # overlay length: confused crossfades to idea + card at its start
     "still_hold_s" => 1.0,
     "cta_hold_s" => 2.0,
@@ -82,7 +83,7 @@ class Preset::GuidePromo < Preset
       window.GuidePromoOverlay = (function (gsap, lottie) {
       #{body}
         return {
-          build: function (root, params) { return buildOverlayTimeline(root, params, gsap, lottie); },
+          build: function (root, params, starBurst) { return buildOverlayTimeline(root, params, starBurst, gsap, lottie); },
           overlayDuration: overlayDuration,
           mapEase: mapEase,
           applyStickerLayout: function (root, params) { return applyStickerLayout(root, params, gsap); },
@@ -92,9 +93,8 @@ class Preset::GuidePromo < Preset
     JS
   end
 
-  # `export default {…}` → bare JSON object for `window.__guidePromoStarBurst = …`.
   def self.star_burst_json
-    STAR_BURST_JS.read.sub(/\A(?:\/\/.*\n)*export default\s*/, "").sub(/\s*\z/, "")
+    STAR_BURST_JSON.read
   end
 
   def overlays

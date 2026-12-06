@@ -82,7 +82,7 @@ Scene formula once filled in: before → (overlay → transition → frame)×n �
 
 | Slug | When |
 |------|------|
-| `confused` | Last **0.5s** (`confused_s`) of the **still** before each rule overlay (flies in from bottom); the overlay opens with it settled |
+| `confused` | Flies in from the bottom at the **start** of the **still** (`confused_at_s`, 0s) before each rule overlay and stays; the overlay opens with it settled |
 | `idea` | Replaces confused **in place** (same slot) at the overlay start; with the rule card and star burst Lottie for **2s** (`card_s`, card tilted ~5°) |
 | `character` | CTA / last frame beside the guide |
 
@@ -92,7 +92,7 @@ Entering an overlay is a **hard cut** (no cross-fade) so the fly-in replaces the
 
 One builder: [`guide_promo/overlay_timeline.js`](/app/javascript/guide_promo/overlay_timeline.js). Posts Preview imports it; Ferrum canvas inlines the same file via [`Preset::GuidePromo.ferrum_overlay_js`](/app/models/preset/guide_promo.rb) (strips ESM import/export, wraps as `window.GuidePromoOverlay` with UMD GSAP). Params + scene holds live in [`Preset::GuidePromo::ANIMATION`](/app/models/preset/guide_promo.rb):
 
-- Scene holds: `confused_s`, `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
+- Scene holds: `card_s`, `still_hold_s`, `cta_hold_s`, `transition_fade_s`
 - Motion: fly in/out (confused `fly_out_s` / idea `fly_in_s` / card `fly_in_s` are the in-place crossfade)
 - Easing (GSAP names: `linear` → `none`, `power2.out`, …)
 - Shared sticker slot from `confused` placement (`bottom_cqi`, `right_cqi`, `width_pct`); card `rotate_deg` only (no `from_y_pct`); character `left_cqi`

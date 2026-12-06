@@ -1,15 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { buildOverlayTimeline } from "guide_promo/overlay_timeline"
-import STAR_BURST from "guide_promo/star_burst_data"
-
-window.__guidePromoStarBurst = STAR_BURST
 
 // Continuous Studio post preview: timeline segments (one per scene) with scrub + play.
 // Single clock (`this.time`); playhead/UI derive from it. ?scene= is initial seek only.
 export default class extends Controller {
   static targets = [
     "scene", "segment", "playhead", "timeLabel", "sceneLabel",
-    "playButton", "playLabel", "track", "xfade", "viewport"
+    "playButton", "playLabel", "track", "xfade", "viewport", "starBurst"
   ]
   static values = {
     animation: Object,
@@ -25,6 +22,7 @@ export default class extends Controller {
     this.scrubbing = false
     this.pendingSeeks = new WeakMap()
     this.timelines = new Map()
+    this.starBurst = this.hasStarBurstTarget ? JSON.parse(this.starBurstTarget.textContent) : null
     this.buildOverlayTimelines()
     this.bindVideoSeeked()
     const start = this.segmentBySlug(this.startSlugValue)
@@ -42,7 +40,7 @@ export default class extends Controller {
     this.sceneTargets.forEach((el) => {
       const root = el.querySelector("[data-guide-promo-root]")
       if (!root) return
-      const tl = buildOverlayTimeline(root, this.animationValue)
+      const tl = buildOverlayTimeline(root, this.animationValue, this.starBurst)
       if (tl) {
         tl.pause(0)
         this.timelines.set(el.dataset.slug, tl)

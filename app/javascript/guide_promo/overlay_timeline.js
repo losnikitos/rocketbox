@@ -4,7 +4,7 @@ import lottie from "lottie-web"
 // Sole guide-promo overlay motion source (Posts Preview importmap + Ferrum via
 // Preset::GuidePromo.ferrum_overlay_js, which strips the import/exports below).
 // Params: Preset::GuidePromo::ANIMATION.
-// Star burst data: window.__guidePromoStarBurst (Preview imports star_burst_data; Ferrum inlines JSON).
+// Star burst JSON is passed by the caller (Preview and Ferrum embed the same file).
 
 const EASE = {
   linear: "none",
@@ -53,9 +53,8 @@ export function applyStickerLayout(root, params, gsapLib = gsap) {
   }
 }
 
-function mountStarBurst(root, lottieLib) {
+function mountStarBurst(root, data, lottieLib) {
   const el = root.querySelector(".sticker-burst")
-  const data = typeof window !== "undefined" ? window.__guidePromoStarBurst : null
   if (!el || !data || !lottieLib) return null
   el.replaceChildren()
   const anim = lottieLib.loadAnimation({
@@ -70,10 +69,10 @@ function mountStarBurst(root, lottieLib) {
 }
 
 // Build a paused GSAP timeline. Returns null if no sticker nodes.
-// Still before an overlay (confused only): confused flies in over its last `confused_s`.
+// Still before an overlay (confused only): confused flies in at `confused_at_s` (start of the still).
 // Overlay: confused (already settled) crossfades in place to idea + rule card at t=0; star burst Lottie
 // scrubs with the idea appear.
-export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = lottie) {
+export function buildOverlayTimeline(root, params, starBurst, gsapLib = gsap, lottieLib = lottie) {
   const confused = root.querySelector(".sticker-confused, .gpt-confused")
   const idea = root.querySelector(".sticker-idea, .gpt-idea")
   const card = root.querySelector(".rule-card, .gpt-card")
@@ -90,8 +89,7 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = l
     const c = params.confused
     const total = Number(params.still_hold_s)
     gsapLib.set(confused, { yPercent: c.from_y_pct, opacity: 0, transformOrigin: "bottom center" })
-    tl.to(confused, { yPercent: 0, opacity: 1, duration: Number(c.fly_in_s) },
-      Math.max(0, total - Number(params.confused_s)))
+    tl.to(confused, { yPercent: 0, opacity: 1, duration: Number(c.fly_in_s) }, Number(params.confused_at_s))
     if (tl.duration() < total) tl.set({}, {}, total)
     return tl
   }
@@ -123,7 +121,7 @@ export function buildOverlayTimeline(root, params, gsapLib = gsap, lottieLib = l
       Math.max(swapStart, total - Number(c.fly_out_s)))
   }
 
-  const anim = mountStarBurst(root, lottieLib)
+  const anim = mountStarBurst(root, starBurst, lottieLib)
   if (anim && burst && params.idea) {
     const burstS = Number(params.idea.burst_s || 1)
     const proxy = { frame: 0 }

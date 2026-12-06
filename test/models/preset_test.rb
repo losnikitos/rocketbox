@@ -102,9 +102,9 @@ class PresetTest < ActiveSupport::TestCase
     anim = preset.animation
 
     assert_equal "guide-promo", anim["preset"]
-    assert_equal 7, anim["version"]
+    assert_equal 8, anim["version"]
     assert_equal "linear", anim["easing"]
-    assert_equal 0.5, anim["confused_s"]
+    assert_equal 0.0, anim["confused_at_s"]
     assert_equal 2.0, anim["card_s"]
     assert_equal 1.0, anim["still_hold_s"]
     assert_equal 2.0, anim["cta_hold_s"]
@@ -148,7 +148,10 @@ class PresetTest < ActiveSupport::TestCase
 
     assert_includes html, "data-guide-promo-root"
     assert_includes html, "sticker-burst"
-    assert_includes html, "__guidePromoStarBurst"
+    scripts = Nokogiri::HTML(html).css('script#star-burst-data[type="application/json"]')
+    assert_equal 1, scripts.size
+    assert_equal JSON.parse(Preset::GuidePromo.star_burst_json), JSON.parse(scripts.first.text)
+    assert_not_includes html, "__guidePromoStarBurst"
     assert_includes html, "window.lottie"
     assert_includes html, "window.__guidePromoTimeline"
     assert_includes html, "GuidePromoOverlay.build"
