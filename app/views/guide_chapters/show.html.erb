@@ -20,12 +20,19 @@
         <%= @chapter.lede %>
       </p>
     <% end %>
+    <% if @chapter.under_construction? %>
+      <div class="mt-8 max-w-3xl">
+        <%= render "guides/under_construction", chapter: @chapter %>
+      </div>
+    <% end %>
   </header>
 
   <div class="mt-10 grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
     <%= render "guides/contents_nav", guide: @guide, chapter: @chapter %>
     <div>
-      <%= render "guides/chapter_body", chapter: @chapter, guide: @guide %>
+      <% unless @chapter.under_construction? && @chapter.entries.empty? %>
+        <%= render "guides/chapter_body", chapter: @chapter, guide: @guide %>
+      <% end %>
       <%= render "guides/chapter_nav", guide: @guide, chapter: @chapter %>
     </div>
   </div>

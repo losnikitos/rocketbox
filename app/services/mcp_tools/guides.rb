@@ -67,6 +67,7 @@ module McpTools
                 chapters: guide.chapters.order(:position).map { |ch|
                   {
                     id: ch.id, title: ch.title, slug: ch.slug, position: ch.position, lede: ch.lede,
+                    under_construction: ch.under_construction?,
                     rules: ch.rules.order(:position).map { |r| { id: r.id, number: r.number, title: r.title, position: r.position } }
                   }
                 }

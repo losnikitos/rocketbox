@@ -25,20 +25,33 @@
     <header class="border-b border-ink-900/10 pb-8">
       <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Chapter</p>
       <h2 class="mt-1 font-manrope text-2xl font-extrabold tracking-tight text-ink-900"><%= @chapter.title %></h2>
-      <p class="mt-2 text-sm font-medium text-ink-500"><%= pluralize(@chapter.rules.size, "rule") %></p>
+      <p class="mt-2 text-sm font-medium text-ink-500">
+        <%= pluralize(@chapter.rules.size, "rule") %>
+        <% if @chapter.under_construction? %>
+          <span class="ml-2 inline-flex items-center rounded-md border-2 border-ink-900 bg-amber-300 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-900">Under construction</span>
+        <% end %>
+      </p>
 
       <% if @chapter.lede.present? %>
         <div class="mt-6 text-[17px] font-medium leading-relaxed text-ink-600">
           <%= render_markdown(@chapter.lede) %>
         </div>
       <% end %>
+
+      <% if @chapter.under_construction? %>
+        <div class="mt-6">
+          <%= render "guides/under_construction", chapter: @chapter %>
+        </div>
+      <% end %>
     </header>
 
     <div class="mt-10">
-      <%= render "guides/chapter_body",
-            chapter: @chapter,
-            guide: @guide,
-            rule_href_for: ->(rule) { chapter_rule_studio_guide_path(@guide, @chapter, rule.number) } %>
+      <% unless @chapter.under_construction? && @chapter.entries.empty? %>
+        <%= render "guides/chapter_body",
+              chapter: @chapter,
+              guide: @guide,
+              rule_href_for: ->(rule) { chapter_rule_studio_guide_path(@guide, @chapter, rule.number) } %>
+      <% end %>
       <%= render "guides/chapter_nav",
             guide: @guide,
             chapter: @chapter,

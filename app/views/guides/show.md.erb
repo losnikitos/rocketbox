@@ -21,13 +21,23 @@ Full guide (chapters, rules, image prompts, examples) for agents. Studio browse 
 
 - Slug: `<%= chapter.slug %>`
 - Public: <%= vertical_guide_chapter_url(@guide.vertical_slug, @guide, chapter) %>
+<% if chapter.under_construction? %>
+- Under construction: yes
+<% end %>
 <% if chapter.lede.present? %>
 
 <%= chapter.lede.to_s.strip %>
 <% end %>
-<% if chapter.entries.empty? %>
+<% if chapter.under_construction? %>
+
+> **Under construction** — this chapter is planned but not ready yet. Rules and examples land here next.
+<% end %>
+<% if chapter.entries.empty? && !chapter.under_construction? %>
 
 _(No rules or callouts in this chapter.)_
+<% elsif chapter.entries.empty? && chapter.under_construction? %>
+
+_(WIP placeholder — no rules yet.)_
 <% end %>
 <% chapter.entries.each do |entry| %>
 <% if entry.is_a?(GuideCallout) %>

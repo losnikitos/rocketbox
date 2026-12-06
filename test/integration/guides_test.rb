@@ -169,6 +169,28 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "[data-guide-rule-dimensions]", count: 0
   end
 
+  test "under-construction chapter shows hazard callout and WIP mark in contents" do
+    guide = guides(:barbershop)
+    chapter = guide.chapters.create!(
+      title: "Retention",
+      slug: "retention",
+      lede: "Keep clients coming back.",
+      position: 99,
+      under_construction: true
+    )
+
+    get vertical_guide_path("barbershops", guide)
+    assert_response :success
+    assert_select "#contents", text: /Retention/
+    assert_select "#contents", text: /Under construction/
+    assert_select "#contents", text: /WIP/
+
+    get vertical_guide_chapter_path("barbershops", guide, chapter)
+    assert_response :success
+    assert_select "aside[aria-label='Under construction']", text: /planned — not ready yet/i
+    assert_select "nav[aria-label='Contents']", text: /WIP/
+  end
+
   test "phone-framed examples wrap images in the shared phone shell" do
     chapter = guide_chapters(:interior_and_exterior)
     rule = guide_rules(:facade)

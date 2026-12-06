@@ -18,6 +18,8 @@ class GuideChapter < ApplicationRecord
     (rules.to_a + callouts.to_a).sort_by { |entry| [ entry.position, entry.is_a?(GuideRule) ? 0 : 1, entry.id ] }
   end
 
+  def under_construction? = under_construction
+
   def previous_chapter
     guide.chapters.reverse_each.find { |chapter| chapter.position < position }
   end
