@@ -63,6 +63,8 @@ class AdminAccountParamTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", articles_path(vertical: v)
     assert_select "nav[aria-label='Primary'] a[href=?]", studio_guides_path(vertical: v)
     assert_select "nav[aria-label='Primary'] a", text: "Guide promo", count: 0
+    assert_select "nav[aria-label='Primary'] a[href='/jobs']", text: /Jobs/
+    assert_select "nav[aria-label='Primary'] a[href='/admin']", text: /Active Admin/
 
     get posts_url(vertical: v, account: customer.id)
     assert_response :success

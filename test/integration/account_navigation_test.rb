@@ -103,8 +103,8 @@ class AccountNavigationTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Primary'] a[href=?]", layers_path(account: admin.id), text: "Layers"
     assert_select "nav[aria-label='Primary'] details[open] > summary", text: /SMM/
     assert_select "nav[aria-label='Primary'] details[open] > summary", text: /Business/, count: 0
-    assert_select "nav[aria-label='Primary'] a[href='/jobs']", text: /Jobs/
-    assert_select "nav[aria-label='Primary'] a[href='/admin']", text: /Active Admin/
+    assert_select "nav[aria-label='Primary'] a[href='/jobs']", count: 0
+    assert_select "nav[aria-label='Primary'] a[href='/admin']", count: 0
     assert_select "select#account_user_id"
     assert_select "[data-controller='env-switcher'][hidden] [data-origin='https://rocketbox.plus']", text: "Production"
     assert_select "dialog#command-panel a[href=?]", workflows_path(account: admin.id), text: "Workflows"
