@@ -2,16 +2,13 @@
 
 <article class="pb-16 pt-4 lg:pb-24 lg:pt-2">
   <header class="max-w-3xl border-b border-ink-900/10 pb-10">
-    <p class="text-sm font-semibold uppercase tracking-wide text-ink-500">
-      <%= link_to @vertical.label, vertical_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
+    <nav class="text-sm font-medium text-ink-500" aria-label="Breadcrumb">
+      <%= link_to "Guides", vertical_path(@vertical), class: "text-ink-500 hover:text-ink-900" %>
       <span class="text-ink-300">/</span>
       <%= link_to @guide.title, vertical_guide_path(@vertical, @guide), class: "text-ink-500 hover:text-ink-900" %>
       <span class="text-ink-300">/</span>
-      <span>Chapter</span>
-    </p>
-    <div class="mt-3">
-      <%= render "guides/access_badge", guide: @guide %>
-    </div>
+      <span class="text-ink-700" aria-current="page"><%= @chapter.title %></span>
+    </nav>
     <h1 class="mt-4 font-manrope text-[clamp(2.25rem,5vw,4.5rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink-900 text-balance">
       <%= @chapter.title %>
     </h1>
