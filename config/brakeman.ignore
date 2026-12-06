@@ -2,6 +2,28 @@
   "ignored_warnings": [
     {
       "warning_type": "Cross-Site Scripting",
+      "warning_code": 2,
+      "fingerprint": "bbfd58006ef47473ea9c04b937c6551fbcddf85f1ff56ec382a658e6293c1b06",
+      "check_name": "CrossSiteScripting",
+      "message": "Unescaped model attribute",
+      "file": "app/views/accounts/presets/scenes/_overlay.html.erb",
+      "line": 61,
+      "link": "https://brakemanscanner.org/docs/warning_types/cross_site_scripting",
+      "code": "json_escape(Preset::GuidePromo.star_burst_json)",
+      "render_path": null,
+      "location": {
+        "type": "template",
+        "template": "accounts/presets/scenes/_overlay"
+      },
+      "user_input": "Preset::GuidePromo.star_burst_json",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "star_burst_json reads the fixed app/assets/animations/star_burst.json repository asset, not user content. json_escape escapes HTML-sensitive characters before embedding it in the application/json script."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
       "fingerprint": "9625505e32e845eeffd50c14532725380c109623514f507cfd8663cdba63cd4d",
       "check_name": "LinkToHref",
