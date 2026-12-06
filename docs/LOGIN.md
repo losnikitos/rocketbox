@@ -36,7 +36,7 @@ Password: `has_secure_password validations: false` on `User` (nullable `password
 
 Mail: [`UserMailer#login_otp`](/app/mailers/user_mailer.rb) (Postmark `login_otp`) with code + magic URL.
 
-UI: [`app/views/sessions/new.html.erb`](/app/views/sessions/new.html.erb), [`otp`](/app/views/sessions/otp.html.erb), device list [`app/views/sessions/index.html.erb`](/app/views/sessions/index.html.erb). Header: Sign in / Get started (marketing) or Go to Dashboard (signed in) ([`app/views/shared/_page_header.html.erb`](/app/views/shared/_page_header.html.erb)).
+UI: [`app/views/sessions/new.html.erb`](/app/views/sessions/new.html.erb), [`otp`](/app/views/sessions/otp.html.erb), device list [`app/views/sessions/index.html.erb`](/app/views/sessions/index.html.erb). Header: Login → `/sign_in` (guest) or `/app` (signed in) ([`app/views/shared/_page_header.html.erb`](/app/views/shared/_page_header.html.erb)).
 
 ## Sign up
 

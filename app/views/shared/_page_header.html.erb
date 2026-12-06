@@ -2,20 +2,20 @@
 <% popover_id = "vertical-menu" %>
 <% anchor_name = "--#{popover_id}" %>
 <header class="relative z-10 mb-10 w-full border-b border-ink-900/10 bg-white/50 pb-6 pt-8 backdrop-blur sm:pt-12 lg:pt-12">
-  <nav class="container mx-auto flex flex-col gap-4 px-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 lg:px-8" aria-label="Primary">
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+  <nav class="container mx-auto flex flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Primary">
+    <div class="min-w-0 text-sm font-medium">
       <div class="group">
         <button type="button"
                 popovertarget="<%= popover_id %>"
                 style="anchor-name: <%= anchor_name %>"
-                class="inline-flex items-center gap-2 font-manrope text-lg font-extrabold tracking-[-0.03em] text-ink-900 hover:opacity-80"
+                class="inline-flex max-w-full items-center gap-2 font-manrope text-lg font-extrabold tracking-[-0.03em] text-ink-900 hover:opacity-80"
                 aria-haspopup="menu"
                 aria-label="Rocketbox for <%= current_vertical.label.downcase %>. Choose a vertical.">
           <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-linear-to-b from-blue-600 to-sky-300 text-white" aria-hidden="true">
             <%= heroicon "rocket-launch", variant: :mini, options: { class: "size-5" } %>
           </span>
           <span class="inline-flex min-w-0 items-center gap-1.5">
-            <span>Rocketbox for <%= current_vertical.label.downcase %></span>
+            <span class="truncate"><% if current_vertical.emoji.present? %><span aria-hidden="true"><%= current_vertical.emoji %></span> <% end %>Rocketbox for <%= current_vertical.label.downcase %></span>
             <%= heroicon "chevron-down", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-has-[:popover-open]:rotate-180", "aria-hidden": true } %>
           </span>
         </button>
@@ -25,21 +25,22 @@
              aria-label="Rocketbox verticals"
              class="inset-auto m-0 top-[calc(anchor(bottom)+4px)] left-[calc(anchor(left))] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline] min-w-48 rounded-lg border border-ink-900/15 bg-white p-1 shadow-lg">
           <% Vertical.all.each do |vertical| %>
-            <%= link_to "for #{vertical.label.downcase}", vertical_path(vertical),
+            <%= link_to vertical_path(vertical),
                   role: "menuitem",
                   class: "block rounded-md px-3 py-2 text-sm font-medium text-ink-500 no-underline hover:bg-ink-900/5 hover:text-ink-900 aria-selected:bg-ink-900/5 aria-selected:text-ink-900",
-                  aria: { selected: current_vertical.slug == vertical.slug } %>
+                  aria: { selected: current_vertical.slug == vertical.slug } do %>
+              <% if vertical.emoji.present? %><span aria-hidden="true"><%= vertical.emoji %></span> <% end %>for <%= vertical.label.downcase %>
+            <% end %>
           <% end %>
         </div>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+    <div class="shrink-0">
       <% if Current.user %>
-        <%= link_to "Go to Dashboard", app_path, class: "rb-btn-ghost px-3 py-2 text-sm" %>
+        <%= link_to "Login", app_path, class: "rb-btn-ghost px-3 py-2 text-sm" %>
       <% else %>
-        <%= link_to "Sign in", sign_in_path, class: "rb-btn-ghost px-3 py-2 text-sm" %>
-        <%= link_to "Get started for free →", Product::AUDIT_PATH, class: "inline-flex items-center justify-center rounded-lg bg-ink-900 px-4.5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 active:scale-[0.98]" %>
+        <%= link_to "Login", sign_in_path, class: "rb-btn-ghost px-3 py-2 text-sm" %>
       <% end %>
     </div>
   </nav>
