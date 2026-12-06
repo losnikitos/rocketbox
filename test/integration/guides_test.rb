@@ -102,7 +102,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Interior and exterior"
-    assert_select "nav[aria-label='Contents'] details:not([open]) > summary", text: /Contents/
+    assert_select "nav[aria-label='Contents'] details:not([open]) > summary.rb-btn-ghost", text: /Contents/
     assert_match(/\bgroup\/toc lg:hidden\b/, response.body)
     assert_select "nav[aria-label='Contents'] div.hidden > p", text: "Contents"
     assert_match(/\bhidden lg:block\b/, response.body)
