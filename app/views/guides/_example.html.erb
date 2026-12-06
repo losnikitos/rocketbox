@@ -1,4 +1,4 @@
-<%# locals: (example:) — before/after pair; narrow screens use a horizontal scroll-snap carousel (~80% before + peek of after). %>
+<%# locals: (example:) — before/after pair; narrow screens use a horizontal scroll-snap carousel (~90% active + ~10% peek). %>
 <%
   chapter = example.guide_rule.chapter
   guide = example.guide_rule.guide
@@ -6,12 +6,14 @@
   after_lightbox = "#{example.after_fragment}-lightbox"
   phone = example.phone_frame?
   html = example.html?
+  # Reserve two caption lines so before/after image tops stay level when labels wrap.
+  caption_class = "mb-2 flex min-h-12 items-start gap-1.5 text-[15px] font-medium leading-snug text-ink-900 no-underline hover:text-ink-900"
 %>
 <div id="<%= example.fragment %>"
-     class="not-prose flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pr-[20%] [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-x-visible sm:overscroll-auto sm:pr-0 sm:snap-none"<%= %( data-controller="gallery-lightbox") unless html %>>
-  <figure id="<%= example.before_fragment %>" class="w-4/5 shrink-0 snap-start scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
+     class="not-prose flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-x-visible sm:overscroll-auto sm:snap-none"<%= %( data-controller="gallery-lightbox") unless html %>>
+  <figure id="<%= example.before_fragment %>" class="w-[90%] shrink-0 snap-start scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
     <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.before_fragment),
-          class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
+          class: caption_class do %>
       <%= lucide_icon "x", class: "size-5 shrink-0 text-signal-red", "stroke-width": 2, "aria-hidden": true %>
       <span><%= example.before_label %></span>
     <% end %>
@@ -51,9 +53,10 @@
       </div>
     <% end %>
   </figure>
-  <figure id="<%= example.after_fragment %>" class="w-4/5 shrink-0 snap-start scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
+  <%# snap-end so the last slide’s right edge flushes with the scrollport (no trailing gap). %>
+  <figure id="<%= example.after_fragment %>" class="w-[90%] shrink-0 snap-end scroll-mt-24 sm:w-auto sm:shrink sm:snap-align-none">
     <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: example.after_fragment),
-          class: "mb-2 flex items-center gap-1.5 text-[15px] font-medium text-ink-900 no-underline hover:text-ink-900" do %>
+          class: caption_class do %>
       <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-signal-green text-white">
         <%= lucide_icon "check", class: "size-3", "stroke-width": 3, "aria-hidden": true %>
       </span>
