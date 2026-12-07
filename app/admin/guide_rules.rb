@@ -4,7 +4,14 @@ ActiveAdmin.register GuideRule do
   menu label: "Guide Rules", priority: 34
 
   permit_params :guide_chapter_id, :number, :title, :body, :prompt, :position,
-    :priority, :money_cost, :time_cost
+    :priority, :money_cost, :time_cost, :pdf, :remove_pdf
+
+  controller do
+    before_action only: :update do
+      attrs = params[:guide_rule]
+      attrs.delete(:pdf) if attrs && attrs[:pdf].blank?
+    end
+  end
 
   config.sort_order = "number_asc"
 
@@ -45,6 +52,11 @@ ActiveAdmin.register GuideRule do
       row(:money_cost) { |r| "$" * r.money_cost.to_i if r.money_cost }
       row(:time_cost) { |r| "#{r.time_cost} clock#{"s" if r.time_cost != 1}" if r.time_cost }
       row :position
+      row :pdf do |rule|
+        if rule.pdf.attached?
+          link_to rule.pdf.filename.to_s, rails_blob_path(rule.pdf, disposition: "attachment")
+        end
+      end
       row :created_at
       row :updated_at
     end
@@ -66,6 +78,11 @@ ActiveAdmin.register GuideRule do
       f.input :time_cost, as: :select, collection: { "1 clock" => 1, "2 clocks" => 2, "3 clocks" => 3 }, include_blank: "—",
         hint: "Optional 1–3 clocks; blank hides"
       f.input :position, hint: "Shared with callouts in the chapter — lower comes first"
+      f.input :pdf, as: :file,
+        hint: (f.object.pdf.attached? ? "Current: #{f.object.pdf.filename}. Uploading replaces it." : "Optional PDF checklist. Shown as a download under the rule.")
+      if f.object.pdf.attached?
+        f.input :remove_pdf, as: :boolean, label: "Remove the current PDF"
+      end
     end
     f.actions
   end

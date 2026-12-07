@@ -46,6 +46,8 @@ List/get payloads always include `vertical` (slug) so the client can see which m
 
 Image inputs accept an `https` URL or a `data:` URI.
 
+A guide rule has at most one PDF checklist ([`GuideRule#pdf`](/app/models/guide_rule.rb)). `create_guide_rule` and `update_guide_rule` take `pdf` (`https` URL or `data:application/pdf;base64,…`) and optional `pdf_filename` (the public download label, without relying on the extension). `update_guide_rule` with `purge_pdf: true` detaches it; a `pdf` passed in the same call replaces the file instead. List and get payloads include `pdf_url` and `pdf_filename` (`null` when none). 15 MB max. The chapter page links the file under the rule body.
+
 ### `run_ruby` (production eval)
 
 Rails-runner style eval in the **live app process / production DB**, same trust as `bin/kamal app exec --reuse "bin/rails runner '…'"`.

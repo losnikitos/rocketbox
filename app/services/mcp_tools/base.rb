@@ -65,11 +65,27 @@ module McpTools
       def attach_image!(record, name, source)
         return if source.blank?
 
-        io, filename, content_type = decode_image_source(source)
+        io, filename, content_type = decode_source(source, label: "Image")
         record.public_send(name).attach(io:, filename:, content_type:)
       end
 
-      def decode_image_source(source)
+      def attach_pdf!(record, source, filename: nil)
+        io, decoded_name, = decode_source(source, label: "PDF")
+        bytes = io.read
+        raise ArgumentError, "PDF is empty" if bytes.blank?
+        raise ArgumentError, "PDF must be 15 MB or smaller" if bytes.bytesize > GuideRule::PDF_MAX_BYTES
+        raise ArgumentError, "PDF source must be a PDF" unless bytes.start_with?("%PDF-")
+
+        name = filename.to_s.strip.presence || decoded_name.presence || "checklist.pdf"
+        name = File.basename(name)
+        name = "checklist.pdf" if name.blank? || name == "."
+        name = "#{name}.pdf" unless name.downcase.end_with?(".pdf")
+        record.pdf.attach(io: StringIO.new(bytes), filename: name, content_type: "application/pdf")
+      rescue RemoteFile::Error => e
+        raise ArgumentError, e.message
+      end
+
+      def decode_source(source, label:)
         source = source.to_s
         if source.start_with?("data:")
           header, data = source.split(",", 2)
@@ -83,7 +99,7 @@ module McpTools
           io = RemoteFile.fetch(source)
           [ io, RemoteFile.filename(source), io.content_type.presence || "application/octet-stream" ]
         else
-          raise ArgumentError, "Image source must be an https URL or data URI"
+          raise ArgumentError, "#{label} source must be an https URL or data URI"
         end
       end
     end

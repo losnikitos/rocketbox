@@ -9,7 +9,7 @@ module Accounts
       @chapter = @guide.chapters
         .includes(
           :callouts,
-          rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } }
+          rules: GuideRule.content_includes
         )
         .friendly.find(params[:chapter_slug])
     end

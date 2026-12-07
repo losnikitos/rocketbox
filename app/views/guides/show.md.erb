@@ -69,6 +69,10 @@ _(WIP placeholder — no rules yet.)_
 
 _(No body.)_
 <% end %>
+<% if rule.pdf.attached? %>
+
+Checklist: [<%= rule.pdf.filename %>](<%= rails_blob_url(rule.pdf, disposition: "attachment") %>)
+<% end %>
 <% if rule.prompt.present? %>
 
 Image prompt:
