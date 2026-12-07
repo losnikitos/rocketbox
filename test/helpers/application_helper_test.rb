@@ -28,4 +28,17 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes html, "<li>One</li>"
     assert_not_includes html, "<br>"
   end
+
+  test "render_guide_markdown shows number and title for rule: links" do
+    guide = guides(:barbershop)
+    target = guide_rules(:uniform)
+    html = render_guide_markdown("Menu shows [names](rule:#{target.number}).", guide: guide)
+    chapter_path = vertical_guide_chapter_path(guide.vertical_slug, guide, target.chapter, anchor: target.fragment)
+
+    assert_includes html, "guide-rule-link"
+    assert_includes html, "##{target.number} #{target.title}"
+    assert_includes html, %(href="#{chapter_path}")
+    assert_not_includes html, "/rules/"
+    assert_not_includes html, "target=\"_blank\""
+  end
 end

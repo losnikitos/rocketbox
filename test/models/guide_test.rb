@@ -50,7 +50,8 @@ class GuideTest < ActiveSupport::TestCase
     rule = guide_rules(:facade)
 
     assert_equal "Rule #10", rule.label
-    assert_equal "rule-10", rule.fragment
+    assert_equal "rule-#{rule.slug}", rule.fragment
+    assert_equal "rule-10", rule.number_fragment
   end
 
   test "chapter previous and next follow position" do

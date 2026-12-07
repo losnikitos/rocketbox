@@ -3,6 +3,7 @@ facade:
   chapter: interior_and_exterior
   number: 10
   title: Keep the facade clear
+  slug: keep-the-facade-clear
   position: 1
   body: |
     One sign on the facade.
@@ -12,6 +13,7 @@ uniform:
   chapter: staff
   number: 11
   title: Wear a neat uniform
+  slug: wear-a-neat-uniform
   position: 1
   body: Everyone on the floor wears a neat black shirt and apron.
 
@@ -20,5 +22,6 @@ photograph:
   chapter: marketing
   number: 20
   title: Photograph every finished cut
+  slug: photograph-every-finished-cut
   position: 1
   body: Take one clear photo before the client leaves.

@@ -5,6 +5,7 @@ require "test_helper"
 class GuideRuleTest < ActiveSupport::TestCase
   setup do
     @rule = guide_rules(:facade)
+    @uniform = guide_rules(:uniform)
   end
 
   test "dimensions are optional and blank by default" do
@@ -41,5 +42,23 @@ class GuideRuleTest < ActiveSupport::TestCase
     @rule.update!(priority: nil, money_cost: nil, time_cost: nil)
 
     assert_not @rule.dimensions?
+  end
+
+  test "friendly slug follows the title and scopes to the guide" do
+    assert_equal "keep-the-facade-clear", @rule.slug
+    assert_equal "rule-keep-the-facade-clear", @rule.fragment
+    assert_equal "rule-10", @rule.number_fragment
+    assert_equal @rule, @rule.guide.rules.friendly.find(@rule.slug)
+  end
+
+  test "accepts rule: links to rules in the same guide" do
+    @rule.body = "See [uniform](rule:#{@uniform.number}) and [again](rule:#{@uniform.slug})."
+    assert @rule.valid?
+  end
+
+  test "rejects rule: links that do not resolve in the guide" do
+    @rule.body = "Missing [ghost](rule:999)."
+    assert_not @rule.valid?
+    assert_includes @rule.errors[:body], "references unknown rule:999"
   end
 end

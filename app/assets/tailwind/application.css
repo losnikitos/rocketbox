@@ -128,6 +128,8 @@
     @apply [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6;
     @apply [&_li]:leading-7 [&_li>p]:mt-2 [&_li>ul]:mt-2 [&_li>ol]:mt-2;
     @apply [&_a]:font-medium [&_a]:text-rocket [&_a]:underline hover:[&_a]:text-rocket-hover;
+    @apply [&_a.guide-rule-link]:rounded-md [&_a.guide-rule-link]:bg-sky-100 [&_a.guide-rule-link]:px-1 [&_a.guide-rule-link]:py-0.5 [&_a.guide-rule-link]:no-underline;
+    @apply hover:[&_a.guide-rule-link]:bg-sky-200 hover:[&_a.guide-rule-link]:text-rocket-hover;
     @apply [&_strong]:font-semibold [&_strong]:text-ink-900 [&_em]:italic;
     @apply [&_code]:rounded [&_code]:bg-ink-900/5 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:text-ink-900;
     @apply [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-ink-900 [&_pre]:p-4 [&_pre]:text-sm [&_pre]:text-white;

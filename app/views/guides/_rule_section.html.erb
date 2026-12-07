@@ -3,8 +3,12 @@
     rule_href — optional permalink for the heading (defaults to public chapter#fragment). %>
 <%
   href = local_assigns.fetch(:rule_href, nil) || vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: rule.fragment)
+  number_alias = rule.slug.present? && rule.fragment != rule.number_fragment
 %>
-<section id="<%= rule.fragment %>" aria-labelledby="<%= rule.fragment %>-title">
+<% if number_alias %>
+  <div id="<%= rule.number_fragment %>" class="scroll-mt-24">
+<% end %>
+<section id="<%= rule.fragment %>" class="<%= "scroll-mt-24" unless number_alias %>" aria-labelledby="<%= rule.fragment %>-title">
   <div class="flex items-start gap-3">
     <%= link_to href, class: "min-w-0 flex-1 block text-ink-900 no-underline hover:text-ink-900" do %>
       <p class="font-mono text-sm text-ink-400"><%= rule.label %></p>
@@ -16,7 +20,7 @@
     </div>
   </div>
   <div class="rb-markdown mt-4">
-    <%= render_markdown(rule.body) %>
+    <%= render_guide_markdown(rule.body, guide: guide) %>
   </div>
   <% if rule.examples.any? %>
     <div class="mt-8 space-y-8">
@@ -26,3 +30,6 @@
     </div>
   <% end %>
 </section>
+<% if number_alias %>
+  </div>
+<% end %>
