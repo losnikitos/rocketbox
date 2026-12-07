@@ -102,7 +102,7 @@ gem "faraday", "~> 2.14"
 
 # Rails < 8.1.4 breaks schema dump on json 3 (ruby_llm 2.1 allows it).
 gem "json", "< 3"
-gem "ruby_llm", "= 2.1.1"
+gem "ruby_llm", "2.2.3"
 
 gem "mission_control-jobs", "~> 1.3"
 
