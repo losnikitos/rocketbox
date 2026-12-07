@@ -4,20 +4,19 @@
 <header class="relative z-10 mb-10 w-full border-b border-ink-900/10 bg-white/50 pb-6 pt-8 backdrop-blur sm:pt-12 lg:pt-12">
   <nav class="container mx-auto flex flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Primary">
     <div class="min-w-0 text-sm font-medium">
-      <div class="group">
+      <div class="group inline-flex max-w-full items-center gap-2 font-manrope text-lg font-extrabold tracking-[-0.03em] text-ink-900">
+        <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-linear-to-b from-blue-600 to-sky-300 text-white" aria-hidden="true">
+          <%= heroicon "rocket-launch", variant: :mini, options: { class: "size-5" } %>
+        </span>
+        <span class="shrink-0">Rocketbox</span>
         <button type="button"
                 popovertarget="<%= popover_id %>"
                 style="anchor-name: <%= anchor_name %>"
-                class="inline-flex max-w-full items-center gap-2 font-manrope text-lg font-extrabold tracking-[-0.03em] text-ink-900 hover:opacity-80"
+                class="inline-flex min-w-0 items-center gap-1.5 hover:opacity-80"
                 aria-haspopup="menu"
-                aria-label="Rocketbox for <%= current_vertical.label.downcase %>. Choose a vertical.">
-          <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-linear-to-b from-blue-600 to-sky-300 text-white" aria-hidden="true">
-            <%= heroicon "rocket-launch", variant: :mini, options: { class: "size-5" } %>
-          </span>
-          <span class="inline-flex min-w-0 items-center gap-1.5">
-            <span class="truncate"><% if current_vertical.emoji.present? %><span aria-hidden="true"><%= current_vertical.emoji %></span> <% end %>Rocketbox for <%= current_vertical.label.downcase %></span>
-            <%= heroicon "chevron-down", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-has-[:popover-open]:rotate-180", "aria-hidden": true } %>
-          </span>
+                aria-label="for <%= current_vertical.label.downcase %>. Choose a vertical.">
+          <span class="truncate">for <%= current_vertical.label.downcase %><% if current_vertical.emoji.present? %> <span aria-hidden="true"><%= current_vertical.emoji %></span><% end %></span>
+          <%= heroicon "chevron-down", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-has-[:popover-open]:rotate-180", "aria-hidden": true } %>
         </button>
         <div id="<%= popover_id %>" popover
              style="position-anchor: <%= anchor_name %>"

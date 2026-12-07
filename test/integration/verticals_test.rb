@@ -63,8 +63,11 @@ class VerticalsTest < ActionDispatch::IntegrationTest
     get vertical_path("barbershops")
 
     assert_response :success
+    assert_select "nav[aria-label='Primary']", text: /Rocketbox/
     assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
-                  text: /💈\s*Rocketbox for barbershops/i
+                  text: /for barbershops\s*💈/i
+    assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
+                  text: /Rocketbox/, count: 0
     assert_select "#vertical-menu[popover] a[href='#{vertical_path("barbershops")}'][aria-selected='true']",
                   text: /💈\s*for barbershops/i
     assert_select "#vertical-menu[popover] a[href='#{vertical_path("language-schools")}']",
@@ -77,7 +80,9 @@ class VerticalsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
-                  text: /📚\s*Rocketbox for language schools/i
+                  text: /for language schools\s*📚/i
+    assert_select "nav[aria-label='Primary'] button[popovertarget='vertical-menu']",
+                  text: /Rocketbox/, count: 0
     assert_select "#vertical-menu[popover] a[href='#{vertical_path("language-schools")}'][aria-selected='true']",
                   text: /📚\s*for language schools/i
   end
