@@ -113,6 +113,9 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Contents'] div.hidden > p", text: "Contents"
     assert_match(/\bhidden lg:block\b/, response.body)
     assert_match(/\blg:sticky lg:top-8 lg:max-h-\[calc\(100vh-4rem\)\] lg:self-start lg:overflow-y-auto\b/, response.body)
+    assert_select "nav[aria-label='Contents'] a[href=?]", vertical_guide_chapter_path("barbershops", guide, chapter), text: /Interior and exterior/
+    assert_select "nav[aria-label='Contents'] a[href*='#rule-']", count: 0
+    assert_select "nav[aria-label='Contents']", text: /Keep the facade clear/, count: 0
     assert_select "aside##{callout.fragment}", text: /Important/
     assert_select "aside##{callout.fragment}", text: /Glass first/
     assert_select "aside##{callout.fragment} img[aria-hidden='true']"

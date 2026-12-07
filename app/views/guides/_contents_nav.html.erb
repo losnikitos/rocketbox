@@ -1,5 +1,6 @@
 <%# locals: (guide:, chapter:)
-    Public chapter sidebar — chapter/rule TOC. Studio omits this.
+    Public chapter sidebar — chapter TOC only (rules stay page anchors, not listed here).
+    Studio omits this.
     Mobile: starts collapsed in details. Desktop: always expanded (separate markup for a11y). %>
 <%
   contents_list = capture do
@@ -8,35 +9,17 @@
     <% guide.chapters.each_with_index do |ch, index| %>
       <% current = ch.id == chapter.id %>
       <li>
-        <details class="group" <%= "open" if current %>>
-          <summary class="flex cursor-pointer list-none items-start gap-1 [&::-webkit-details-marker]:hidden">
-            <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, ch),
-                  class: "min-w-0 flex-1 text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900 aria-current:text-ink-900",
-                  aria: { current: current ? "page" : nil } do %>
-              <span class="font-mono text-xs text-ink-400"><%= format("%02d", index + 1) %></span>
-              <%= ch.title %>
-              <% if ch.under_construction? %>
-                <span class="ml-1 inline-block rounded-md border border-ink-900 bg-amber-300 px-1 py-px text-[9px] font-semibold uppercase tracking-wide text-ink-900">WIP</span>
-              <% end %>
+        <%= link_to vertical_guide_chapter_path(guide.vertical_slug, guide, ch),
+              class: "flex items-start gap-1 text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900 aria-current:text-ink-900",
+              aria: { current: current ? "page" : nil } do %>
+          <span class="font-mono text-xs text-ink-400"><%= format("%02d", index + 1) %></span>
+          <span class="min-w-0">
+            <%= ch.title %>
+            <% if ch.under_construction? %>
+              <span class="ml-1 inline-block rounded-md border border-ink-900 bg-amber-300 px-1 py-px text-[9px] font-semibold uppercase tracking-wide text-ink-900">WIP</span>
             <% end %>
-            <% if ch.rules.any? %>
-              <%= heroicon "chevron-right", variant: :mini, options: { class: "mt-0.5 size-4 shrink-0 text-ink-400 group-open:rotate-90", "aria-hidden": true } %>
-            <% end %>
-          </summary>
-          <% if ch.rules.any? %>
-            <ol class="mt-2 space-y-2 border-l border-ink-900/10 pl-3">
-              <% ch.rules.each do |rule| %>
-                <li>
-                  <%= link_to (current ? "##{rule.fragment}" : vertical_guide_chapter_path(guide.vertical_slug, guide, ch, anchor: rule.fragment)),
-                        class: "flex flex-col text-[15px] font-medium text-ink-500 no-underline hover:text-ink-900" do %>
-                    <span class="font-mono text-ink-400"><%= rule.label %></span>
-                    <span><%= rule.title %></span>
-                  <% end %>
-                </li>
-              <% end %>
-            </ol>
-          <% end %>
-        </details>
+          </span>
+        <% end %>
       </li>
     <% end %>
   </ol>
