@@ -30,6 +30,10 @@ class GuideRule < ApplicationRecord
     DIMENSION_ATTRIBUTES.any? { |attr| public_send(attr).present? }
   end
 
+  def cost_or_time?
+    money_cost.present? || time_cost.present?
+  end
+
   # A numeric slug would collide with number-based rule: targets and old #rule-N anchors.
   def normalize_friendly_id(text) = super.then { it.match?(/\A\d+\z/) ? "rule-#{it}" : it }
 
