@@ -129,14 +129,14 @@ class GuidesTest < ActionDispatch::IntegrationTest
       assert_includes classes, "snap-x"
       assert_includes classes, "snap-mandatory"
       assert_includes classes, "overflow-x-auto"
-      assert_includes classes, "pr-[20%]"
       assert_includes classes, "sm:grid"
       assert_includes classes, "sm:grid-cols-2"
       assert_includes classes, "sm:snap-none"
+      assert_not_includes classes, "pr-[20%]"
     end
     assert_select "##{example.before_fragment}" do |nodes|
       classes = nodes.first["class"]
-      assert_includes classes, "w-4/5"
+      assert_includes classes, "w-[90%]"
       assert_includes classes, "shrink-0"
       assert_includes classes, "snap-start"
       assert_includes classes, "sm:w-auto"
@@ -144,9 +144,11 @@ class GuidesTest < ActionDispatch::IntegrationTest
     end
     assert_select "##{example.after_fragment}" do |nodes|
       classes = nodes.first["class"]
-      assert_includes classes, "w-4/5"
-      assert_includes classes, "snap-start"
+      assert_includes classes, "w-[90%]"
+      assert_includes classes, "snap-end"
     end
+    assert_select "##{example.before_fragment} a.min-h-12"
+    assert_select "##{example.after_fragment} a.min-h-12"
     assert_select "button[popovertarget='#{example.before_fragment}-lightbox']"
     assert_select "##{example.before_fragment}-lightbox[popover]"
     assert_select "button[popovertarget='#{example.after_fragment}-lightbox']"
