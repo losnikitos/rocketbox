@@ -198,6 +198,8 @@ Rails.application.routes.draw do
   scope path: ":vertical", constraints: { vertical: Vertical::SLUG_CONSTRAINT } do
     get "guides", to: redirect(status: 301) { |params, _| "/#{params[:vertical]}" }, as: :vertical_guides
     get "guides/:slug", to: "guides#show", as: :vertical_guide
+    get "guides/:guide_slug/search", to: "guide_searches#show", as: :vertical_guide_search
+    get "guides/:guide_slug/search/suggestions", to: "guide_searches#suggestions", as: :vertical_guide_search_suggestions
     get "guides/:guide_slug/:slug", to: "guide_chapters#show", as: :vertical_guide_chapter
   end
 

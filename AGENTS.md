@@ -96,6 +96,9 @@ Heroicons: `heroicon "name"` — no variant or size unless needed.
 ### [PRESET.md](./docs/PRESET.md)
 Admin Studio under `/internal` with `?vertical=` (barbershops, language-schools): media bank + coded presets + Posts (Preview timeline default / Scenes filmstrip / Frames still versions, Ferrum stills, MP4). Guides: one per vertical; cover on `/:vertical`, promo at `/:vertical/guides/:slug` (`/:vertical/guides` 301s to the hub); Studio browse at `/internal/guides?vertical=` (read-only outline); curl `/:vertical/guides/:slug.md` for the full handbook without login; edit via rails runner / ActiveAdmin / agents.
 
+### [GUIDE_SEARCH.md](./docs/GUIDE_SEARCH.md)
+Public guide search (chapters + rules): OpenAI embeddings on SQLite `GuideSearchDocument`, Ruby cosine similarity, debounced suggestions + results page; `bin/rails guide_search:backfill` to (re)index.
+
 ### [ARTICLES.md](./docs/ARTICLES.md)
 Studio articles (research markdown + attachments). Curl `/internal/articles.md?vertical=` and `/internal/articles/:slug.md?vertical=` without login.
 

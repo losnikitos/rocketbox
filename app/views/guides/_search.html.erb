@@ -1,0 +1,41 @@
+<%# locals: (guide:, vertical:, query: nil)
+    Typeahead search over guide chapters/rules (embeddings + semantic similarity). %>
+<%
+  suggestions_url = vertical_guide_search_suggestions_path(vertical, guide)
+  results_url = vertical_guide_search_path(vertical, guide)
+%>
+<div class="relative w-full max-w-xl"
+     data-controller="guide-search"
+     data-guide-search-url-value="<%= suggestions_url %>"
+     data-guide-search-results-url-value="<%= results_url %>"
+     data-guide-search-debounce-value="250">
+  <%= form_with url: results_url, method: :get, local: true, class: "relative",
+        data: { action: "submit->guide-search#submit" } do %>
+    <label for="guide-search-q" class="sr-only">Search this guide</label>
+    <div class="relative">
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-400" aria-hidden="true">
+        <%= heroicon "magnifying-glass", variant: :mini, options: { class: "size-4" } %>
+      </span>
+      <input id="guide-search-q"
+             type="search"
+             name="q"
+             value="<%= query %>"
+             placeholder="Search chapters and rules…"
+             autocomplete="off"
+             spellcheck="false"
+             role="combobox"
+             aria-expanded="false"
+             aria-controls="guide-search-suggestions"
+             aria-autocomplete="list"
+             data-guide-search-target="input"
+             data-action="input->guide-search#onInput keydown->guide-search#onKeydown"
+             class="<%= tw_input_classes %> mt-0! pl-9" />
+    </div>
+  <% end %>
+
+  <ul id="guide-search-suggestions"
+      class="absolute z-20 mt-1 hidden max-h-80 w-full overflow-auto rounded-xl border border-ink-900/10 bg-white py-1 shadow-lg"
+      role="listbox"
+      data-guide-search-target="list"
+      hidden></ul>
+</div>

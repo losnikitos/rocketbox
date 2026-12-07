@@ -2,6 +2,7 @@
 
 class GuideChapter < ApplicationRecord
   extend FriendlyId
+  include GuideSearchable
 
   belongs_to :guide, inverse_of: :chapters
   has_many :rules, -> { order(:position) }, class_name: "GuideRule", dependent: :destroy, inverse_of: :chapter
@@ -27,4 +28,14 @@ class GuideChapter < ApplicationRecord
   def next_chapter
     guide.chapters.find { |chapter| chapter.position > position }
   end
+
+  private
+
+    def guide_search_embed_attributes = %i[title lede]
+
+    def enqueue_dependent_guide_search_embeds
+      return unless saved_change_to_title?
+
+      rules.find_each { |rule| EmbedGuideSearchDocumentJob.perform_later(rule.class.name, rule.id) }
+    end
 end

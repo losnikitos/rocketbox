@@ -45,6 +45,12 @@
         <% end %>
         <%= link_to "Contents", "#contents", class: "rb-btn-ghost" %>
       </div>
+
+      <% if @guide.open? %>
+        <div class="mt-8">
+          <%= render "guides/search", guide: @guide, vertical: @vertical %>
+        </div>
+      <% end %>
     </div>
   </header>
 
