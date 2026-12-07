@@ -67,9 +67,42 @@ class GuideRuleTest < ActiveSupport::TestCase
     assert @rule.valid?
   end
 
+  test "accepts a PDF checklist and rejects other files" do
+    @rule.pdf.attach(io: StringIO.new(pdf_bytes), filename: "Before the first client.pdf", content_type: "application/pdf")
+
+    assert_predicate @rule, :valid?
+    assert @rule.pdf.attached?
+    assert_equal "application/pdf", @rule.pdf.content_type
+
+    @rule.pdf.attach(io: file_fixture("logo.png").open, filename: "notes.pdf", content_type: "application/pdf")
+
+    assert_not @rule.valid?
+    assert_includes @rule.errors[:pdf], "must be a PDF"
+  end
+
+  test "remove_pdf detaches the checklist" do
+    @rule.pdf.attach(io: StringIO.new(pdf_bytes), filename: "checklist.pdf", content_type: "application/pdf")
+    @rule.update!(remove_pdf: true)
+
+    assert_not @rule.pdf.attached?
+  end
+
   test "rejects rule: links that do not resolve in the guide" do
     @rule.body = "Missing [ghost](rule:999)."
     assert_not @rule.valid?
     assert_includes @rule.errors[:body], "references unknown rule:999"
   end
+
+  private
+
+    def pdf_bytes
+      <<~PDF.b
+        %PDF-1.4
+        1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+        2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj
+        3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj
+        trailer << /Root 1 0 R >>
+        %%EOF
+      PDF
+    end
 end

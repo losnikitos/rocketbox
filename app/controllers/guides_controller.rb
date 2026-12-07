@@ -30,7 +30,7 @@ class GuidesController < ApplicationController
       @guide = Guide.for_vertical(@vertical.slug).includes(
         chapters: [
           :callouts,
-          { rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } } }
+          { rules: GuideRule.content_includes }
         ]
       ).friendly.find(params[:slug])
     end

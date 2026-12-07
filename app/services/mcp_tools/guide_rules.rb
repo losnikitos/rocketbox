@@ -17,7 +17,9 @@ module McpTools
         priority: rule.priority,
         money_cost: rule.money_cost,
         time_cost: rule.time_cost,
-        examples_count: rule.examples.size
+        examples_count: rule.examples.size,
+        pdf_url: rule.pdf.attached? ? Base.blob_url(rule.pdf) : nil,
+        pdf_filename: rule.pdf.attached? ? rule.pdf.filename.to_s : nil
       }
     end
 
@@ -36,7 +38,7 @@ module McpTools
       class << self
         def call(guide_id: nil, guide_slug: nil, guide_chapter_id: nil, server_context:)
           with_admin(server_context) do
-            scope = GuideRule.includes(:examples, :chapter, :guide).order(:number)
+            scope = GuideRule.with_attached_pdf.includes(:examples, :chapter, :guide).order(:number)
             if guide_chapter_id
               scope = scope.where(guide_chapter_id:)
             elsif guide_slug.present?
@@ -66,9 +68,9 @@ module McpTools
         def call(id: nil, guide_slug: nil, number: nil, server_context:)
           with_admin(server_context) do
             rule = if id
-              GuideRule.includes(:examples).find(id)
+              GuideRule.with_attached_pdf.includes(:examples).find(id)
             elsif guide_slug.present? && number
-              Guide.friendly.find(guide_slug).rules.includes(:examples).find_by!(number:)
+              Guide.friendly.find(guide_slug).rules.with_attached_pdf.includes(:examples).find_by!(number:)
             else
               raise ArgumentError, "id, or guide_slug + number, required"
             end
@@ -82,7 +84,7 @@ module McpTools
 
     class Create < Base
       tool_name "create_guide_rule"
-      description "Create a guide rule in a chapter. Optional priority / money_cost / time_cost are 1–3 or omit."
+      description "Create a guide rule in a chapter. Optional priority / money_cost / time_cost are 1–3 or omit. Optional pdf is one checklist (https URL or data URI)."
 
       input_schema(
         properties: {
@@ -94,21 +96,25 @@ module McpTools
           position: { type: "integer" },
           priority: { type: "integer", description: "1–3 stars; omit or null to leave blank" },
           money_cost: { type: "integer", description: "1–3 $; omit or null to leave blank" },
-          time_cost: { type: "integer", description: "1–3 clocks; omit or null to leave blank" }
+          time_cost: { type: "integer", description: "1–3 clocks; omit or null to leave blank" },
+          pdf: { type: "string", description: "https URL or data:application/pdf;base64,… checklist" },
+          pdf_filename: { type: "string", description: "Download filename. The public link shows this without .pdf" }
         },
         required: [ "guide_chapter_id", "number", "title" ]
       )
 
       class << self
         def call(guide_chapter_id:, number:, title:, body: "", prompt: "", position: nil,
-                 priority: nil, money_cost: nil, time_cost: nil, server_context:)
+                 priority: nil, money_cost: nil, time_cost: nil, pdf: nil, pdf_filename: nil, server_context:)
           with_admin(server_context) do
             chapter = GuideChapter.find(guide_chapter_id)
             position ||= (chapter.rules.maximum(:position) || 0) + 1
-            rule = chapter.rules.create!(
+            rule = chapter.rules.new(
               number:, title:, body: body.to_s, prompt: prompt.to_s, position:,
               priority:, money_cost:, time_cost:
             )
+            attach_pdf!(rule, pdf, filename: pdf_filename) if pdf.present?
+            rule.save!
             json(GuideRules.serialize(rule))
           end
         end
@@ -117,7 +123,7 @@ module McpTools
 
     class Update < Base
       tool_name "update_guide_rule"
-      description "Update a guide rule. Pass priority / money_cost / time_cost as 1–3, or 0 to clear."
+      description "Update a guide rule. Pass priority / money_cost / time_cost as 1–3, or 0 to clear. pdf attaches or replaces the checklist (https URL or data URI). purge_pdf detaches it."
 
       input_schema(
         properties: {
@@ -130,21 +136,27 @@ module McpTools
           guide_chapter_id: { type: "integer" },
           priority: { type: "integer", description: "1–3 stars, or 0 to clear" },
           money_cost: { type: "integer", description: "1–3 $, or 0 to clear" },
-          time_cost: { type: "integer", description: "1–3 clocks, or 0 to clear" }
+          time_cost: { type: "integer", description: "1–3 clocks, or 0 to clear" },
+          pdf: { type: "string", description: "https URL or data:application/pdf;base64,… checklist. Replaces the current PDF." },
+          pdf_filename: { type: "string", description: "Download filename. The public link shows this without .pdf" },
+          purge_pdf: { type: "boolean", description: "Detach the PDF. Ignored when pdf is also passed." }
         },
         required: [ "id" ]
       )
 
       class << self
         def call(id:, number: nil, title: nil, body: nil, prompt: nil, position: nil, guide_chapter_id: nil,
-                 priority: nil, money_cost: nil, time_cost: nil, server_context:)
+                 priority: nil, money_cost: nil, time_cost: nil, pdf: nil, pdf_filename: nil, purge_pdf: nil, server_context:)
           with_admin(server_context) do
             rule = GuideRule.find(id)
             attrs = { number:, title:, body:, prompt:, position:, guide_chapter_id: }.compact
             attrs[:priority] = priority.zero? ? nil : priority if priority
             attrs[:money_cost] = money_cost.zero? ? nil : money_cost if money_cost
             attrs[:time_cost] = time_cost.zero? ? nil : time_cost if time_cost
-            rule.update!(attrs)
+            rule.assign_attributes(attrs)
+            attach_pdf!(rule, pdf, filename: pdf_filename) if pdf.present?
+            rule.save!
+            rule.pdf.purge if purge_pdf && pdf.blank? && rule.pdf.attached?
             json(GuideRules.serialize(rule))
           end
         end

@@ -316,6 +316,27 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_match %r{/rails/active_storage/}, response.body
   end
 
+  test "chapter show links a rule checklist PDF" do
+    guide = guides(:barbershop)
+    chapter = guide_chapters(:interior_and_exterior)
+    rule = guide_rules(:facade)
+    rule.pdf.attach(
+      io: StringIO.new("%PDF-1.4\n%\n"),
+      filename: "Before the first client.pdf",
+      content_type: "application/pdf"
+    )
+
+    get vertical_guide_chapter_path("barbershops", guide, chapter)
+
+    assert_response :success
+    assert_select "a[href=?]", rails_blob_path(rule.pdf, disposition: "attachment"), text: "Download Before the first client"
+
+    get vertical_guide_url("barbershops", guide, format: :md)
+
+    assert_response :success
+    assert_includes response.body, "Checklist: [Before the first client.pdf]"
+  end
+
   private
 
     def seed_character_sticker!

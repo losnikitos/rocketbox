@@ -9,7 +9,7 @@ class GuideChaptersController < ApplicationController
       .includes(chapters: [ :rules, :callouts ]).friendly.find(params[:guide_slug])
     @chapter = @guide.chapters.includes(
       :callouts,
-      rules: { examples: { before_image_attachment: :blob, after_image_attachment: :blob } }
+      rules: GuideRule.content_includes
     ).friendly.find(params[:slug])
   rescue ActiveRecord::RecordNotFound
     redirect_to vertical_path(@vertical), alert: "That chapter could not be found."

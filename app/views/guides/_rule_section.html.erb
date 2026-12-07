@@ -1,5 +1,5 @@
 <%# locals: (rule:, chapter:, guide:, rule_href: nil)
-    One rule: heading, markdown body, optional cost/time panel, before/after examples.
+    One rule: heading, markdown body, optional checklist PDF, optional cost/time panel, before/after examples.
     rule_href — optional permalink for the heading (defaults to public chapter#fragment).
     Cost/time: desktop aside to the right (always open); mobile details after the body. %>
 <%
@@ -27,6 +27,15 @@
       <div class="rb-markdown">
         <%= render_guide_markdown(rule.body, guide: guide) %>
       </div>
+      <% if rule.pdf.attached? %>
+        <p class="not-prose mt-6">
+          <%= link_to rails_blob_path(rule.pdf, disposition: "attachment"),
+                class: "inline-flex items-center gap-2 rounded-lg border border-ink-900/15 bg-white px-3.5 py-2 text-sm font-semibold text-ink-900 no-underline hover:bg-ink-900/5 hover:text-ink-900" do %>
+            <%= heroicon "arrow-down-tray", variant: :mini, options: { class: "size-4", "aria-hidden": true } %>
+            Download <%= rule.pdf.filename.base %>
+          <% end %>
+        </p>
+      <% end %>
 
       <% if show_cost_time %>
         <details class="group/cost mt-6 lg:hidden" data-guide-rule-cost-time>
