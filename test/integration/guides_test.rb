@@ -116,7 +116,8 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "aside##{callout.fragment}", text: /Important/
     assert_select "aside##{callout.fragment}", text: /Glass first/
     assert_select "aside##{callout.fragment} img[aria-hidden='true']"
-    assert_select "section#rule-10"
+    assert_select "section##{rule.fragment}"
+    assert_select "##{rule.number_fragment}"
     assert_select "h2", text: "Keep the facade clear"
     assert_select "*", text: /Rule #10/
     assert_select "[data-guide-rule-dimensions] [aria-label='Priority: 3 of 3']"
@@ -174,7 +175,8 @@ class GuidesTest < ActionDispatch::IntegrationTest
     get vertical_guide_chapter_path("barbershops", guides(:barbershop), chapter)
 
     assert_response :success
-    assert_select "section#rule-10"
+    assert_select "section##{rule.fragment}"
+    assert_select "##{rule.number_fragment}"
     assert_select "[data-guide-rule-dimensions]", count: 0
   end
 

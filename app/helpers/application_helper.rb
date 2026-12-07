@@ -87,21 +87,40 @@ module ApplicationHelper
   end
 
   def render_markdown(text)
-    renderer = Redcarpet::Render::HTML.new(
+    sanitize_markdown(markdown_engine(Redcarpet::Render::HTML.new(
       filter_html: true,
       hard_wrap: false,
       link_attributes: { target: "_blank", rel: "noopener noreferrer" }
-    )
-    markdown = Redcarpet::Markdown.new(
-      renderer,
-      autolink: true,
-      fenced_code_blocks: true,
-      lax_spacing: true,
-      no_intra_emphasis: true,
-      strikethrough: true,
-      superscript: true,
-      tables: true
-    )
-    sanitize(markdown.render(text.to_s), tags: Rails::HTML5::SafeListSanitizer.allowed_tags + %w[table thead tbody tr th td])
+    )).render(text.to_s))
   end
+
+  # Guide bodies: resolve [label](rule:83) / rule:slug to "#N Title" chapter anchors.
+  def render_guide_markdown(text, guide:)
+    sanitize_markdown(markdown_engine(GuideMarkdownRenderer.new(
+      guide: guide,
+      url_helpers: self,
+      filter_html: true,
+      hard_wrap: false,
+      link_attributes: { target: "_blank", rel: "noopener noreferrer" }
+    )).render(text.to_s))
+  end
+
+  private
+
+    def markdown_engine(renderer)
+      Redcarpet::Markdown.new(
+        renderer,
+        autolink: true,
+        fenced_code_blocks: true,
+        lax_spacing: true,
+        no_intra_emphasis: true,
+        strikethrough: true,
+        superscript: true,
+        tables: true
+      )
+    end
+
+    def sanitize_markdown(html)
+      sanitize(html, tags: Rails::HTML5::SafeListSanitizer.allowed_tags + %w[table thead tbody tr th td])
+    end
 end
