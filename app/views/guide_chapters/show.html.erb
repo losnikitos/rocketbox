@@ -22,6 +22,11 @@
         <%= render "guides/under_construction", chapter: @chapter %>
       </div>
     <% end %>
+    <% if @guide.open? %>
+      <div class="mt-8 max-w-xl">
+        <%= render "guides/search", guide: @guide, vertical: @vertical %>
+      </div>
+    <% end %>
   </header>
 
   <div class="mt-10 grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">

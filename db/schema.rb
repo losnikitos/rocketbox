@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_175019) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_140738) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -239,6 +239,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_175019) do
     t.index ["guide_chapter_id"], name: "index_guide_rules_on_guide_chapter_id"
     t.index ["guide_id", "number"], name: "index_guide_rules_on_guide_id_and_number", unique: true
     t.index ["guide_id"], name: "index_guide_rules_on_guide_id"
+  end
+
+  create_table "guide_search_documents", force: :cascade do |t|
+    t.integer "guide_id", null: false
+    t.string "record_type", null: false
+    t.integer "record_id", null: false
+    t.string "title", default: "", null: false
+    t.text "snippet", default: "", null: false
+    t.string "content_digest", null: false
+    t.json "embedding", null: false
+    t.string "embedding_model", null: false
+    t.datetime "embedded_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guide_id"], name: "index_guide_search_documents_on_guide_id"
+    t.index ["record_type", "record_id"], name: "index_guide_search_documents_on_record", unique: true
   end
 
   create_table "guides", force: :cascade do |t|
@@ -838,6 +854,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_175019) do
   add_foreign_key "guide_rule_examples", "guide_rules", on_delete: :cascade
   add_foreign_key "guide_rules", "guide_chapters"
   add_foreign_key "guide_rules", "guides"
+  add_foreign_key "guide_search_documents", "guides"
   add_foreign_key "incoming_messages", "users"
   add_foreign_key "jobs", "users"
   add_foreign_key "library_media", "folders"
