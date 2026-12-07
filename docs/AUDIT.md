@@ -49,7 +49,7 @@ Pipeline after `inputs_ready!` ([`GenerateBusinessAudit`](/app/services/generate
 
 ## Guide rule dimensions
 
-Canon [`GuideRule`](/app/models/guide_rule.rb) may carry optional `priority` / `money_cost` / `time_cost` (each 1–3 or blank). Audits read through the linked rule; blank dimensions are omitted from public guide / teaser / unlocked displays ([`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb)). Edit in ActiveAdmin → Guide Rules or MCP `update_guide_rule`.
+Canon [`GuideRule`](/app/models/guide_rule.rb) may carry optional `priority` / `money_cost` / `time_cost` (each 1–3 or blank). Audits read through the linked rule; blank dimensions are omitted from public guide / teaser / unlocked displays. Priority renders under the title ([`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb)); cost/time use the labeled supplementary panel ([`_rule_cost_time`](/app/views/guides/_rule_cost_time.html.erb)). Edit in ActiveAdmin → Guide Rules or MCP `update_guide_rule`.
 
 Not in this doc yet: admin hide/approve (M6), Stripe Purchase unlock / teaser content (M7).
 

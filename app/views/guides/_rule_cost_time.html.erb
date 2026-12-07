@@ -1,0 +1,27 @@
+<%# locals: (rule:) — labeled money / time meters for the supplementary panel. %>
+<dl class="space-y-3 text-sm text-ink-700">
+  <% if rule.money_cost.present? %>
+    <div>
+      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-500">Cost</dt>
+      <dd class="mt-1">
+        <span role="img" aria-label="Money cost: <%= rule.money_cost %> of 3" title="Money cost: <%= rule.money_cost %>" class="inline-flex items-center gap-0.5">
+          <% rule.money_cost.times do %>
+            <%= heroicon "currency-dollar", variant: :micro, options: { class: "size-4 text-ink-700", "aria-hidden": true } %>
+          <% end %>
+        </span>
+      </dd>
+    </div>
+  <% end %>
+  <% if rule.time_cost.present? %>
+    <div>
+      <dt class="text-xs font-semibold uppercase tracking-wide text-ink-500">Time</dt>
+      <dd class="mt-1">
+        <span role="img" aria-label="Time cost: <%= rule.time_cost %> of 3" title="Time cost: <%= rule.time_cost %>" class="inline-flex items-center gap-0.5">
+          <% rule.time_cost.times do %>
+            <%= heroicon "clock", variant: :micro, options: { class: "size-4 text-ink-700", "aria-hidden": true } %>
+          <% end %>
+        </span>
+      </dd>
+    </div>
+  <% end %>
+</dl>

@@ -1,9 +1,11 @@
 <%# locals: (rule:, chapter:, guide:, rule_href: nil)
-    One rule: heading, markdown body, before/after examples.
-    rule_href — optional permalink for the heading (defaults to public chapter#fragment). %>
+    One rule: heading, markdown body, optional cost/time panel, before/after examples.
+    rule_href — optional permalink for the heading (defaults to public chapter#fragment).
+    Cost/time: desktop aside to the right (always open); mobile details after the body. %>
 <%
   href = local_assigns.fetch(:rule_href, nil) || vertical_guide_chapter_path(guide.vertical_slug, guide, chapter, anchor: rule.fragment)
   number_alias = rule.slug.present? && rule.fragment != rule.number_fragment
+  show_cost_time = rule.cost_or_time?
 %>
 <% if number_alias %>
   <div id="<%= rule.number_fragment %>" class="scroll-mt-24">
@@ -19,9 +21,33 @@
       <%= render "shared/admin_links/guide_rule", guide_rule: rule %>
     </div>
   </div>
-  <div class="rb-markdown mt-4">
-    <%= render_guide_markdown(rule.body, guide: guide) %>
+
+  <div class="<%= show_cost_time ? "mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:items-start lg:gap-10" : "mt-4" %>">
+    <div class="min-w-0">
+      <div class="rb-markdown">
+        <%= render_guide_markdown(rule.body, guide: guide) %>
+      </div>
+
+      <% if show_cost_time %>
+        <details class="group/cost mt-6 lg:hidden" data-guide-rule-cost-time>
+          <summary class="rb-btn-ghost w-full list-none justify-between gap-1.5 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+            <span>Cost &amp; time</span>
+            <%= heroicon "chevron-right", variant: :mini, options: { class: "size-4 shrink-0 text-ink-400 group-open/cost:rotate-90", "aria-hidden": true } %>
+          </summary>
+          <div class="mt-3 rounded-2xl border border-ink-900/10 bg-white p-4">
+            <%= render "guides/rule_cost_time", rule: rule %>
+          </div>
+        </details>
+      <% end %>
+    </div>
+
+    <% if show_cost_time %>
+      <aside class="mt-6 hidden rounded-2xl border border-ink-900/10 bg-white p-4 lg:mt-0 lg:block" data-guide-rule-cost-time aria-label="Cost and time">
+        <%= render "guides/rule_cost_time", rule: rule %>
+      </aside>
+    <% end %>
   </div>
+
   <% if rule.examples.any? %>
     <div class="mt-8 space-y-8">
       <% rule.examples.each do |example| %>

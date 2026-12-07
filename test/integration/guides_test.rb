@@ -124,8 +124,19 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Keep the facade clear"
     assert_select "*", text: /Rule #10/
     assert_select "[data-guide-rule-dimensions] [aria-label='Priority: 3 of 3']"
-    assert_select "[data-guide-rule-dimensions] [aria-label='Money cost: 1 of 3']"
-    assert_select "[data-guide-rule-dimensions] [aria-label='Time cost: 2 of 3']"
+    assert_select "aside[data-guide-rule-cost-time][aria-label='Cost and time']"
+    assert_select "aside[data-guide-rule-cost-time] dt", text: "Cost"
+    assert_select "aside[data-guide-rule-cost-time] dt", text: "Time"
+    assert_select "aside[data-guide-rule-cost-time] [aria-label='Money cost: 1 of 3']"
+    assert_select "aside[data-guide-rule-cost-time] [aria-label='Time cost: 2 of 3']"
+    assert_select "details[data-guide-rule-cost-time] > summary", text: /Cost & time/
+    assert_match(/\bgroup\/cost\b/, response.body)
+    assert_match(/\bmt-6 lg:hidden\b/, response.body)
+    assert_match(/\blg:mt-0 lg:block\b/, response.body)
+    assert_select "details[data-guide-rule-cost-time] [aria-label='Money cost: 1 of 3']"
+    assert_select "details[data-guide-rule-cost-time] [aria-label='Time cost: 2 of 3']"
+    assert_select "[data-guide-rule-dimensions] [aria-label^='Money cost']", count: 0
+    assert_select "[data-guide-rule-dimensions] [aria-label^='Time cost']", count: 0
     assert_select "img[alt='Clear facade']"
     assert_select "img[alt='Sticker clutter']"
     example = rule.examples.ordered.first
@@ -181,6 +192,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "section##{rule.fragment}"
     assert_select "##{rule.number_fragment}"
     assert_select "[data-guide-rule-dimensions]", count: 0
+    assert_select "[data-guide-rule-cost-time]", count: 0
   end
 
   test "under-construction chapter shows hazard callout and WIP mark in contents" do
