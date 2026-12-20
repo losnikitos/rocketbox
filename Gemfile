@@ -98,7 +98,7 @@ gem "postmark-rails", "~> 0.22"
 
 gem "telegram-bot-ruby", "~> 2.7"
 
-gem "faraday", "~> 2.14"
+gem "faraday", "~> 2.15"
 
 # Rails < 8.1.4 breaks schema dump on json 3 (ruby_llm 2.1 allows it).
 gem "json", "< 3"
