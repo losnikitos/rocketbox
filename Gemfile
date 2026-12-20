@@ -96,7 +96,7 @@ gem "redcarpet", "~> 3.6"
 
 gem "postmark-rails", "~> 0.22"
 
-gem "telegram-bot-ruby", "~> 2.7"
+gem "telegram-bot-ruby", "~> 2.10"
 
 gem "faraday", "~> 2.14"
 
