@@ -1,0 +1,22 @@
+<%# locals: (example:, chapter_number:, rule_index:, example_index:) %>
+<% before_uri = example.image? ? pdf_image_data_uri(example.before_image) : nil %>
+<% after_uri = example.image? ? pdf_image_data_uri(example.after_image) : nil %>
+<div class="figure">
+  <div class="pair">
+    <figure>
+      <span class="tag">Before</span>
+      <% if before_uri %>
+        <img src="<%= before_uri %>" alt="<%= example.before_label %>">
+      <% end %>
+      <figcaption><%= example.before_label %></figcaption>
+    </figure>
+    <figure>
+      <span class="tag">After</span>
+      <% if after_uri %>
+        <img src="<%= after_uri %>" alt="<%= example.after_label %>">
+      <% end %>
+      <figcaption><%= example.after_label %></figcaption>
+    </figure>
+  </div>
+  <p class="caption"><strong>Figure <%= chapter_number %>.<%= rule_index %><%= example_index > 1 ? ".#{example_index}" : "" %></strong> <em><%= example.before_label %> → <%= example.after_label %></em></p>
+</div>

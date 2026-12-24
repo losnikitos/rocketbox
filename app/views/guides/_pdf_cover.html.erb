@@ -1,0 +1,59 @@
+<%# locals: (guide:) %>
+<% chapters = guide.chapters.to_a %>
+<% mid = (chapters.size / 2.0).ceil %>
+<section class="cover">
+  <p class="kicker">Rocketbox guide</p>
+  <h1 class="cover-title">The<br><mark><%= guide.title %></mark><br>guide</h1>
+  <div class="byline">
+    <span>Rocketbox</span>
+    <em>A free handbook<% if guide.vertical %> · <%= guide.vertical.label %><% end %></em>
+  </div>
+
+  <% if guide.lede.present? %>
+    <p class="cover-lede"><%= pdf_highlight_lede(guide.lede) %></p>
+  <% end %>
+
+  <% if chapters.any? %>
+    <div class="diagram">
+      <p class="diagram-label">The handbook</p>
+      <div class="chip-row">
+        <% chapters.first(mid).each do |chapter| %>
+          <div class="chip"><%= chapter.title %></div>
+        <% end %>
+      </div>
+      <div class="chip-core">
+        One handbook
+        <span>Each chapter is a set of rules you can check on the floor.</span>
+      </div>
+      <div class="chip-row">
+        <% chapters.drop(mid).each do |chapter| %>
+          <div class="chip"><%= chapter.title %></div>
+        <% end %>
+      </div>
+    </div>
+    <p class="caption"><strong>Figure 0.1</strong> <em>The chapters in this guide. Read them in order, or jump to the job in front of you.</em></p>
+  <% end %>
+
+  <div class="cover-grid">
+    <div class="cover-copy">
+      <% if guide.promo.present? %>
+        <% guide.promo.split(/\n\n+/).each do |paragraph| %>
+          <p><%= paragraph.strip %></p>
+        <% end %>
+      <% elsif guide.lede.present? %>
+        <p><%= guide.lede %></p>
+      <% end %>
+    </div>
+    <div>
+      <h2 class="contents-title">Contents</h2>
+      <ol class="contents">
+        <% chapters.each_with_index do |chapter, index| %>
+          <li>
+            <span class="num"><%= index + 1 %></span>
+            <span><%= chapter.title %></span>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+<%# locals: (guide:, chapter:, chapter_number:) %>
+<% rules = chapter.rules.to_a %>
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num"><%= chapter_number %></span><%= chapter.title %></h1>
+
+  <% if chapter.under_construction? %>
+    <aside class="wip">
+      <p class="note-label">Under construction</p>
+      <h2>This chapter is planned — not ready yet</h2>
+      <p>The topic is on the handbook map. Rules and examples land here next.</p>
+    </aside>
+  <% end %>
+
+  <% if chapter.lede.present? %>
+    <div class="spread">
+      <p class="chapter-lede"><%= pdf_highlight_lede(chapter.lede) %></p>
+      <aside class="rail"></aside>
+    </div>
+  <% end %>
+
+  <% if rules.any? %>
+    <table class="handbook">
+      <thead>
+        <tr>
+          <th>Rule</th>
+          <th>What to check</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rules.each do |rule| %>
+          <tr>
+            <td>#<%= rule.number %></td>
+            <td><%= rule.title %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="caption"><strong>Table <%= chapter_number %>.1</strong> <em>The rules in <%= chapter.title %>.</em></p>
+  <% end %>
+
+  <% rule_index = 0 %>
+  <% chapter.entries.each do |entry| %>
+    <% if entry.is_a?(GuideRule) %>
+      <% rule_index += 1 %>
+      <%= render "guides/pdf_rule", guide: guide, chapter: chapter, rule: entry, chapter_number: chapter_number, rule_index: rule_index %>
+    <% else %>
+      <div class="spread">
+        <div>
+          <p class="note-label"><%= entry.kind %></p>
+          <% if entry.title.present? %>
+            <p><strong><%= entry.title %></strong></p>
+          <% end %>
+        </div>
+        <aside class="rail">
+          <div class="callout-body"><%= pdf_callout_body(entry) %></div>
+        </aside>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if rules.any? %>
+    <div class="exercise">
+      <h2>Exercise</h2>
+      <div>
+        <p>Walk the shop against this chapter. Tick each rule that is already true, and circle the ones to fix this week.</p>
+        <ol>
+          <% rules.each do |rule| %>
+            <li><%= rule.title %></li>
+          <% end %>
+        </ol>
+      </div>
+    </div>
+  <% end %>
+</section>

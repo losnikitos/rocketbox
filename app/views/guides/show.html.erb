@@ -44,6 +44,7 @@
           <%= link_to "Start reading →", vertical_guide_chapter_path(@vertical, @guide, first_chapter), class: "rb-btn-primary" %>
         <% end %>
         <%= link_to "Contents", "#contents", class: "rb-btn-ghost" %>
+        <%= link_to "Download PDF", vertical_guide_path(@vertical, @guide, format: :pdf), class: "rb-btn-ghost" %>
       </div>
 
       <% if @guide.open? %>

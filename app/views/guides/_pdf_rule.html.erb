@@ -1,0 +1,20 @@
+<%# locals: (guide:, chapter:, rule:, chapter_number:, rule_index:) %>
+<% notes = pdf_rule_notes(rule) %>
+<article class="spread">
+  <div>
+    <p class="small-label"><%= rule.label %></p>
+    <h2 class="rule-title"><span class="num"><%= chapter_number %>.<%= rule_index %></span><%= rule.title %></h2>
+    <% if rule.body.present? %>
+      <div class="rule-body"><%= pdf_rule_body(rule, guide: guide) %></div>
+    <% end %>
+
+    <% rule.examples.each_with_index do |example, example_index| %>
+      <%= render "guides/pdf_example", example: example, chapter_number: chapter_number, rule_index: rule_index, example_index: example_index + 1 %>
+    <% end %>
+  </div>
+  <aside class="rail">
+    <% notes.each do |label, value| %>
+      <p><strong><%= label %>.</strong> <%= value %></p>
+    <% end %>
+  </aside>
+</article>

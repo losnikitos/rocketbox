@@ -30,6 +30,12 @@ Agent Markdown at the public path plus `.md`. No auth. Example:
 curl -s "https://rocketbox.plus/barbershops/guides/barbershop.md"
 ```
 
+Textbook PDF at the same path plus `.pdf`. No auth. Cover, contents, chapter pages, rules, callouts, and before/after figures, printed with Ferrum. Example:
+
+```bash
+curl -OJ "https://rocketbox.plus/barbershops/guides/barbershop.pdf"
+```
+
 Use `http://localhost:3003` or `https://dev.rocketbox.plus` locally. The page is [`show.md.erb`](/app/views/guides/show.md.erb): title, slug, chapters, each rule (number, title, body, image prompt), callouts, a checklist PDF link when one is attached, and before/after example image URLs when present. Admins also see the prompt in the rule’s admin-link menu.
 
 Public cover ([`_cover.html.erb`](/app/views/guides/_cover.html.erb)) uses `guide.cover_color` (`Guide::COVER_COLORS`: teal, indigo, rose, violet, slate; default teal) and overlays the seeded `character` [`PostSticker`](/app/models/post_sticker.rb). Chapters interleave [`GuideRule`](/app/models/guide_rule.rb) and [`GuideCallout`](/app/models/guide_callout.rb) via [`GuideChapter#entries`](/app/models/guide_chapter.rb) (shared `position`). Kind `important` shows the same character sticker; callout/rule CRUD in ActiveAdmin → **Guide Callouts** / **Guide Rules**. Optional rule dimensions (`priority`, `money_cost`, `time_cost`: 1–3 or blank): priority stars under the title via [`_rule_dimensions`](/app/views/guides/_rule_dimensions.html.erb); money/time in a labeled right panel via [`_rule_cost_time`](/app/views/guides/_rule_cost_time.html.erb) (desktop aside; mobile collapsed `<details>` after the rule body) from [`_rule_section`](/app/views/guides/_rule_section.html.erb). Blank dimensions are omitted. A rule may have one attached PDF (`has_one_attached :pdf` on [`GuideRule`](/app/models/guide_rule.rb)); the chapter page shows a download under the body ([`_rule_section`](/app/views/guides/_rule_section.html.erb)). Agents attach it with `update_guide_rule` (`pdf`, `pdf_filename`, `purge_pdf`) — see [MCP.md](./MCP.md). No extra table: Active Storage holds the file. Chapters with `under_construction: true` show a yellow/black hazard callout ([`_under_construction.html.erb`](/app/views/guides/_under_construction.html.erb)) and a WIP mark in Contents — use for planned empty chapters instead of leaving them silently blank. Semantic search (typeahead + results) is documented in [GUIDE_SEARCH.md](./GUIDE_SEARCH.md).
