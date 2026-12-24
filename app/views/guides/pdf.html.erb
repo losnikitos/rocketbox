@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title><%= @guide.title %> guide</title>
+    <style>
+      <%= raw GuidePdf.font_face_css %>
+      <%= raw GuidePdf.tailwind_css %>
+
+      @page {
+        size: A4;
+        margin: 16mm 14mm 16mm 16mm;
+        @top-left {
+          content: "<%= j @guide.title %> guide";
+          font-family: "Newsreader", "Liberation Serif", serif;
+          font-size: 8.5pt;
+          font-style: italic;
+          color: #8a8680;
+        }
+        @top-right {
+          content: counter(page) " / " counter(pages);
+          font-family: "Newsreader", "Liberation Serif", serif;
+          font-size: 8.5pt;
+          color: #8a8680;
+        }
+        @bottom-left {
+          content: "<%= GuidePdfHelper::HANDLE %>";
+          font-family: "Newsreader", "Liberation Serif", serif;
+          font-size: 8.5pt;
+          color: #8a8680;
+        }
+      }
+
+      @page:first {
+        @top-left { content: none; }
+        @top-right { content: none; }
+        @bottom-right {
+          content: counter(page) " / " counter(pages);
+          font-family: "Newsreader", "Liberation Serif", serif;
+          font-size: 8.5pt;
+          color: #8a8680;
+        }
+      }
+
+      html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    </style>
+  </head>
+  <body class="m-0 bg-amber-50 font-newsreader text-[10.5pt] leading-snug text-ink-900">
+    <%= render "guides/pdf_cover", guide: @guide %>
+    <% @guide.chapters.each_with_index do |chapter, index| %>
+      <%= render "guides/pdf_chapter", guide: @guide, chapter: chapter, chapter_number: index + 1 %>
+    <% end %>
+  </body>
+</html>

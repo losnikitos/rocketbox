@@ -1,0 +1,26 @@
+<%# locals: (guide:, chapter:, rule:, chapter_number:, rule_index:) %>
+<% notes = pdf_rule_notes(rule) %>
+<article class="mb-4 <%= notes.any? ? "grid grid-cols-[minmax(0,1fr)_10rem] items-start gap-6" : "" %>">
+  <div>
+    <p class="font-sans text-xs uppercase tracking-wide text-ink-400"><%= rule.label %></p>
+    <h2 class="mb-1 text-lg font-semibold leading-snug">
+      <span class="mr-2 font-medium"><%= chapter_number %>.<%= rule_index %></span><%= rule.title %>
+    </h2>
+    <% if rule.body.present? %>
+      <div class="[&_strong]:bg-signal-yellow [&_strong]:px-0.5 [&_strong]:font-normal [&_p]:mb-2 [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:mb-2 [&_ol]:list-decimal [&_ol]:pl-4 [&_table]:mb-2 [&_table]:w-full [&_th]:border-b-2 [&_th]:border-ink-900 [&_th]:py-1 [&_th]:pr-2 [&_th]:text-left [&_th]:font-medium [&_th]:italic [&_td]:border-b [&_td]:border-ink-900/15 [&_td]:py-1 [&_td]:pr-2 [&_pre]:mb-2 [&_pre]:bg-stone-100 [&_pre]:p-2 [&_pre]:whitespace-pre-wrap">
+        <%= render_guide_markdown(rule.body, guide: guide) %>
+      </div>
+    <% end %>
+
+    <% rule.examples.each_with_index do |example, example_index| %>
+      <%= render "guides/pdf_example", example: example, chapter_number: chapter_number, rule_index: rule_index, example_index: example_index + 1 %>
+    <% end %>
+  </div>
+  <% if notes.any? %>
+    <aside class="text-xs leading-snug text-ink-700">
+      <% notes.each do |label, value| %>
+        <p class="mb-2"><strong><%= label %>.</strong> <%= value %></p>
+      <% end %>
+    </aside>
+  <% end %>
+</article>

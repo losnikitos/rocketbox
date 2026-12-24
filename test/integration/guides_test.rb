@@ -68,6 +68,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /practical handbook/
     assert_select "a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}'][aria-label=?]", "Start reading Barbershop"
     assert_select "a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}']", text: /Start reading/
+    assert_select "a[href='#{vertical_guide_path("barbershops", guide, format: :pdf)}']", text: "Download PDF"
     assert_select "#contents a[href='#{vertical_guide_chapter_path("barbershops", guide, first_chapter)}']", text: /Interior and exterior/
     assert_select "[data-guide-access='free']", text: /free to read/i
     assert_select "figure img[aria-hidden='true']"
@@ -283,6 +284,24 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Chapters'] a[aria-label=?]", "Next chapter: Marketing", count: 0
   end
 
+  test "guide PDF is public" do
+    Ferrum::Browser.new.quit rescue skip("Chrome not available")
+
+    guide = guides(:barbershop)
+    get vertical_guide_path("barbershops", guide, format: :pdf)
+
+    assert_response :success
+    assert_equal "application/pdf", response.media_type
+    assert response.body.start_with?("%PDF")
+    assert_match(/filename="?#{guide.slug}-guide\.pdf"?/, response.headers["Content-Disposition"].to_s)
+  end
+
+  test "wrong vertical for a guide PDF redirects to that vertical's hub" do
+    get vertical_guide_path("language-schools", guides(:barbershop), format: :pdf)
+
+    assert_redirected_to vertical_path("language-schools")
+  end
+
   test "guide Markdown is public and lists chapters rules prompts examples" do
     guide = guides(:barbershop)
     chapter = guide_chapters(:interior_and_exterior)
@@ -299,6 +318,7 @@ class GuidesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/markdown", response.media_type
     assert_includes response.body, "# Guide: #{guide.title}"
+    assert_includes response.body, "PDF: #{vertical_guide_url("barbershops", guide, format: :pdf)}"
     assert_includes response.body, "Slug: `#{guide.slug}`"
     assert_includes response.body, "Vertical: `barbershops`"
     assert_includes response.body, "## Chapter 1 — #{chapter.title}"

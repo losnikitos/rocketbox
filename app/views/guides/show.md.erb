@@ -1,6 +1,7 @@
 # Guide: <%= @guide.title %>
 
 - Public: <%= vertical_guide_url(@guide.vertical_slug, @guide) %>
+- PDF: <%= vertical_guide_url(@guide.vertical_slug, @guide, format: :pdf) %>
 - Slug: `<%= @guide.slug %>`
 - Vertical: `<%= @guide.vertical_slug %>`
 - Access: <%= @guide.access_label %>

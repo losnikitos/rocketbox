@@ -1,0 +1,61 @@
+<%# locals: (guide:) %>
+<% chapters = guide.chapters.to_a %>
+<% mid = (chapters.size / 2.0).ceil %>
+<section class="break-after-page">
+  <p class="font-sans text-xs uppercase tracking-widest text-ink-400">Rocketbox guide</p>
+  <h1 class="mt-4 text-6xl font-semibold leading-none tracking-tight">
+    The<br>
+    <mark class="bg-signal-yellow px-1"><%= guide.title %></mark><br>
+    guide
+  </h1>
+  <div class="mt-4 flex justify-between gap-6 border-t-2 border-ink-900 pt-2 pb-3">
+    <span>Rocketbox</span>
+    <em class="text-ink-400">A free handbook<% if guide.vertical %> · <%= guide.vertical.label %><% end %></em>
+  </div>
+
+  <% if guide.lede.present? %>
+    <div class="mb-4 max-w-2xl text-base [&_strong]:bg-signal-yellow [&_strong]:px-0.5 [&_strong]:font-normal"><%= render_markdown(guide.lede) %></div>
+  <% end %>
+
+  <% if chapters.any? %>
+    <p class="mb-1 text-sm italic text-ink-400">The handbook</p>
+    <div class="flex flex-wrap gap-2">
+      <% chapters.first(mid).each do |chapter| %>
+        <div class="min-h-8 flex-1 border border-ink-900 px-2 py-1.5 text-center text-xs leading-tight"><%= chapter.title %></div>
+      <% end %>
+    </div>
+    <div class="my-2 border border-ink-900 bg-signal-yellow px-3 py-2 text-center font-semibold">
+      One handbook
+      <span class="block text-xs font-normal">Each chapter is a set of rules you can check on the floor.</span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% chapters.drop(mid).each do |chapter| %>
+        <div class="min-h-8 flex-1 border border-ink-900 px-2 py-1.5 text-center text-xs leading-tight"><%= chapter.title %></div>
+      <% end %>
+    </div>
+    <p class="mt-1 mb-4 text-xs text-ink-400"><strong class="font-semibold text-ink-900">Figure 0.1</strong> <em>The chapters in this guide. Read them in order, or jump to the job in front of you.</em></p>
+  <% end %>
+
+  <div class="grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-8">
+    <div class="space-y-3">
+      <% if guide.promo.present? %>
+        <% guide.promo.split(/\n\n+/).each do |paragraph| %>
+          <p><%= paragraph.strip %></p>
+        <% end %>
+      <% elsif guide.lede.present? %>
+        <%= render_markdown(guide.lede) %>
+      <% end %>
+    </div>
+    <div>
+      <h2 class="mb-2 text-lg font-semibold">Contents</h2>
+      <ol class="border-t-2 border-ink-900">
+        <% chapters.each_with_index do |chapter, index| %>
+          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-ink-900/15 py-1.5 text-sm">
+            <span class="text-ink-400"><%= index + 1 %></span>
+            <span><%= chapter.title %></span>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </div>
+</section>

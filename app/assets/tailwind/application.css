@@ -28,6 +28,7 @@
   --font-manrope: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-newsreader: "Newsreader", "Liberation Serif", "Noto Serif", serif;
 
   /* Marching ants along SVG strokes; the offset step must equal one dash + gap. */
   --animate-march: march 0.6s linear infinite;

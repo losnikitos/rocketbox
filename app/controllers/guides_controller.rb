@@ -16,6 +16,20 @@ class GuidesController < ApplicationController
         redirect_to vertical_path(@vertical), alert: "That guide could not be found."
       end
       format.md
+      format.pdf do
+        @guide = Guide.published.for_vertical(@vertical.slug).includes(
+          chapters: [
+            :callouts,
+            { rules: GuideRule.content_includes }
+          ]
+        ).friendly.find(params[:slug])
+        send_data GuidePdf.render(@guide),
+          filename: "#{@guide.slug}-guide.pdf",
+          type: "application/pdf",
+          disposition: "inline"
+      rescue ActiveRecord::RecordNotFound
+        redirect_to vertical_path(@vertical), alert: "That guide could not be found."
+      end
     end
   end
 
