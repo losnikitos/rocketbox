@@ -1,41 +1,40 @@
 <%# locals: (guide:, chapter:, chapter_number:) %>
 <% rules = chapter.rules.to_a %>
-<section class="chapter">
-  <h1 class="chapter-title"><span class="num"><%= chapter_number %></span><%= chapter.title %></h1>
+<section class="break-before-page">
+  <h1 class="mb-4 text-4xl font-semibold leading-tight tracking-tight">
+    <span class="mr-2 font-medium"><%= chapter_number %></span><%= chapter.title %>
+  </h1>
 
   <% if chapter.under_construction? %>
-    <aside class="wip">
-      <p class="note-label">Under construction</p>
-      <h2>This chapter is planned — not ready yet</h2>
+    <aside class="mb-4 border-2 border-ink-900 bg-signal-yellow p-3">
+      <p class="font-sans text-xs uppercase tracking-widest text-ink-500">Under construction</p>
+      <h2 class="mt-1 text-lg font-semibold">This chapter is planned — not ready yet</h2>
       <p>The topic is on the handbook map. Rules and examples land here next.</p>
     </aside>
   <% end %>
 
   <% if chapter.lede.present? %>
-    <div class="spread">
-      <p class="chapter-lede"><%= pdf_highlight_lede(chapter.lede) %></p>
-      <aside class="rail"></aside>
-    </div>
+    <div class="mb-4 text-base [&_strong]:bg-signal-yellow [&_strong]:px-0.5 [&_strong]:font-normal"><%= render_markdown(chapter.lede) %></div>
   <% end %>
 
   <% if rules.any? %>
-    <table class="handbook">
+    <table class="mb-1 w-full border-collapse text-sm">
       <thead>
         <tr>
-          <th>Rule</th>
-          <th>What to check</th>
+          <th class="border-b-2 border-ink-900 py-1 pr-2 text-left font-medium italic">Rule</th>
+          <th class="border-b-2 border-ink-900 py-1 text-left font-medium italic">What to check</th>
         </tr>
       </thead>
       <tbody>
         <% rules.each do |rule| %>
           <tr>
-            <td>#<%= rule.number %></td>
-            <td><%= rule.title %></td>
+            <td class="border-b border-ink-900/15 py-1 pr-2 align-top">#<%= rule.number %></td>
+            <td class="border-b border-ink-900/15 py-1 align-top"><%= rule.title %></td>
           </tr>
         <% end %>
       </tbody>
     </table>
-    <p class="caption"><strong>Table <%= chapter_number %>.1</strong> <em>The rules in <%= chapter.title %>.</em></p>
+    <p class="mb-4 text-xs text-ink-400"><strong class="font-semibold text-ink-900">Table <%= chapter_number %>.1</strong> <em>The rules in <%= chapter.title %>.</em></p>
   <% end %>
 
   <% rule_index = 0 %>
@@ -44,26 +43,24 @@
       <% rule_index += 1 %>
       <%= render "guides/pdf_rule", guide: guide, chapter: chapter, rule: entry, chapter_number: chapter_number, rule_index: rule_index %>
     <% else %>
-      <div class="spread">
+      <div class="mb-4 grid grid-cols-[minmax(0,1fr)_10rem] items-start gap-6">
         <div>
-          <p class="note-label"><%= entry.kind %></p>
+          <p class="font-sans text-xs uppercase tracking-widest text-ink-400"><%= entry.kind %></p>
           <% if entry.title.present? %>
-            <p><strong><%= entry.title %></strong></p>
+            <p class="font-semibold"><%= entry.title %></p>
           <% end %>
         </div>
-        <aside class="rail">
-          <div class="callout-body"><%= pdf_callout_body(entry) %></div>
-        </aside>
+        <aside class="text-xs leading-snug text-ink-700 [&_strong]:bg-signal-yellow [&_strong]:px-0.5 [&_strong]:font-normal"><%= render_markdown(entry.body) %></aside>
       </div>
     <% end %>
   <% end %>
 
   <% if rules.any? %>
-    <div class="exercise">
-      <h2>Exercise</h2>
+    <div class="mt-6 grid break-inside-avoid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-t-2 border-ink-900 pt-3">
+      <h2 class="text-base font-semibold">Exercise</h2>
       <div>
         <p>Walk the shop against this chapter. Tick each rule that is already true, and circle the ones to fix this week.</p>
-        <ol>
+        <ol class="mt-1 list-decimal pl-5">
           <% rules.each do |rule| %>
             <li><%= rule.title %></li>
           <% end %>

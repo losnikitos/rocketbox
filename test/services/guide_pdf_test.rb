@@ -13,18 +13,19 @@ class GuidePdfTest < ActiveSupport::TestCase
       body: "Walk-ins judge the glass.",
       position: 0
     )
-    rule.update!(priority: 3, money_cost: 1, time_cost: 2)
+    rule.update!(priority: 3, money_cost: 1, time_cost: 2, body: "One sign on the **facade**.")
 
     html = GuidePdf.html(guide)
 
     assert_includes html, "Newsreader"
+    assert_includes html, "tailwindcss"
     assert_includes html, "@rocketbox"
-    assert_includes html, "<mark>Barbershop</mark>"
-    assert_includes html, "The<br>"
+    assert_includes html, "Barbershop"
+    assert_includes html, "bg-signal-yellow"
     assert_includes html, "Contents"
     assert_includes html, chapter.title
     assert_includes html, "Keep the facade clear"
-    assert_includes html, "One sign on the facade."
+    assert_includes html, "<strong>facade</strong>"
     assert_includes html, "Glass first"
     assert_includes html, "Walk-ins judge the glass."
     assert_includes html, "Exercise"

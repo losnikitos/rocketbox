@@ -22,7 +22,7 @@ class GuidePdf
 
   def self.cache_key(guide)
     [
-      "guide-pdf-v2",
+      "guide-pdf-v3",
       guide.id,
       guide.updated_at.utc.to_fs(:usec),
       guide.chapters.maximum(:updated_at)&.utc&.to_fs(:usec),
@@ -30,6 +30,10 @@ class GuidePdf
       GuideCallout.joins(:chapter).where(guide_chapters: { guide_id: guide.id }).maximum(:updated_at)&.utc&.to_fs(:usec),
       GuideRuleExample.joins(:guide_rule).where(guide_rules: { guide_id: guide.id }).maximum(:updated_at)&.utc&.to_fs(:usec)
     ]
+  end
+
+  def self.tailwind_css
+    Rails.root.join("app/assets/builds/tailwind.css").read
   end
 
   def self.font_face_css

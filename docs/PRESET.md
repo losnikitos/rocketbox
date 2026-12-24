@@ -30,7 +30,7 @@ Agent Markdown at the public path plus `.md`. No auth. Example:
 curl -s "https://rocketbox.plus/barbershops/guides/barbershop.md"
 ```
 
-Textbook PDF at the same path plus `.pdf`. No auth. Cover, contents, chapter pages, rules, callouts, and before/after figures, printed with Ferrum. Example:
+Textbook PDF at the same path plus `.pdf`. No auth. Cover, contents, chapter pages, rules, callouts, and before/after figures, printed with Ferrum. Layout is Tailwind HTML. In the PDF, Markdown `**bold**` is the yellow highlight; italic stays italic. Example:
 
 ```bash
 curl -OJ "https://rocketbox.plus/barbershops/guides/barbershop.pdf"
